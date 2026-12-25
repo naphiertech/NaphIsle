@@ -1,0 +1,497 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from "framer-motion";
+import {
+  PauseIcon as Pause,
+  PlayIcon as Play,
+  StarsIcon as Sparkles,
+} from "@solar-icons/react/bold-duotone";
+import { LIQUID_ISLAND_SPRING, LIQUID_PILL_SPRING } from "@naphisle/island-ui";
+
+function ScenePauseButton({
+  paused,
+  onToggle,
+}: {
+  paused: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={paused ? "Play the scene" : "Pause the scene"}
+      onClick={onToggle}
+      className="ni-press absolute right-4 bottom-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-rule bg-white/94 text-ink shadow-[var(--shadow-xs)] backdrop-blur transition-[transform,background-color] duration-150 ease-out hover:bg-white active:scale-[0.95]"
+    >
+      {paused ? (
+        <Play className="ml-0.5 h-3.5 w-3.5" />
+      ) : (
+        <Pause className="h-3.5 w-3.5" />
+      )}
+    </button>
+  );
+}
+
+function SceneOnlyWidgetsYouUse() {
+  const prefersReduced = useReducedMotion();
+  const [paused, setPaused] = useState(Boolean(prefersReduced));
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => setStep((s) => (s + 1) % 3), 2200);
+    return () => clearInterval(id);
+  }, [paused]);
+
+  const widgets = [
+    { name: "Now Playing", enabled: true },
+    { name: "Quick Controls", enabled: step !== 1 },
+    { name: "Weather", enabled: true },
+    { name: "System Vitals", enabled: step === 2 },
+  ];
+
+  return (
+    <div className="relative flex h-full w-full flex-col items-center justify-center p-6 sm:p-10">
+      <div className="w-full max-w-[320px] space-y-2 rounded-[20px] border border-white/10 bg-obsidian p-4 text-white shadow-[var(--shadow-elevated)]">
+        <div className="mb-1 flex items-center justify-between px-1 text-[11px] font-medium text-white/55">
+          <span>Active Island Widgets</span>
+          <span className="font-mono tabular-nums">
+            {widgets.filter((w) => w.enabled).length} / 12
+          </span>
+        </div>
+        {widgets.map((w) => (
+          <div
+            key={w.name}
+            className="flex items-center justify-between rounded-lg bg-white/[0.06] px-3 py-2 text-[13px]"
+          >
+            <span
+              className={w.enabled ? "font-medium text-white" : "text-white/45"}
+            >
+              {w.name}
+            </span>
+            <motion.span
+              animate={{
+                backgroundColor: w.enabled
+                  ? "#5dd879"
+                  : "rgba(255,255,255,0.16)",
+              }}
+              transition={LIQUID_PILL_SPRING}
+              className="flex h-4 w-7 items-center rounded-full p-0.5"
+            >
+              <motion.span
+                animate={{ x: w.enabled ? 12 : 0 }}
+                transition={LIQUID_PILL_SPRING}
+                className="h-3 w-3 rounded-full bg-white"
+              />
+            </motion.span>
+          </div>
+        ))}
+      </div>
+      <ScenePauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />
+    </div>
+  );
+}
+
+function SceneStaysOutOfTheWay() {
+  const prefersReduced = useReducedMotion();
+  const [paused, setPaused] = useState(Boolean(prefersReduced));
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => setFullscreen((f) => !f), 2400);
+    return () => clearInterval(id);
+  }, [paused]);
+
+  return (
+    <div className="relative flex h-full w-full flex-col items-center justify-between px-6 pb-16 sm:px-10 sm:pb-12">
+      <motion.div
+        animate={{
+          y: fullscreen ? -30 : 0,
+          opacity: fullscreen ? 0.2 : 1,
+          width: fullscreen ? 104 : 186,
+        }}
+        transition={LIQUID_ISLAND_SPRING}
+        className="flex h-8 items-center justify-center rounded-b-2xl bg-obsidian text-[11px] font-medium text-white/85 shadow-[var(--shadow-card)]"
+      >
+        {fullscreen ? "" : "18:45 · 17°"}
+      </motion.div>
+
+      <motion.div
+        animate={{
+          scale: fullscreen ? 1.03 : 0.94,
+          backgroundColor: fullscreen ? "#121317" : "#ffffff",
+          color: fullscreen ? "#f5f5f5" : "#111216",
+        }}
+        transition={LIQUID_ISLAND_SPRING}
+        className="flex h-40 w-full max-w-[330px] flex-col items-center justify-center rounded-2xl border border-rule p-5 text-center shadow-[var(--shadow-card)] sm:h-44 sm:max-w-[360px]"
+      >
+        <span className="text-[14px] font-semibold tracking-[-0.015em]">
+          {fullscreen ? "Full-screen app active" : "Desktop browser & tabs"}
+        </span>
+        <span className="mt-1.5 max-w-[260px] text-[12.5px] leading-relaxed opacity-75">
+          {fullscreen
+            ? "Island retracts cleanly into the top bezel until you dwell at center edge."
+            : "100% click-through everywhere outside the visible pill at 60–120fps."}
+        </span>
+      </motion.div>
+
+      <ScenePauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />
+    </div>
+  );
+}
+
+function SceneMakesItselfAtHome() {
+  const prefersReduced = useReducedMotion();
+  const [paused, setPaused] = useState(Boolean(prefersReduced));
+  const [mode, setMode] = useState(0);
+
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => setMode((m) => (m + 1) % 3), 2300);
+    return () => clearInterval(id);
+  }, [paused]);
+
+  const presets = [
+    { label: "Top Bezel Notch", radius: "0 0 20px 20px", bg: "#0a0a0c", y: 0 },
+    { label: "Floating Pill", radius: "999px", bg: "#141923", y: 24 },
+    { label: "Deep Forest Tint", radius: "999px", bg: "#111c17", y: 24 },
+  ];
+  const current = presets[mode]!;
+
+  return (
+    <div className="relative flex h-full w-full flex-col items-center justify-start px-6 sm:px-10">
+      <motion.div
+        animate={{
+          y: current.y,
+          backgroundColor: current.bg,
+          borderRadius: current.radius,
+        }}
+        transition={LIQUID_ISLAND_SPRING}
+        className="flex h-11 w-60 items-center justify-center text-[13px] font-medium text-white shadow-[var(--shadow-elevated)]"
+      >
+        <AnimatePresence mode="wait">
+          <motion.span
+            key={current.label}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.14 }}
+          >
+            {current.label}
+          </motion.span>
+        </AnimatePresence>
+      </motion.div>
+
+      <div className="mt-auto mb-14 flex flex-col items-center gap-3">
+        <div className="flex items-center gap-1.5">
+          {presets.map((p, idx) => (
+            <button
+              key={p.label}
+              type="button"
+              aria-label={p.label}
+              onClick={() => setMode(idx)}
+              className="flex h-8 w-8 items-center justify-center rounded-full"
+            >
+              <span
+                className="h-5 w-5 rounded-full border border-black/15 transition-transform"
+                style={{
+                  backgroundColor: p.bg,
+                  transform: idx === mode ? "scale(1.2)" : "scale(1)",
+                }}
+              />
+            </button>
+          ))}
+        </div>
+        <span className="text-[12.5px] text-muted">
+          Top, bottom, left, or right edge · any display
+        </span>
+      </div>
+
+      <ScenePauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />
+    </div>
+  );
+}
+
+function SceneLiveHuds() {
+  const prefersReduced = useReducedMotion();
+  const [paused, setPaused] = useState(Boolean(prefersReduced));
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => setStep((s) => (s + 1) % 4), 2200);
+    return () => clearInterval(id);
+  }, [paused]);
+
+  const huds = [
+    { left: "Sony WH-1000XM5", right: "88%", accent: "#6ea8fe" },
+    { left: "Charging", right: "84%", accent: "#5dd879" },
+    { left: "Caps Lock", right: "ON", accent: "#f5f5f5" },
+    { left: "#2DD4BF", right: "Copied", accent: "#2dd4bf" },
+  ];
+  const cur = huds[step]!;
+
+  return (
+    <div className="relative flex h-full w-full flex-col items-center justify-center gap-5 p-6 sm:p-10">
+      <motion.div
+        layout
+        transition={LIQUID_ISLAND_SPRING}
+        className="flex h-12 w-72 items-center justify-between rounded-full bg-obsidian px-5 text-white shadow-[var(--shadow-elevated)]"
+      >
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={cur.left}
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -5 }}
+            transition={{ duration: 0.14 }}
+            className="flex w-full items-center justify-between text-[13px]"
+          >
+            <span className="flex items-center gap-2.5 font-semibold">
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ backgroundColor: cur.accent }}
+              />
+              {cur.left}
+            </span>
+            <span className="font-medium text-white/70 tabular-nums">
+              {cur.right}
+            </span>
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
+
+      {/* Accessible >=28x28 hit targets around visual dots */}
+      <div className="flex items-center gap-0.5">
+        {huds.map((h, i) => (
+          <button
+            key={h.left}
+            type="button"
+            aria-label={`Show ${h.left} HUD`}
+            onClick={() => setStep(i)}
+            className="flex h-7 min-w-[28px] items-center justify-center rounded-full px-1"
+          >
+            <span
+              className={`block h-1.5 rounded-full transition-all duration-200 ${
+                i === step ? "w-5 bg-ink" : "w-1.5 bg-black/25"
+              }`}
+            />
+          </button>
+        ))}
+      </div>
+
+      <ScenePauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />
+    </div>
+  );
+}
+
+const SCENES = [
+  {
+    number: "01",
+    title: "Only the widgets you use",
+    body: "Enable, disable, and reorder any of the 12 widgets in Settings so the island stays focused on the tools you actually reach for.",
+    Scene: SceneOnlyWidgetsYouUse,
+  },
+  {
+    number: "02",
+    title: "Stays out of the way",
+    body: "A fixed transparent canvas keeps browser tabs clickable at 60–120fps and retracts cleanly whenever full-screen apps run.",
+    Scene: SceneStaysOutOfTheWay,
+  },
+  {
+    number: "03",
+    title: "Makes itself at home",
+    body: "Dock as a bezel-sealed notch or floating pill on any screen edge and any monitor, tinted to match your wallpaper and desktop setup.",
+    Scene: SceneMakesItselfAtHome,
+  },
+  {
+    number: "04",
+    title: "Live Windows hardware HUDs",
+    body: "Transient closed-pill alerts for Bluetooth headphones, AC charging, display brightness, Caps Lock, and screen eyedropper color picks.",
+    Scene: SceneLiveHuds,
+  },
+];
+
+export function FeatureScenes() {
+  const runwayRef = useRef<HTMLDivElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [progress, setProgress] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: runwayRef,
+    offset: ["start start", "end end"],
+  });
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    const clamped = Math.max(0, Math.min(1, latest));
+    setProgress(clamped);
+    const nextIdx = Math.min(
+      SCENES.length - 1,
+      Math.max(0, Math.floor(clamped * SCENES.length * 0.9999))
+    );
+    setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+  });
+
+  const scrollToScene = (idx: number) => {
+    setActiveIndex(idx);
+    const el = runwayRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const sectionTop = window.scrollY + rect.top;
+    const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+    const targetProgress = (idx + 0.12) / SCENES.length;
+    window.scrollTo({
+      top: sectionTop + scrollable * targetProgress,
+      behavior: "smooth",
+    });
+  };
+
+  const ActiveScene = SCENES[activeIndex]!.Scene;
+
+  return (
+    <section id="features" className="border-t border-rule bg-paper">
+      {/* Editorial Section Header (balanced 2-line wrap, zero orphan word) */}
+      <div className="mx-auto max-w-[1320px] px-4 pt-20 pb-10 text-center sm:px-8 sm:pt-24 sm:pb-12 lg:px-11">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-white px-3.5 py-1 text-[12px] font-medium text-ink-2 shadow-[var(--shadow-xs)]">
+          <Sparkles className="h-3.5 w-3.5 text-ink" />
+          <span>Widgets</span>
+        </span>
+
+        <h2 className="mx-auto mt-5 max-w-[680px] text-balance text-[34px] leading-[1.08] font-bold tracking-[-0.04em] text-ink sm:text-[46px]">
+          Smart tools, right where{" "}
+          <span className="font-semibold text-muted italic">
+            you need them
+          </span>
+        </h2>
+
+        <p className="mx-auto mt-3.5 max-w-[520px] text-[15.5px] leading-relaxed text-ink-2 sm:text-[17px]">
+          Four quiet Windows behaviors built into the island so your workflow
+          stays calm and unobstructed.
+        </p>
+      </div>
+
+      {/* Desktop: Sticky Pinned-Chapters Scroll Storytelling */}
+      <div ref={runwayRef} className="relative hidden lg:block lg:h-[310vh]">
+        <div className="sticky top-16 flex h-[calc(100vh-4rem)] items-center">
+          <div className="mx-auto grid w-full max-w-[1320px] grid-cols-12 items-center gap-12 px-11">
+            {/* Left: Interactive Chapter List with Live Progress Rail */}
+            <div className="col-span-5 flex flex-col gap-3">
+              {SCENES.map((scene, idx) => {
+                const isActive = idx === activeIndex;
+                const sliceStart = idx / SCENES.length;
+                const sliceSpan = 1 / SCENES.length;
+                const localFill = Math.max(
+                  0,
+                  Math.min(1, (progress - sliceStart) / sliceSpan)
+                );
+
+                return (
+                  <button
+                    key={scene.title}
+                    type="button"
+                    onClick={() => scrollToScene(idx)}
+                    className={`group relative flex w-full items-start gap-4 rounded-[20px] border p-4 text-left transition-all duration-200 ${
+                      isActive
+                        ? "border-rule bg-white shadow-[var(--shadow-card)]"
+                        : "border-transparent bg-transparent hover:bg-black/[0.025]"
+                    }`}
+                  >
+                    {/* Vertical progress track */}
+                    <div className="mt-1 h-12 w-[2.5px] shrink-0 overflow-hidden rounded-full bg-black/[0.08]">
+                      <div
+                        className="w-full rounded-full bg-obsidian transition-[height] duration-150"
+                        style={{
+                          height: isActive
+                            ? `${Math.max(18, Math.round(localFill * 100))}%`
+                            : idx < activeIndex
+                              ? "100%"
+                              : "0%",
+                        }}
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`font-mono text-[11.5px] font-semibold ${
+                            isActive ? "text-ink" : "text-muted"
+                          }`}
+                        >
+                          {scene.number}
+                        </span>
+                        <h3
+                          className={`text-[16.5px] font-bold tracking-[-0.02em] transition-colors ${
+                            isActive
+                              ? "text-ink"
+                              : "text-ink-2 group-hover:text-ink"
+                          }`}
+                        >
+                          {scene.title}
+                        </h3>
+                      </div>
+
+                      <p
+                        className={`mt-1.5 text-[13.5px] leading-[1.58] transition-colors ${
+                          isActive ? "text-ink-2" : "text-muted"
+                        }`}
+                      >
+                        {scene.body}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Pinned Studio Visual Stage (smooth overlap crossfade, zero blank flash) */}
+            <div className="col-span-7">
+              <div className="relative h-[460px] w-full overflow-hidden rounded-[28px] border border-rule bg-gradient-to-br from-paper-2 via-[#f7f8fa] to-[#eef0f4] shadow-[var(--shadow-elevated)]">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.div
+                    key={SCENES[activeIndex]!.number}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full w-full"
+                  >
+                    <ActiveScene />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Tablet / Mobile: Clean Stacked Cards (zero trapped touch scrolling) */}
+      <div className="mx-auto grid max-w-[1320px] gap-8 px-4 pb-20 sm:px-8 md:grid-cols-2 lg:hidden">
+        {SCENES.map(({ number, title, body, Scene }) => (
+          <div key={title} className="flex flex-col gap-4">
+            <div className="h-[300px] overflow-hidden rounded-[20px] border border-rule bg-paper-2 shadow-[var(--shadow-card)]">
+              <Scene />
+            </div>
+            <div className="px-1">
+              <span className="font-mono text-[11.5px] font-semibold text-muted">
+                {number}
+              </span>
+              <h3 className="mt-0.5 text-[18px] font-bold tracking-[-0.02em] text-ink">
+                {title}
+              </h3>
+              <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">
+                {body}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

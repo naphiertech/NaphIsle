@@ -1,0 +1,240 @@
+:root {
+  /* Light editorial surfaces (matching navisle.com aesthetic) */
+  --paper: #fafafa;
+  --paper-2: #f2f2f2;
+  --paper-3: #e8e8e8;
+  --surface: #ffffff;
+  --ink: #111111;
+  --ink-2: #2e2e2e;
+  --muted: #6b6b6b;
+  --rule: #e2e2e2;
+  --rule-strong: #b8b8b8;
+
+  /* Dark obsidian island surfaces */
+  --black: #0a0a0a;
+  --island-bg: #0a0a0a;
+  --island-fg: #f5f5f5;
+  --island-muted: #a3a3a3;
+  --island-surface: rgba(255, 255, 255, 0.065);
+  --island-surface-hover: rgba(255, 255, 255, 0.11);
+  --island-border: rgba(255, 255, 255, 0.11);
+  --on-black: #f5f5f5;
+  --on-black-muted: #a3a3a3;
+  --rule-on-black: rgba(255, 255, 255, 0.12);
+
+  /* Semantic accents */
+  --accent: #6ea8fe;
+  --amber: #ffb340;
+  --green: #5dd879;
+  --focus-ring: #2f6fe4;
+  --danger: #b42318;
+  --danger-dark: #ff7b72;
+  --ok: #1a7f37;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-island: "Segoe UI Variable", "Segoe UI", "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Transitions.dev + Emil Kowalski liquid motion tokens */
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 240ms;
+  --duration-medium: 340ms;
+  --duration-slow: 420ms;
+  --duration-very-slow: 520ms;
+
+  --settle: cubic-bezier(0.2, 0, 0.1, 1);
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-liquid: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  --blur-small: 2px;
+  --blur-medium: 4px;
+  --scale-press: 0.96;
+}
+
+/* Tactile button press physics */
+.ni-press {
+  transition:
+    transform var(--duration-micro) var(--ease-smooth-out),
+    background-color var(--duration-quick) var(--ease-smooth-out),
+    color var(--duration-quick) var(--ease-smooth-out),
+    opacity var(--duration-quick) var(--ease-smooth-out);
+}
+.ni-press:active:not(:disabled) {
+  transform: scale(var(--scale-press));
+}
+
+/* Liquid island container shell */
+.ni-island-root {
+  font-family: var(--font-island);
+  color: var(--island-fg);
+  text-align: left;
+  vertical-align: top;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ni-island-body {
+  position: relative;
+  background: var(--island-bg);
+  color: var(--island-fg);
+  box-shadow:
+    0 14px 36px -10px rgba(0, 0, 0, 0.44),
+    0 4px 12px -4px rgba(0, 0, 0, 0.28),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.045),
+    inset -1px 0 0 0 rgba(255, 255, 255, 0.045);
+  overflow: hidden;
+  contain: layout style;
+}
+
+.ni-island-body[data-shape="floating"] {
+  box-shadow:
+    0 14px 36px -10px rgba(0, 0, 0, 0.46),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.075);
+}
+
+.ni-island-body[data-expanded="false"] {
+  box-shadow:
+    0 6px 18px -6px rgba(0, 0, 0, 0.34),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Subtle liquid scrollbar inside island widgets */
+.ni-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+.ni-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.ni-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+.ni-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Equalizer liquid pulse */
+@keyframes ni-eq-bar {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.ni-eq-bar {
+  transform-origin: bottom center;
+  animation: ni-eq-bar 0.85s var(--ease-smooth-out) infinite;
+  will-change: transform;
+}
+
+/* Smooth GPU-only marquee for long closed-pill track titles */
+@keyframes ni-marquee {
+  0%, 14% {
+    transform: translate3d(0%, 0, 0);
+  }
+  86%, 100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ni-marquee-mask {
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+.ni-marquee-track {
+  display: inline-flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: ni-marquee 12s linear infinite;
+  will-change: transform;
+}
+
+.ni-marquee-mask:hover .ni-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Zero idle CPU/GPU compositing drain while the island is auto-hidden off-screen */
+.ni-island-root[data-hidden="true"] .ni-eq-bar,
+.ni-island-root[data-hidden="true"] .ni-marquee-track,
+.ni-island-root[data-hidden="true"] .ni-shimmer-text {
+  animation-play-state: paused !important;
+}
+
+/* Subtle shimmer for thinking agent states */
+@keyframes ni-shimmer {
+  0% {
+    background-position: 180% 0;
+  }
+  100% {
+    background-position: -180% 0;
+  }
+}
+
+.ni-shimmer-text {
+  background: linear-gradient(
+    90deg,
+    rgba(245, 245, 245, 0.52) 0%,
+    rgba(255, 255, 255, 0.98) 45%,
+    rgba(245, 245, 245, 0.52) 90%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ni-shimmer 2.1s linear infinite;
+}
+
+/* Accordion smooth grid track (Transitions.dev #21) */
+.ni-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-fast) var(--ease-smooth-out);
+}
+.ni-acc-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.ni-acc-panel-inner {
+  overflow: hidden;
+}
+.ni-acc-chevron {
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+.ni-acc-chevron[data-open="true"] {
+  transform: scaleY(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ni-press,
+  .ni-acc-panel,
+  .ni-acc-chevron {
+    transition-duration: 0.01ms !important;
+  }
+  .ni-eq-bar,
+  .ni-shimmer-text,
+  .ni-marquee-track {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "naphisle",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "pnpm@11.1.3",
+  "scripts": {
+    "dev:web": "pnpm --filter @naphisle/web dev",
+    "dev:desktop": "pnpm --filter @naphisle/desktop tauri dev",
+    "build:web": "pnpm --filter @naphisle/web build",
+    "build:desktop": "pnpm --filter @naphisle/desktop tauri build",
+    "typecheck": "pnpm -r typecheck",
+    "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

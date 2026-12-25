@@ -1,0 +1,121 @@
+import Link from "next/link";
+import {
+  DownloadMinimalisticIcon as Download,
+  CodeSquareIcon as Terminal,
+} from "@solar-icons/react/bold-duotone";
+import { WindowsIcon } from "@/components/BrandMark";
+
+export const metadata = {
+  title: "Download NaphIsle for Windows · NaphIsle",
+};
+
+export default function DownloadPage() {
+  return (
+    <div className="mx-auto max-w-[880px] px-4 py-16 sm:px-8">
+      <p className="text-[13.5px] font-medium text-muted">Download</p>
+      <h1 className="mt-2 text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[52px]">
+        Download NaphIsle for Windows.
+      </h1>
+      <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-2">
+        Free, open source, and built in Rust with Tauri v2. All 12 widgets and
+        Windows Live HUDs are included with zero accounts, zero paywalls, and
+        local-only SQLite storage.
+      </p>
+
+      <div className="mt-10 grid gap-5 sm:grid-cols-2">
+        <div className="flex flex-col justify-between rounded-[20px] border border-rule bg-white p-6 shadow-[var(--shadow-card)]">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-paper-2 px-3 py-1 text-[12px] font-medium text-ink-2">
+              <WindowsIcon className="h-3.5 w-3.5" />
+              Windows x64 (Standard PC)
+            </div>
+            <h2 className="mt-4 text-[20px] font-bold tracking-[-0.02em] text-ink">
+              NaphIsle v1.1.0 Release
+            </h2>
+            <p className="mt-2 text-[14px] leading-relaxed text-muted">
+              Native Rust + WebView2 Windows executable and installer bundle for
+              Intel and AMD Windows 10/11 desktops and laptops.
+            </p>
+          </div>
+          <div className="mt-6">
+            <a
+              href="#build-from-source"
+              className="ni-press inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-obsidian px-5 text-[14px] font-semibold text-white hover:bg-[#22242b]"
+            >
+              <Download className="h-4 w-4" />
+              Build NaphIsle v1.1.0 (.exe)
+            </a>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-[20px] border border-rule bg-white p-6 shadow-[var(--shadow-card)]">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-paper-2 px-3 py-1 text-[12px] font-medium text-ink-2">
+              <Terminal className="h-3.5 w-3.5" />
+              From Source (Monorepo)
+            </div>
+            <h2 className="mt-4 text-[20px] font-bold tracking-[-0.02em] text-ink">
+              Compile Locally
+            </h2>
+            <p className="mt-2 text-[14px] leading-relaxed text-muted">
+              Inspect every line of Rust Win32/WinRT and React code and compile
+              an unsigned or self-signed binary directly.
+            </p>
+          </div>
+          <div className="mt-6">
+            <code className="block rounded-xl bg-[#0a0a0a] px-4 py-3 text-[12.5px] text-[#f5f5f5]">
+              pnpm --filter @naphisle/desktop tauri build
+            </code>
+          </div>
+        </div>
+      </div>
+
+      <section
+        id="requirements"
+        className="mt-14 border-t border-[#e2e2e2] pt-10"
+      >
+        <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[#111111]">
+          System requirements
+        </h2>
+        <dl className="mt-5 divide-y divide-[#e2e2e2] border-t border-b border-[#e2e2e2] text-[14.5px]">
+          {[
+            { label: "Operating System", value: "Windows 10 (1809+) or Windows 11 (recommended)" },
+            { label: "Architecture", value: "x64 and ARM64" },
+            { label: "Runtime", value: "Microsoft Edge WebView2 (preinstalled on Windows 11)" },
+            { label: "Storage", value: "Local SQLite in %LOCALAPPDATA%\\NaphIsle" },
+          ].map((row) => (
+            <div
+              key={row.label}
+              className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-center"
+            >
+              <dt className="text-[#6b6b6b]">{row.label}</dt>
+              <dd className="font-medium text-[#111111]">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section
+        id="build-from-source"
+        className="mt-12 rounded-2xl border border-[#e2e2e2] bg-[#f5f5f5] p-6"
+      >
+        <h3 className="text-[17px] font-semibold text-[#111111]">
+          Quick start from this repository
+        </h3>
+        <pre className="mt-3 overflow-x-auto rounded-xl bg-[#0a0a0a] p-4 text-[13px] leading-relaxed text-[#f5f5f5]">
+{`pnpm install
+pnpm dev:desktop   # Launch live NaphIsle desktop island
+pnpm build:desktop # Build release NaphIsle.exe + installer`}
+        </pre>
+        <p className="mt-3 text-[13.5px] text-[#6b6b6b]">
+          Need help enabling Windows Action Center mirroring or Claude Code
+          hooks? Visit{" "}
+          <Link href="/support" className="font-medium text-[#111111] underline">
+            Support &amp; FAQ
+          </Link>
+          .
+        </p>
+      </section>
+    </div>
+  );
+}

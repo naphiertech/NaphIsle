@@ -1,0 +1,425 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  AltArrowDownIcon as ChevronDown,
+  AltArrowUpIcon as ChevronUp,
+  ArrowUpIcon as ArrowUp,
+  MaximizeIcon as Maximize2,
+  MinimizeIcon as Minimize2,
+  VolumeLoudIcon as Volume2,
+} from "@solar-icons/react/bold-duotone";
+import {
+  ALL_WIDGET_IDS,
+  MockIslandAdapter,
+  WIDGET_META,
+  type WidgetId,
+} from "@naphisle/island-core";
+import { IslandShell, LIQUID_PILL_SPRING } from "@naphisle/island-ui";
+import { WindowsIcon } from "./BrandMark";
+
+const FEATURED_WIDGETS: WidgetId[] = [
+  "now-playing",
+  "controls",
+  "weather",
+  "vitals",
+];
+
+const MORE_WIDGETS: WidgetId[] = ALL_WIDGET_IDS.filter(
+  (id) => !FEATURED_WIDGETS.includes(id)
+);
+
+const LIVE_HUD_SAMPLES = [
+  {
+    label: "Bluetooth",
+    build: (timestamp: number) => ({
+      kind: "bluetooth" as const,
+      deviceName: "Sony WH-1000XM5",
+      connected: true,
+      batteryPercent: 88,
+      timestamp,
+    }),
+  },
+  {
+    label: "Charging",
+    build: (timestamp: number) => ({
+      kind: "power" as const,
+      percent: 84,
+      charging: true,
+      pluggedIn: true,
+      lowBattery: false,
+      label: "Charging",
+      timestamp,
+    }),
+  },
+  {
+    label: "Caps Lock",
+    build: (timestamp: number) => ({
+      kind: "lock-key" as const,
+      key: "caps" as const,
+      enabled: true,
+      timestamp,
+    }),
+  },
+  {
+    label: "Brightness",
+    build: (timestamp: number) => ({
+      kind: "brightness" as const,
+      level: 78,
+      timestamp,
+    }),
+  },
+];
+
+export function LaptopSimulator() {
+  const adapter = useMemo(() => new MockIslandAdapter(), []);
+  const [expanded, setExpanded] = useState(false);
+  const [activeWidget, setActiveWidget] = useState<WidgetId>("clock");
+  const [showAllWidgets, setShowAllWidgets] = useState(false);
+  const [isPlayingDemo, setIsPlayingDemo] = useState(false);
+  const [shape, setShape] = useState<"notch" | "floating">("notch");
+  const [hudDemoIndex, setHudDemoIndex] = useState(0);
+  const [isFullscreenOverlay, setIsFullscreenOverlay] = useState(false);
+  const screenRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const unsub = adapter.subscribe((evt) => {
+      if (evt.type === "media") {
+        setIsPlayingDemo(evt.payload.isPlaying);
+      }
+      if (evt.type === "settings") {
+        setShape(evt.payload.shape);
+      }
+    });
+    return () => {
+      unsub();
+      adapter.dispose();
+    };
+  }, [adapter]);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!document.fullscreenElement) {
+        setIsFullscreenOverlay(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isFullscreenOverlay) {
+        setIsFullscreenOverlay(false);
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFsChange);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isFullscreenOverlay]);
+
+  const handleSelectWidget = (widget: WidgetId) => {
+    setActiveWidget(widget);
+    setExpanded(true);
+  };
+
+  const handleSendNotification = () => {
+    setExpanded(false);
+    adapter.triggerTestNotification?.({
+      appName: "Phone Link",
+      appKey: "phone-link",
+      title: "Jamie",
+      body: "Running 5 min late, save me a seat",
+    });
+  };
+
+  const handleTriggerLiveHud = () => {
+    setExpanded(false);
+    const sample = LIVE_HUD_SAMPLES[hudDemoIndex % LIVE_HUD_SAMPLES.length]!;
+    setHudDemoIndex((prev) => prev + 1);
+    adapter.triggerLiveHud?.(sample.build(Date.now()));
+  };
+
+  const handlePlayMusic = () => {
+    if (isPlayingDemo) {
+      adapter.mediaControl("pause");
+    } else {
+      adapter.mediaControl("play");
+      setActiveWidget("now-playing");
+      setExpanded(true);
+    }
+  };
+
+  const handleToggleShape = () => {
+    const next = shape === "notch" ? "floating" : "notch";
+    adapter.updateSettings({ shape: next });
+  };
+
+  const handleReset = () => {
+    adapter.resetDemo();
+    setExpanded(false);
+    setActiveWidget("clock");
+    setShape("notch");
+    setHudDemoIndex(0);
+  };
+
+  const enterTryOnScreen = async () => {
+    setIsFullscreenOverlay(true);
+    try {
+      if (screenRef.current?.requestFullscreen) {
+        await screenRef.current.requestFullscreen();
+      }
+    } catch {
+      // Fallback fixed-viewport overlay remains active cleanly; Escape closes it
+    }
+  };
+
+  const exitTryOnScreen = async () => {
+    setIsFullscreenOverlay(false);
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => {});
+    }
+  };
+
+  const nextHud = LIVE_HUD_SAMPLES[hudDemoIndex % LIVE_HUD_SAMPLES.length]!;
+
+  return (
+    <div className="mx-auto mt-11 grid max-w-[1160px] grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_248px] lg:items-center">
+      {/* Laptop Frame */}
+      <div className="flex min-w-0 flex-col items-center">
+        <div
+          className={
+            isFullscreenOverlay
+              ? "fixed inset-0 z-50 flex flex-col bg-[#e9eaee]"
+              : "w-full max-w-[880px]"
+          }
+          ref={screenRef}
+        >
+          <div
+            className={
+              isFullscreenOverlay
+                ? "relative flex h-full w-full flex-col justify-between bg-[#e9eaee]"
+                : "relative flex min-h-[268px] w-full flex-col justify-between overflow-hidden rounded-t-[20px] border-[10px] border-obsidian bg-[#e9eaee] shadow-[var(--shadow-elevated)] sm:aspect-[16/10] sm:min-h-0"
+            }
+            onClick={(e) => {
+              if (e.target === e.currentTarget && expanded) {
+                setExpanded(false);
+              }
+            }}
+          >
+            {/* Top-edge Live Liquid Island (optically scaled on narrow phones when expanded so metrics never truncate or collide with the taskbar) */}
+            <div
+              className={`relative z-20 flex w-full justify-center ${
+                shape === "floating" ? "pt-3" : "-mt-[1px] pt-0"
+              }`}
+            >
+              <div
+                className={`flex justify-center ${
+                  expanded && !isFullscreenOverlay
+                    ? "origin-top scale-[0.68] sm:scale-100"
+                    : "origin-top scale-100"
+                }`}
+              >
+                <IslandShell
+                  adapter={adapter}
+                  expanded={expanded}
+                  onExpandedChange={setExpanded}
+                  activeWidget={activeWidget}
+                  onActiveWidgetChange={setActiveWidget}
+                  enableDemoAudio
+                />
+              </div>
+            </div>
+
+            {/* Exit fullscreen button when in Try-on-screen mode */}
+            {isFullscreenOverlay && (
+              <button
+                type="button"
+                onClick={exitTryOnScreen}
+                className="ni-press absolute top-4 right-5 z-30 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-rule bg-white/94 px-3.5 py-1.5 text-[12.5px] font-medium text-ink shadow-[var(--shadow-xs)] backdrop-blur hover:bg-white"
+              >
+                <Minimize2 className="h-3.5 w-3.5" />
+                Exit preview
+              </button>
+            )}
+
+            {/* Idle prompt overlay ("This is NaphIsle · click it") */}
+            {!expanded && (
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={LIQUID_PILL_SPRING}
+                className="pointer-events-none absolute top-[44px] left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1.5 text-center sm:top-[58px] sm:gap-2.5"
+              >
+                <ArrowUp className="h-4 w-4 text-muted sm:h-5 sm:w-5" />
+                <p className="whitespace-nowrap text-[12.5px] font-medium text-ink-2 sm:text-[13.5px]">
+                  This is NaphIsle · click it
+                </p>
+                {!isFullscreenOverlay && (
+                  <button
+                    type="button"
+                    onClick={enterTryOnScreen}
+                    className="ni-press pointer-events-auto inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full border border-rule bg-white/95 px-3.5 py-1.5 text-[12px] font-medium text-ink shadow-[var(--shadow-xs)] transition-colors hover:border-[#c4c7d0] hover:bg-white sm:text-[12.5px]"
+                  >
+                    <span>Try it on your screen</span>
+                    <Maximize2 className="h-3 w-3 text-muted" />
+                  </button>
+                )}
+              </motion.div>
+            )}
+
+            {/* Simulated Windows 11 Taskbar */}
+            <div className="relative z-10 flex h-11 w-full shrink-0 items-center justify-between border-t border-black/[0.06] bg-[#f4f5f7]/92 px-4 backdrop-blur">
+              <div className="w-16" />
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-md text-ink">
+                  <WindowsIcon className="h-3.5 w-3.5" />
+                </span>
+                <span className="h-6 w-6 rounded-md bg-[#d2d5dc]" />
+                <span className="h-6 w-6 rounded-md bg-[#bec2cc]" />
+                <span className="h-6 w-6 rounded-md bg-[#d2d5dc]" />
+                <span className="h-6 w-6 rounded-md bg-[#dde0e6]" />
+              </div>
+              <div className="flex w-16 items-center justify-end gap-2.5 text-ink-2">
+                <ChevronUp className="h-3.5 w-3.5" />
+                <Volume2 className="h-3.5 w-3.5" />
+              </div>
+            </div>
+          </div>
+
+          {/* Laptop metallic base */}
+          {!isFullscreenOverlay && (
+            <div className="relative mx-auto h-3.5 w-full rounded-b-[14px] border border-[#d6d8de] bg-gradient-to-b from-[#edeef1] to-[#dcdee4] shadow-[var(--shadow-xs)] sm:w-[106%] sm:-translate-x-[3%]">
+              <div className="mx-auto h-1.5 w-24 rounded-b-md bg-[#c9ccd4]" />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Curated Simulator Controls (low cognitive load: 4 featured widgets + expandable drawer + tactile demo pills) */}
+      <aside className="flex w-full min-w-0 flex-col items-center gap-5 px-1 text-left lg:w-auto lg:items-start lg:px-0">
+        <div className="w-full">
+          <div className="mb-2.5 text-center text-[12px] font-semibold tracking-wide text-muted uppercase lg:text-left">
+            Featured Widgets
+          </div>
+          <div className="flex flex-wrap justify-center gap-1.5 lg:flex-col lg:items-stretch">
+            {FEATURED_WIDGETS.map((wid) => {
+              const active = expanded && activeWidget === wid;
+              const meta = WIDGET_META[wid];
+              return (
+                <button
+                  key={wid}
+                  type="button"
+                  onClick={() => handleSelectWidget(wid)}
+                  className={`ni-press flex min-h-[34px] items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-[13px] transition-colors ${
+                    active
+                      ? "border-obsidian bg-obsidian font-semibold text-white"
+                      : "border-rule bg-white text-ink-2 hover:border-[#c4c7d0] hover:text-ink"
+                  }`}
+                >
+                  <span>{meta.label}</span>
+                  {active && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            aria-expanded={showAllWidgets}
+            onClick={() => setShowAllWidgets((v) => !v)}
+            className="mt-2.5 inline-flex min-h-[32px] w-full items-center justify-center gap-1.5 rounded-xl px-2.5 text-[12.5px] font-medium text-muted transition-colors hover:bg-paper-2 hover:text-ink lg:justify-between"
+          >
+            <span>
+              {showAllWidgets ? "Hide extra widgets" : `All ${ALL_WIDGET_IDS.length} widgets`}
+            </span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                showAllWidgets ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {showAllWidgets && (
+            <div className="mt-1.5 flex flex-wrap justify-center gap-1.5 lg:grid lg:grid-cols-2">
+              {MORE_WIDGETS.map((wid) => {
+                const active = expanded && activeWidget === wid;
+                const meta = WIDGET_META[wid];
+                return (
+                  <button
+                    key={wid}
+                    type="button"
+                    onClick={() => handleSelectWidget(wid)}
+                    className={`ni-press min-h-[32px] rounded-lg border px-2.5 py-1 text-[12px] transition-colors ${
+                      active
+                        ? "border-obsidian bg-obsidian font-semibold text-white"
+                        : "border-rule bg-white text-ink-2 hover:border-[#c4c7d0] hover:text-ink"
+                    }`}
+                  >
+                    {meta.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="w-full border-t border-rule pt-4">
+          <div className="mb-2.5 text-center text-[12px] font-semibold tracking-wide text-muted uppercase lg:text-left">
+            Try Live Events
+          </div>
+          <div className="flex flex-wrap justify-center gap-1.5 lg:flex-col lg:items-stretch">
+            <button
+              type="button"
+              onClick={handleTriggerLiveHud}
+              className="ni-press flex min-h-[34px] items-center justify-between gap-2 rounded-xl border border-rule bg-white px-3 py-1.5 text-[12.5px] font-medium text-ink transition-colors hover:border-[#c4c7d0]"
+            >
+              <span>Live HUD: {nextHud.label}</span>
+              <span className="font-mono text-[11px] text-muted">
+                {(hudDemoIndex % LIVE_HUD_SAMPLES.length) + 1}/{LIVE_HUD_SAMPLES.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleSendNotification}
+              className="ni-press flex min-h-[34px] items-center justify-between rounded-xl border border-rule bg-white px-3 py-1.5 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-[#c4c7d0] hover:text-ink"
+            >
+              <span>Send notification</span>
+            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handlePlayMusic}
+                className={`ni-press flex min-h-[34px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+                  isPlayingDemo
+                    ? "border-obsidian bg-obsidian text-white"
+                    : "border-rule bg-white text-ink-2 hover:border-[#c4c7d0] hover:text-ink"
+                }`}
+              >
+                <span>{isPlayingDemo ? "Pause" : "Music"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleShape}
+                className="ni-press flex min-h-[34px] flex-1 items-center justify-center rounded-xl border border-rule bg-white px-3 py-1.5 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-[#c4c7d0] hover:text-ink"
+              >
+                {shape === "notch" ? "Notch" : "Floating"}
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="mt-1 inline-flex min-h-[30px] items-center justify-center text-[12.5px] font-medium text-muted underline decoration-rule underline-offset-4 transition-colors hover:text-ink lg:justify-start lg:px-1"
+            >
+              Reset demo
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+}
