@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   MoonIcon as Moon,
   SettingsIcon as Settings,
@@ -9,7 +9,11 @@ import {
 } from "@solar-icons/react/bold-duotone";
 import type { ClockTimeFormat, WorldClockCity } from "@naphisle/island-core";
 import { resolveUse24Hour } from "../idle-pill";
-import { LIQUID_PILL_SPRING } from "../motion";
+import {
+  CLOCK_CITY_VARIANTS,
+  LIQUID_PILL_SPRING,
+  crispTransformTemplate,
+} from "../motion";
 import { Tooltip } from "../Tooltip";
 
 export interface ClockWidgetProps {
@@ -111,9 +115,19 @@ export const ClockWidget = React.memo(function ClockWidget({
     );
   }, [cities, systemCityName, systemTz]);
 
+  const cityPillId = `clock-city-pill-${useId()}`;
   const [selectedId, setSelectedId] = useState<string>(safeCities[0]!.id);
+  const cityDirectionRef = useRef<-1 | 1>(1);
   const selectedCity =
     safeCities.find((c) => c.id === selectedId) ?? safeCities[0]!;
+
+  const selectCity = (nextId: string) => {
+    if (nextId === selectedCity.id) return;
+    const prevIdx = safeCities.findIndex((c) => c.id === selectedCity.id);
+    const nextIdx = safeCities.findIndex((c) => c.id === nextId);
+    cityDirectionRef.current = nextIdx >= prevIdx ? 1 : -1;
+    setSelectedId(nextId);
+  };
 
   const date = useMemo(() => new Date(nowMs), [nowMs]);
   const localOffsetMin = useMemo(
@@ -201,64 +215,81 @@ export const ClockWidget = React.memo(function ClockWidget({
   return (
     <div className="flex h-full w-full items-stretch gap-3.5 px-1 py-0.5">
       {/* Left: Precision Hero Instrument */}
-      <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
-        {/* Top Date Eyebrow */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[11.5px] font-medium tracking-[-0.01em] text-white/62">
-            {hero.isDay ? (
-              <Sun className="h-3 w-3 shrink-0 text-[#ffb340]/85" />
-            ) : (
-              <Moon className="h-3 w-3 shrink-0 text-[#93c5fd]/75" />
-            )}
-            <span className="truncate">
-              {hero.weekday}, {hero.monthDay}
-            </span>
-          </div>
-        </div>
+      <div className="relative flex min-w-0 flex-1 flex-col justify-between overflow-hidden py-1">
+        <AnimatePresence
+          mode="popLayout"
+          initial={false}
+          custom={cityDirectionRef.current}
+        >
+          <motion.div
+            key={selectedCity.id}
+            custom={cityDirectionRef.current}
+            variants={CLOCK_CITY_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            transformTemplate={crispTransformTemplate}
+            className="flex flex-1 flex-col justify-between"
+          >
+            {/* Top Date Eyebrow */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11.5px] font-medium tracking-[-0.01em] text-white/62">
+                {hero.isDay ? (
+                  <Sun className="h-3 w-3 shrink-0 text-[#ffb340]/85" />
+                ) : (
+                  <Moon className="h-3 w-3 shrink-0 text-[#93c5fd]/75" />
+                )}
+                <span className="truncate">
+                  {hero.weekday}, {hero.monthDay}
+                </span>
+              </div>
+            </div>
 
-        {/* Center Big Tabular Time with Live Seconds */}
-        <div className="flex items-baseline gap-1">
-          <span className="text-[46px] leading-none font-light tracking-[-0.045em] text-white tabular-nums">
-            {hero.hour}
-            <span
-              className="inline-block px-[1px] transition-opacity duration-300"
-              style={{ opacity: colonBright ? 0.92 : 0.32 }}
-            >
-              :
-            </span>
-            {hero.minute}
-          </span>
-          <div className="ml-1 flex flex-col justify-end pb-0.5 leading-tight">
-            {hero.period && (
-              <span className="text-[10.5px] font-semibold tracking-[0.06em] text-white/75">
-                {hero.period}
+            {/* Center Big Tabular Time with Live Seconds */}
+            <div className="flex items-baseline gap-1">
+              <span className="text-[46px] leading-none font-light tracking-[-0.045em] text-white tabular-nums">
+                {hero.hour}
+                <span
+                  className="inline-block px-[1px] transition-opacity duration-300"
+                  style={{ opacity: colonBright ? 0.92 : 0.32 }}
+                >
+                  :
+                </span>
+                {hero.minute}
               </span>
-            )}
-            <span className="text-[11px] font-normal text-white/35 tabular-nums">
-              :{hero.second}
-            </span>
-          </div>
-        </div>
+              <div className="ml-1 flex flex-col justify-end pb-0.5 leading-tight">
+                {hero.period && (
+                  <span className="text-[10.5px] font-semibold tracking-[0.06em] text-white/75">
+                    {hero.period}
+                  </span>
+                )}
+                <span className="text-[11px] font-normal text-white/35 tabular-nums">
+                  :{hero.second}
+                </span>
+              </div>
+            </div>
 
-        {/* Bottom Location + 12H/24H Switch */}
-        <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[11px] text-white/48">
-            <span className="font-medium text-white/72">{selectedCity.label}</span>
-            <span className="mx-1.5 text-white/22">·</span>
-            <span>{hero.offset}</span>
-          </span>
+            {/* Bottom Location + 12H/24H Switch */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-[11px] text-white/48">
+                <span className="font-medium text-white/72">{selectedCity.label}</span>
+                <span className="mx-1.5 text-white/22">·</span>
+                <span>{hero.offset}</span>
+              </span>
 
-          <Tooltip label={use24h ? "Switch to 12-hour" : "Switch to 24-hour"} side="top">
-            <button
-              type="button"
-              aria-label={use24h ? "Switch to 12-hour clock" : "Switch to 24-hour clock"}
-              onClick={toggle24h}
-              className="ni-press shrink-0 rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[9.5px] font-semibold tracking-wider text-white/55 hover:bg-white/[0.12] hover:text-white"
-            >
-              {use24h ? "24H" : "12H"}
-            </button>
-          </Tooltip>
-        </div>
+              <Tooltip label={use24h ? "Switch to 12-hour" : "Switch to 24-hour"} side="top">
+                <button
+                  type="button"
+                  aria-label={use24h ? "Switch to 12-hour clock" : "Switch to 24-hour clock"}
+                  onClick={toggle24h}
+                  className="ni-press shrink-0 rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[9.5px] font-semibold tracking-wider text-white/55 hover:bg-white/[0.12] hover:text-white"
+                >
+                  {use24h ? "24H" : "12H"}
+                </button>
+              </Tooltip>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       {/* Subtle Hairline Divider */}
@@ -289,7 +320,7 @@ export const ClockWidget = React.memo(function ClockWidget({
               <button
                 key={city.id}
                 type="button"
-                onClick={() => setSelectedId(city.id)}
+                onClick={() => selectCity(city.id)}
                 className={`ni-press relative flex items-center justify-between gap-1.5 rounded-lg px-2 py-1 text-left transition-colors ${
                   active
                     ? "text-white"
@@ -298,7 +329,7 @@ export const ClockWidget = React.memo(function ClockWidget({
               >
                 {active && (
                   <motion.span
-                    layoutId="clock-city-pill"
+                    layoutId={cityPillId}
                     transition={LIQUID_PILL_SPRING}
                     className="absolute inset-0 rounded-lg bg-white/[0.09] ring-1 ring-white/[0.08]"
                   />

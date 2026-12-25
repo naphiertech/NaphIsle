@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AddIcon as Plus,
   AlarmIcon as Alarm,
@@ -43,8 +44,11 @@ import {
   type WidgetId,
 } from "@naphisle/island-core";
 import {
+  RAIL_CAPSULE_SPRING,
+  SETTINGS_SECTION_VARIANTS,
   WeatherConditionIcon,
   computeIdlePillBounds,
+  crispTransformTemplate,
   formatIdleClockLabel,
   formatIdleDateLabel,
   formatWeatherTemp,
@@ -383,6 +387,16 @@ function IdlePillPreview({
 export function SettingsApp() {
   const adapter = useMemo(() => new TauriIslandAdapter(), []);
   const [section, setSection] = useState<SettingsSection>("appearance");
+  const sectionDirRef = useRef<-1 | 1>(1);
+  const mainScrollRef = useRef<HTMLElement | null>(null);
+  const selectSection = (next: SettingsSection) => {
+    if (next === section) return;
+    const prevIdx = SECTIONS.findIndex((s) => s.id === section);
+    const nextIdx = SECTIONS.findIndex((s) => s.id === next);
+    sectionDirRef.current = nextIdx >= prevIdx ? 1 : -1;
+    setSection(next);
+    mainScrollRef.current?.scrollTo({ top: 0 });
+  };
   const [settings, setSettings] = useState<NaphIsleSettings>(DEFAULT_SETTINGS);
   const [monitors, setMonitors] = useState<MonitorInfo[]>([]);
   const [weather, setWeather] = useState<WeatherState>({
@@ -599,25 +613,35 @@ export function SettingsApp() {
         </div>
 
         <nav className="flex flex-col gap-1">
-          {SECTIONS.map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setSection(id)}
-              className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors ${
-                section === id
-                  ? "bg-white/12 font-semibold text-white"
-                  : "text-white/55 hover:bg-white/[0.06] hover:text-white"
-              }`}
-            >
-              <Icon
-                className={`h-4 w-4 shrink-0 ${
-                  section === id ? "text-white" : "text-white/45"
+          {SECTIONS.map(({ id, label, Icon }) => {
+            const active = section === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => selectSection(id)}
+                className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors ${
+                  active
+                    ? "font-semibold text-white"
+                    : "text-white/55 hover:bg-white/[0.05] hover:text-white"
                 }`}
-              />
-              <span className="truncate">{label}</span>
-            </button>
-          ))}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="settings-sidebar-pill"
+                    transition={RAIL_CAPSULE_SPRING}
+                    className="pointer-events-none absolute inset-0 rounded-lg bg-white/12 ring-1 ring-white/[0.08]"
+                  />
+                )}
+                <Icon
+                  className={`relative z-10 h-4 w-4 shrink-0 ${
+                    active ? "text-white" : "text-white/45"
+                  }`}
+                />
+                <span className="relative z-10 truncate">{label}</span>
+              </button>
+            );
+          })}
         </nav>
 
         <div className="mt-auto space-y-2 border-t border-white/8 pt-3 text-[11px] text-white/40">
@@ -643,14 +667,32 @@ export function SettingsApp() {
       </aside>
 
       {/* Main Content */}
-      <main className="ni-scroll relative flex-1 overflow-y-auto p-7">
+      <main
+        ref={mainScrollRef}
+        className="ni-scroll relative flex-1 overflow-x-hidden overflow-y-auto p-7"
+      >
         {actionNotice && (
           <div className="fixed right-6 bottom-5 z-40 rounded-lg border border-white/15 bg-[#18181c] px-3.5 py-2 text-[12px] font-medium text-white shadow-2xl">
             {actionNotice}
           </div>
         )}
 
-        {section === "appearance" && (
+        <div className="relative">
+          <AnimatePresence
+            mode="popLayout"
+            initial={false}
+            custom={sectionDirRef.current}
+          >
+            <motion.div
+              key={section}
+              custom={sectionDirRef.current}
+              variants={SETTINGS_SECTION_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              transformTemplate={crispTransformTemplate}
+            >
+              {section === "appearance" && (
           <div className="max-w-xl space-y-6">
             <div>
               <h1 className="text-[20px] font-bold tracking-[-0.02em]">
@@ -1841,6 +1883,9 @@ export function SettingsApp() {
             </div>
           </div>
         )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </main>
     </div>
   );

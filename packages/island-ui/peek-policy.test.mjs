@@ -6,7 +6,11 @@ import {
   resolvePeekClickWidget,
   shouldAllowEventPeek,
 } from "./src/peek-policy.ts";
-import { crispTransformTemplate } from "./src/motion.ts";
+import {
+  WIDGET_DIRECTIONAL_VARIANTS,
+  computeWidgetSlideDirection,
+  crispTransformTemplate,
+} from "./src/motion.ts";
 import {
   computeIdlePillBounds,
   resolveIdlePillSlots,
@@ -435,4 +439,19 @@ test("resolveIdleSlotClickWidget routes to matching widget and falls back if dis
   assert.equal(resolveIdleSlotClickWidget("files", all, "clock"), "files");
   assert.equal(resolveIdleSlotClickWidget("inbox", all, "clock"), "inbox");
   assert.equal(resolveIdleSlotClickWidget("weather", ["clock"], "clock"), "clock");
+});
+
+test("computeWidgetSlideDirection and directional variants honor rail direction, wrap-around, and keyboard speed", () => {
+  assert.equal(computeWidgetSlideDirection(0, 3, 12), 1);
+  assert.equal(computeWidgetSlideDirection(5, 2, 12), -1);
+  // Explicit wheel/arrow wrap-around preserves travel direction
+  assert.equal(computeWidgetSlideDirection(11, 0, 12, 1), 1);
+  assert.equal(computeWidgetSlideDirection(0, 11, 12, -1), -1);
+
+  const downPtr = WIDGET_DIRECTIONAL_VARIANTS.initial({ direction: 1, input: "pointer" });
+  const upPtr = WIDGET_DIRECTIONAL_VARIANTS.initial({ direction: -1, input: "pointer" });
+  const downKey = WIDGET_DIRECTIONAL_VARIANTS.initial({ direction: 1, input: "keyboard" });
+  assert.equal(downPtr.y, 18);
+  assert.equal(upPtr.y, -18);
+  assert.equal(downKey.y, 8);
 });

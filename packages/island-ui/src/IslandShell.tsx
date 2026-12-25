@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
   AlarmIcon as Alarm,
   BatteryChargeIcon as BatteryCharging,
@@ -54,8 +54,11 @@ import {
   BANNER_PEEK_VARIANTS,
   LIQUID_ISLAND_SPRING,
   LIQUID_PILL_SPRING,
-  WIDGET_MORPH_VARIANTS,
+  RAIL_CAPSULE_SPRING,
+  WIDGET_DIRECTIONAL_VARIANTS,
+  computeWidgetSlideDirection,
   crispTransformTemplate,
+  type WidgetSlideCustom,
 } from "./motion";
 import { islandAudio } from "./sound";
 import { AppIcon, MediaServiceLogo } from "./AppIcon";
@@ -783,6 +786,50 @@ export function IslandShell({
     ? activeWidget
     : visibleWidgets[0]!;
 
+  const railLayoutId = useId();
+  const prevWidgetRef = useRef<WidgetId>(effectiveWidget);
+  const pendingTransitionRef = useRef<WidgetSlideCustom | null>(null);
+  const widgetTransitionRef = useRef<WidgetSlideCustom>({
+    direction: 1,
+    input: "pointer",
+  });
+  const lastWheelSwitchRef = useRef<number>(0);
+
+  if (prevWidgetRef.current !== effectiveWidget) {
+    if (pendingTransitionRef.current) {
+      widgetTransitionRef.current = pendingTransitionRef.current;
+      pendingTransitionRef.current = null;
+    } else {
+      const prevIdx = visibleWidgets.indexOf(prevWidgetRef.current);
+      const nextIdx = visibleWidgets.indexOf(effectiveWidget);
+      widgetTransitionRef.current = {
+        direction: computeWidgetSlideDirection(prevIdx, nextIdx, visibleWidgets.length),
+        input: "pointer",
+      };
+    }
+    prevWidgetRef.current = effectiveWidget;
+  }
+  const widgetTransition = widgetTransitionRef.current;
+
+  const switchWidgetWithMotion = useCallback(
+    (next: WidgetId, input: "pointer" | "keyboard", explicitDir?: -1 | 1) => {
+      if (next === effectiveWidget) return;
+      const prevIdx = visibleWidgets.indexOf(effectiveWidget);
+      const nextIdx = visibleWidgets.indexOf(next);
+      pendingTransitionRef.current = {
+        direction: computeWidgetSlideDirection(
+          prevIdx,
+          nextIdx,
+          visibleWidgets.length,
+          explicitDir
+        ),
+        input,
+      };
+      onActiveWidgetChange(next);
+    },
+    [effectiveWidget, visibleWidgets, onActiveWidgetChange]
+  );
+
   // On-demand 2s System Vitals polling strictly while Vitals widget is visible
   useEffect(() => {
     const active = expanded && effectiveWidget === "vitals";
@@ -844,21 +891,27 @@ export function IslandShell({
         e.preventDefault();
         const idx = visibleWidgets.indexOf(effectiveWidget);
         if (idx >= 0) {
-          onActiveWidgetChange(visibleWidgets[(idx + 1) % visibleWidgets.length]!);
+          switchWidgetWithMotion(
+            visibleWidgets[(idx + 1) % visibleWidgets.length]!,
+            "keyboard",
+            1
+          );
         }
       } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
         e.preventDefault();
         const idx = visibleWidgets.indexOf(effectiveWidget);
         if (idx >= 0) {
-          onActiveWidgetChange(
-            visibleWidgets[(idx - 1 + visibleWidgets.length) % visibleWidgets.length]!
+          switchWidgetWithMotion(
+            visibleWidgets[(idx - 1 + visibleWidgets.length) % visibleWidgets.length]!,
+            "keyboard",
+            -1
           );
         }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [expanded, visibleWidgets, effectiveWidget, onActiveWidgetChange]);
+  }, [expanded, visibleWidgets, effectiveWidget, switchWidgetWithMotion]);
 
   // Compute liquid dimensions based on state (closed, dynamic banner peek, eyedropper, live HUD, live media pill, expanded)
   const bannerLayout = useMemo(() => {
@@ -1004,15 +1057,19 @@ export function IslandShell({
   const handleWheelCycle = useCallback(
     (e: React.WheelEvent) => {
       if (!expanded || Math.abs(e.deltaY) < 18) return;
+      const now = performance.now();
+      if (now - lastWheelSwitchRef.current < 120) return;
+      lastWheelSwitchRef.current = now;
       const idx = visibleWidgets.indexOf(effectiveWidget);
       if (idx < 0) return;
+      const dir: -1 | 1 = e.deltaY > 0 ? 1 : -1;
       const nextIdx =
-        e.deltaY > 0
+        dir === 1
           ? (idx + 1) % visibleWidgets.length
           : (idx - 1 + visibleWidgets.length) % visibleWidgets.length;
-      onActiveWidgetChange(visibleWidgets[nextIdx]!);
+      switchWidgetWithMotion(visibleWidgets[nextIdx]!, "pointer", dir);
     },
-    [expanded, visibleWidgets, effectiveWidget, onActiveWidgetChange]
+    [expanded, visibleWidgets, effectiveWidget, switchWidgetWithMotion]
   );
 
   const handleDropFiles = useCallback(
@@ -1927,11 +1984,16 @@ export function IslandShell({
 
               {/* Main Widget Viewport + Right Dot Rail */}
               <div className="flex h-full w-full items-stretch pt-3 pb-3 pl-4 pr-2.5">
-                <div className="relative min-w-0 flex-1 pr-2">
-                  <AnimatePresence mode="popLayout" initial={false}>
+                <div className="relative min-w-0 flex-1 overflow-hidden pr-2">
+                  <AnimatePresence
+                    mode="popLayout"
+                    initial={false}
+                    custom={widgetTransition}
+                  >
                     <motion.div
                       key={effectiveWidget}
-                      variants={WIDGET_MORPH_VARIANTS}
+                      custom={widgetTransition}
+                      variants={WIDGET_DIRECTIONAL_VARIANTS}
                       initial="initial"
                       animate="animate"
                       exit="exit"
@@ -2108,47 +2170,57 @@ export function IslandShell({
                   </div>
                 )}
 
-                {/* Right vertical dot navigation rail (auto-scaled for >9 widgets) */}
-                <nav
-                  aria-label="Island widgets"
-                  className={`flex shrink-0 flex-col items-center justify-center pl-1 ${
-                    visibleWidgets.length > 9 ? "gap-[3px]" : "gap-1.5"
-                  }`}
-                >
-                  {visibleWidgets.map((wid) => {
-                    const isActive = wid === effectiveWidget;
-                    const compact = visibleWidgets.length > 9;
-                    return (
-                      <Tooltip
-                        key={wid}
-                        label={WIDGET_META[wid].label}
-                        side="right"
-                        delayMs={120}
-                      >
-                        <button
-                          type="button"
-                          aria-label={WIDGET_META[wid].label}
-                          onClick={() => onActiveWidgetChange(wid)}
-                          className={`group relative flex items-center justify-center focus:outline-none ${
-                            compact ? "h-2 w-2" : "h-2.5 w-2.5"
-                          }`}
+                {/* Right vertical dot navigation rail (gliding GPU active capsule) */}
+                <LayoutGroup id={railLayoutId}>
+                  <nav
+                    aria-label="Island widgets"
+                    className={`flex shrink-0 flex-col items-center justify-center pl-1 ${
+                      visibleWidgets.length > 9 ? "gap-[3px]" : "gap-1.5"
+                    }`}
+                  >
+                    {visibleWidgets.map((wid) => {
+                      const isActive = wid === effectiveWidget;
+                      const compact = visibleWidgets.length > 9;
+                      return (
+                        <Tooltip
+                          key={wid}
+                          label={WIDGET_META[wid].label}
+                          side="right"
+                          delayMs={120}
                         >
-                          <motion.span
-                            className="block rounded-full"
-                            animate={{
-                              width: isActive ? (compact ? 4 : 5) : compact ? 3.5 : 4,
-                              height: isActive ? (compact ? 7 : 9) : compact ? 3.5 : 4,
-                              backgroundColor: isActive
-                                ? "rgba(255,255,255,0.95)"
-                                : "rgba(255,255,255,0.28)",
-                            }}
-                            transition={LIQUID_PILL_SPRING}
-                          />
-                        </button>
-                      </Tooltip>
-                    );
-                  })}
-                </nav>
+                          <button
+                            type="button"
+                            aria-label={WIDGET_META[wid].label}
+                            aria-current={isActive ? "page" : undefined}
+                            onClick={() => switchWidgetWithMotion(wid, "pointer")}
+                            className={`group relative flex items-center justify-center focus:outline-none ${
+                              compact ? "h-2.5 w-2.5" : "h-3 w-3"
+                            }`}
+                          >
+                            <span
+                              className={`block rounded-full transition-[transform,background-color,opacity] duration-150 ease-out ${
+                                compact ? "h-[3.5px] w-[3.5px]" : "h-1 w-1"
+                              } ${
+                                isActive
+                                  ? "opacity-0"
+                                  : "bg-white/28 group-hover:scale-[1.45] group-hover:bg-white/65"
+                              }`}
+                            />
+                            {isActive && (
+                              <motion.span
+                                layoutId="island-rail-active-dot"
+                                transition={RAIL_CAPSULE_SPRING}
+                                className={`pointer-events-none absolute rounded-full bg-white/95 ${
+                                  compact ? "h-[8px] w-[4px]" : "h-[10px] w-[4.5px]"
+                                }`}
+                              />
+                            )}
+                          </button>
+                        </Tooltip>
+                      );
+                    })}
+                  </nav>
+                </LayoutGroup>
               </div>
             </motion.div>
           )}
