@@ -30,11 +30,12 @@ export default function DownloadPage() {
               Windows x64 (Standard PC)
             </div>
             <h2 className="mt-4 text-[20px] font-bold tracking-[-0.02em] text-ink">
-              NaphIsle v1.1.0 Release
+              Windows Installer — Coming Soon
             </h2>
             <p className="mt-2 text-[14px] leading-relaxed text-muted">
-              Native Rust + WebView2 Windows executable and installer bundle for
-              Intel and AMD Windows 10/11 desktops and laptops.
+              Native Rust + WebView2 Windows executable and NSIS/MSI installer
+              for Intel and AMD Windows 10/11 desktops and laptops. Build
+              locally right now while the first signed release is prepared.
             </p>
           </div>
           <div className="mt-6">
@@ -43,7 +44,7 @@ export default function DownloadPage() {
               className="ni-press inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-obsidian px-5 text-[14px] font-semibold text-white hover:bg-[#22242b]"
             >
               <Download className="h-4 w-4" />
-              Build NaphIsle v1.1.0 (.exe)
+              Build NaphIsle (.exe)
             </a>
           </div>
         </div>

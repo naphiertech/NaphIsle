@@ -48,7 +48,7 @@ NaphIsle/
 │   ├── desktop/            # Tauri v2 Windows app (src-tauri/ Rust Win32/WinRT/WASAPI/SQLite + React windows)
 │   └── web/                # Next.js 15 + Tailwind CSS v4 marketing site & interactive laptop simulator
 ├── docs/                   # Agent workflow & architecture docs
-└── .scratch/               # Feature specs (v1, v1.1, v1.2, v1.3)
+└── .scratch/               # Feature specs & design docs
 ```
 
 ---

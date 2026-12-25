@@ -622,7 +622,7 @@ export function SettingsApp() {
 
         <div className="mt-auto space-y-2 border-t border-white/8 pt-3 text-[11px] text-white/40">
           <div className="flex items-center justify-between">
-            <span>NaphIsle v1.3</span>
+            <span>NaphIsle</span>
             <button
               type="button"
               onClick={() =>

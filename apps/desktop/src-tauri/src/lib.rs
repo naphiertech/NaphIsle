@@ -23,8 +23,8 @@ use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
-use tauri::menu::{Menu, MenuItem};
-use tauri::tray::TrayIconBuilder;
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 
 use crate::agents::{
@@ -78,6 +78,19 @@ impl Default for ZenOverlayState {
     }
 }
 
+#[derive(Clone)]
+pub struct TrayMenuHandles {
+    pub keep_awake: CheckMenuItem<tauri::Wry>,
+    pub pause_clipboard: CheckMenuItem<tauri::Wry>,
+    pub start_with_windows: CheckMenuItem<tauri::Wry>,
+    pub shape_notch: CheckMenuItem<tauri::Wry>,
+    pub shape_floating: CheckMenuItem<tauri::Wry>,
+    pub edge_top: CheckMenuItem<tauri::Wry>,
+    pub edge_bottom: CheckMenuItem<tauri::Wry>,
+    pub edge_left: CheckMenuItem<tauri::Wry>,
+    pub edge_right: CheckMenuItem<tauri::Wry>,
+}
+
 pub struct AppState {
     pub store: Arc<LocalStore>,
     pub settings: RwLock<NaphIsleSettings>,
@@ -103,6 +116,7 @@ pub struct AppState {
     pub vitals_sampler: Arc<Mutex<VitalsSampler>>,
     pub vitals_polling: AtomicBool,
     pub hotkey_manager: RwLock<Option<Arc<hotkey::HotkeyManager>>>,
+    pub tray_handles: RwLock<Option<TrayMenuHandles>>,
 }
 
 impl AppState {
@@ -130,6 +144,25 @@ impl AppState {
 
     fn set_hide_mode(&self, mode: AutoHideMode) {
         self.hide_mode.store(mode.as_u8(), Ordering::Relaxed);
+    }
+
+    fn sync_tray_menu(&self) {
+        let handles = self.tray_handles.read().ok().and_then(|g| g.clone());
+        let Some(h) = handles else {
+            return;
+        };
+        let s = self.read_settings();
+        let ka_active = self.keep_awake.snapshot().active;
+        let clip_paused = self.clipboard_paused.load(Ordering::Relaxed);
+        let _ = h.keep_awake.set_checked(ka_active);
+        let _ = h.pause_clipboard.set_checked(clip_paused);
+        let _ = h.start_with_windows.set_checked(s.start_with_windows);
+        let _ = h.shape_notch.set_checked(s.shape == "notch");
+        let _ = h.shape_floating.set_checked(s.shape == "floating");
+        let _ = h.edge_top.set_checked(s.edge == "top");
+        let _ = h.edge_bottom.set_checked(s.edge == "bottom");
+        let _ = h.edge_left.set_checked(s.edge == "left");
+        let _ = h.edge_right.set_checked(s.edge == "right");
     }
 }
 
@@ -189,6 +222,7 @@ fn update_settings(
             }
         }
     }
+    state.sync_tray_menu();
     let _ = app.emit("naphisle:settings", &next);
     Ok(next)
 }
@@ -214,6 +248,7 @@ fn reset_settings(app: AppHandle, state: State<'_, AppState>) -> AppResult<NaphI
             let _ = app.emit("naphisle:hotkey-status", &status);
         }
     }
+    state.sync_tray_menu();
     let _ = app.emit("naphisle:settings", &defaults);
     Ok(defaults)
 }
@@ -904,6 +939,7 @@ fn clear_clipboard(
 #[tauri::command]
 fn set_clipboard_paused(app: AppHandle, state: State<'_, AppState>, paused: bool) {
     state.clipboard_paused.store(paused, Ordering::Relaxed);
+    state.sync_tray_menu();
     emit_clipboard(&app, &state);
 }
 
@@ -1200,6 +1236,7 @@ fn set_keep_awake(
     } else {
         QuickControlsState::default()
     };
+    state.sync_tray_menu();
     let _ = app.emit("naphisle:quick-controls", &next);
     next
 }
@@ -1998,6 +2035,7 @@ fn spawn_background_services(app: AppHandle) {
                             guard.keep_awake_duration_min = expired.duration_min;
                             let _ = app_clone.emit("naphisle:quick-controls", &*guard);
                         }
+                        state.sync_tray_menu();
                     }
                 }
 
@@ -2164,6 +2202,7 @@ pub fn run() {
         vitals_sampler: Arc::new(Mutex::new(VitalsSampler::new())),
         vitals_polling: AtomicBool::new(false),
         hotkey_manager: RwLock::new(None),
+        tray_handles: RwLock::new(None),
     };
 
     let builder = tauri::Builder::default()
@@ -2235,35 +2274,254 @@ pub fn run() {
                 });
             }
 
+            let expand_item = MenuItem::with_id(
+                app,
+                "expand-toggle",
+                "Expand / Collapse Island",
+                true,
+                None::<&str>,
+            )?;
             let show_item =
                 MenuItem::with_id(app, "toggle", "Show / Hide Island", true, None::<&str>)?;
-            let settings_item = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
+            let sep1 = PredefinedMenuItem::separator(app)?;
+
+            let keep_awake_item =
+                CheckMenuItem::with_id(app, "keep-awake", "Keep Awake", true, false, None::<&str>)?;
+            let pause_clip_item = CheckMenuItem::with_id(
+                app,
+                "pause-clipboard",
+                "Pause Clipboard History",
+                true,
+                false,
+                None::<&str>,
+            )?;
+            let autostart_item = CheckMenuItem::with_id(
+                app,
+                "start-with-windows",
+                "Start with Windows",
+                true,
+                initial_settings.start_with_windows,
+                None::<&str>,
+            )?;
+
+            let shape_notch = CheckMenuItem::with_id(
+                app,
+                "shape-notch",
+                "Notch",
+                true,
+                initial_settings.shape == "notch",
+                None::<&str>,
+            )?;
+            let shape_floating = CheckMenuItem::with_id(
+                app,
+                "shape-floating",
+                "Floating Pill",
+                true,
+                initial_settings.shape == "floating",
+                None::<&str>,
+            )?;
+            let pos_sep = PredefinedMenuItem::separator(app)?;
+            let edge_top = CheckMenuItem::with_id(
+                app,
+                "edge-top",
+                "Top Edge",
+                true,
+                initial_settings.edge == "top",
+                None::<&str>,
+            )?;
+            let edge_bottom = CheckMenuItem::with_id(
+                app,
+                "edge-bottom",
+                "Bottom Edge",
+                true,
+                initial_settings.edge == "bottom",
+                None::<&str>,
+            )?;
+            let edge_left = CheckMenuItem::with_id(
+                app,
+                "edge-left",
+                "Left Edge",
+                true,
+                initial_settings.edge == "left",
+                None::<&str>,
+            )?;
+            let edge_right = CheckMenuItem::with_id(
+                app,
+                "edge-right",
+                "Right Edge",
+                true,
+                initial_settings.edge == "right",
+                None::<&str>,
+            )?;
+            let position_submenu = Submenu::with_id_and_items(
+                app,
+                "position-shape",
+                "Position & Shape",
+                true,
+                &[
+                    &shape_notch,
+                    &shape_floating,
+                    &pos_sep,
+                    &edge_top,
+                    &edge_bottom,
+                    &edge_left,
+                    &edge_right,
+                ],
+            )?;
+
+            let sep2 = PredefinedMenuItem::separator(app)?;
+            let reanchor_item =
+                MenuItem::with_id(app, "reanchor", "Re-anchor Island", true, None::<&str>)?;
+            let data_dir_item =
+                MenuItem::with_id(app, "data-dir", "Open Data Folder", true, None::<&str>)?;
+            let settings_item =
+                MenuItem::with_id(app, "settings", "Settings...", true, None::<&str>)?;
+            let sep3 = PredefinedMenuItem::separator(app)?;
             let quit_item = MenuItem::with_id(app, "quit", "Quit NaphIsle", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&show_item, &settings_item, &quit_item])?;
+
+            if let Ok(mut guard) = app.state::<AppState>().tray_handles.write() {
+                *guard = Some(TrayMenuHandles {
+                    keep_awake: keep_awake_item.clone(),
+                    pause_clipboard: pause_clip_item.clone(),
+                    start_with_windows: autostart_item.clone(),
+                    shape_notch: shape_notch.clone(),
+                    shape_floating: shape_floating.clone(),
+                    edge_top: edge_top.clone(),
+                    edge_bottom: edge_bottom.clone(),
+                    edge_left: edge_left.clone(),
+                    edge_right: edge_right.clone(),
+                });
+            }
+
+            let menu = Menu::with_items(
+                app,
+                &[
+                    &expand_item,
+                    &show_item,
+                    &sep1,
+                    &keep_awake_item,
+                    &pause_clip_item,
+                    &autostart_item,
+                    &position_submenu,
+                    &sep2,
+                    &reanchor_item,
+                    &data_dir_item,
+                    &settings_item,
+                    &sep3,
+                    &quit_item,
+                ],
+            )?;
 
             if let Some(icon) = app.default_window_icon().cloned() {
                 let _ = TrayIconBuilder::new()
                     .icon(icon)
                     .tooltip("NaphIsle — Liquid Island for Windows")
                     .menu(&menu)
-                    .on_menu_event(|app, event| match event.id.as_ref() {
-                        "toggle" => {
+                    .show_menu_on_left_click(false)
+                    .on_tray_icon_event(|tray, event| {
+                        if let TrayIconEvent::Click {
+                            button: MouseButton::Left,
+                            button_state: MouseButtonState::Up,
+                            ..
+                        } = event
+                        {
+                            let app = tray.app_handle();
                             if let Some(win) = app.get_webview_window("island") {
-                                if win.is_visible().unwrap_or(true) {
-                                    let _ = win.hide();
-                                } else {
+                                if !win.is_visible().unwrap_or(true) {
                                     let _ = win.show();
                                 }
                             }
+                            let _ = app.emit("naphisle:toggle-expand-hotkey", ());
                         }
-                        "settings" => {
-                            let app_handle = app.clone();
-                            tauri::async_runtime::spawn(async move {
-                                let _ = open_settings_window(app_handle).await;
-                            });
+                    })
+                    .on_menu_event(|app, event| {
+                        let st = app.state::<AppState>();
+                        let apply_quick_patch = |patch: serde_json::Value| {
+                            let _ = update_settings(app.clone(), app.state::<AppState>(), patch);
+                        };
+                        match event.id.as_ref() {
+                            "expand-toggle" => {
+                                if let Some(win) = app.get_webview_window("island") {
+                                    if !win.is_visible().unwrap_or(true) {
+                                        let _ = win.show();
+                                    }
+                                }
+                                let _ = app.emit("naphisle:toggle-expand-hotkey", ());
+                            }
+                            "toggle" => {
+                                if let Some(win) = app.get_webview_window("island") {
+                                    if win.is_visible().unwrap_or(true) {
+                                        let _ = win.hide();
+                                    } else {
+                                        let _ = win.show();
+                                        let s = st.read_settings();
+                                        window_mgr::configure_island_native_window(&win);
+                                        window_mgr::anchor_island_canvas(&win, &s);
+                                    }
+                                }
+                            }
+                            "keep-awake" => {
+                                let next_active = !st.keep_awake.snapshot().active;
+                                let ka = st.keep_awake.set(next_active, None, now_millis());
+                                if let Ok(mut guard) = st.controls_cache.write() {
+                                    guard.keep_awake_active = ka.active;
+                                    guard.keep_awake_until_ms = ka.until_ms;
+                                    guard.keep_awake_duration_min = ka.duration_min;
+                                    let _ = app.emit("naphisle:quick-controls", &*guard);
+                                }
+                                st.sync_tray_menu();
+                            }
+                            "pause-clipboard" => {
+                                let next_paused = !st.clipboard_paused.load(Ordering::Relaxed);
+                                st.clipboard_paused.store(next_paused, Ordering::Relaxed);
+                                st.sync_tray_menu();
+                                emit_clipboard(app, &st);
+                            }
+                            "start-with-windows" => {
+                                let next_val = !st.read_settings().start_with_windows;
+                                apply_quick_patch(serde_json::json!({
+                                    "startWithWindows": next_val
+                                }));
+                            }
+                            "shape-notch" => {
+                                apply_quick_patch(serde_json::json!({ "shape": "notch" }));
+                            }
+                            "shape-floating" => {
+                                apply_quick_patch(serde_json::json!({ "shape": "floating" }));
+                            }
+                            "edge-top" => {
+                                apply_quick_patch(serde_json::json!({ "edge": "top" }));
+                            }
+                            "edge-bottom" => {
+                                apply_quick_patch(serde_json::json!({ "edge": "bottom" }));
+                            }
+                            "edge-left" => {
+                                apply_quick_patch(serde_json::json!({ "edge": "left" }));
+                            }
+                            "edge-right" => {
+                                apply_quick_patch(serde_json::json!({ "edge": "right" }));
+                            }
+                            "reanchor" => {
+                                let s = st.read_settings();
+                                st.set_cached_monitor(window_mgr::resolve_target_monitor(&s));
+                                if let Some(win) = app.get_webview_window("island") {
+                                    let _ = win.show();
+                                    window_mgr::configure_island_native_window(&win);
+                                    window_mgr::anchor_island_canvas(&win, &s);
+                                }
+                            }
+                            "data-dir" => {
+                                let _ = open_path_with_shell(&st.store.data_dir().to_string_lossy());
+                            }
+                            "settings" => {
+                                let app_handle = app.clone();
+                                tauri::async_runtime::spawn(async move {
+                                    let _ = open_settings_window(app_handle).await;
+                                });
+                            }
+                            "quit" => app.exit(0),
+                            _ => {}
                         }
-                        "quit" => app.exit(0),
-                        _ => {}
                     })
                     .build(app);
             }
