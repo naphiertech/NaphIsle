@@ -1,6 +1,5 @@
 const rawSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-  "https://naphisle.naphierawalie.tech";
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://naphisle.vercel.app";
 
 export const SITE_URL = rawSiteUrl.replace(/\/+$/, "");
 export const SITE_NAME = "NaphIsle";

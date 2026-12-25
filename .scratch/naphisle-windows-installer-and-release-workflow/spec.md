@@ -33,7 +33,7 @@ This specification defines the complete end-to-end installer, update-check, CI/r
 8. As a Windows user who wants to stay current without background telemetry, I want an on-demand **Check for Updates** button in the system tray and Settings that only contacts GitHub when I explicitly click it, tells me clearly if I am on the latest version or if an update is available, and lets me open the official installer download in one click.
 9. As a security-conscious user downloading an unsigned `v1.0.0` Windows installer, I want a published `SHA256SUMS.txt` file alongside the installers plus clear, honest Windows SmartScreen guidance (*More info → Run anyway*) and PowerShell hash verification steps on `/download`, so that I can verify installer integrity before running it.
 10. As the maintainer of NaphIsle, I want every push and pull request checked automatically by `ci.yml` on Windows, and I want pushing a tag like `v1.0.0` to validate matching versions across manifests, build NSIS + MSI installers, generate `SHA256SUMS.txt`, and create a **Draft GitHub Release** automatically so I can inspect artifacts before clicking Publish.
-11. As a visitor on `naphisle.naphierawalie.tech` after `v1.0.0` ships, I want `/download` to provide working direct installer links and `/whats-new` to begin official semantic version history at `v1.0.0`.
+11. As a visitor on `naphisle.vercel.app` after `v1.0.0` ships, I want `/download` to provide working direct installer links and `/whats-new` to begin official semantic version history at `v1.0.0`.
 
 ## Implementation Decisions
 

@@ -126,7 +126,7 @@ export default function OpenGraphImage() {
         >
           <span>Free for personal use · Source-Available · Windows 10 &amp; 11</span>
           <span style={{ color: "#111216", fontWeight: 600 }}>
-            naphisle.naphierawalie.tech
+            naphisle.vercel.app
           </span>
         </div>
       </div>
