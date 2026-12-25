@@ -1,5 +1,14 @@
-export const metadata = {
-  title: "What's new · NaphIsle",
+import type { Metadata } from "next";
+import { SquareArrowRightUpIcon } from "@solar-icons/react/bold-duotone";
+import { GITHUB_RELEASES_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "What's new",
+  description:
+    "Release history and upcoming first Windows installer highlights for NaphIsle.",
+  alternates: {
+    canonical: "/whats-new",
+  },
 };
 
 const RELEASES = [
@@ -25,7 +34,17 @@ export default function WhatsNewPage() {
       </h1>
       <p className="mt-4 text-[17px] text-ink-2">
         Release history for NaphIsle on Windows. Official versioned builds will
-        start with the first Windows installer release.
+        start with the first Windows installer release —{" "}
+        <a
+          href={GITHUB_RELEASES_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 font-medium text-ink underline decoration-black/25 underline-offset-4 hover:decoration-black"
+        >
+          <span>follow releases on GitHub</span>
+          <SquareArrowRightUpIcon className="h-3.5 w-3.5" />
+        </a>
+        .
       </p>
 
       <div className="mt-12 space-y-8">

@@ -13,7 +13,9 @@ mod media;
 mod models;
 mod notifications;
 mod privacy_dots;
+mod single_instance;
 mod storage;
+mod updater;
 mod vitals;
 mod weather;
 mod window_mgr;
@@ -178,27 +180,7 @@ fn update_settings(
     patch: serde_json::Value,
 ) -> AppResult<NaphIsleSettings> {
     let prev = state.read_settings();
-    let mut current = serde_json::to_value(&prev)?;
-    if let (Some(base), Some(updates)) = (current.as_object_mut(), patch.as_object()) {
-        for (k, v) in updates {
-            if matches!(
-                k.as_str(),
-                "focus" | "liveHuds" | "weather" | "idlePill" | "globalHotkey"
-            ) {
-                if let (Some(fb), Some(fu)) = (
-                    base.get_mut(k).and_then(|x| x.as_object_mut()),
-                    v.as_object(),
-                ) {
-                    for (fk, fv) in fu {
-                        fb.insert(fk.clone(), fv.clone());
-                    }
-                    continue;
-                }
-            }
-            base.insert(k.clone(), v.clone());
-        }
-    }
-    let next: NaphIsleSettings = serde_json::from_value(current)?;
+    let next = prev.apply_patch(&patch)?;
 
     // Only write Registry or reposition HWND when those specific fields actually changed!
     if next.start_with_windows != prev.start_with_windows {
@@ -261,6 +243,20 @@ fn get_hotkey_status(state: State<'_, AppState>) -> HotkeyStatus {
         .ok()
         .and_then(|g| g.as_ref().map(|m| m.status()))
         .unwrap_or_default()
+}
+
+#[tauri::command]
+async fn check_for_updates() -> updater::UpdateCheckResult {
+    let current = env!("CARGO_PKG_VERSION").to_string();
+    tokio::task::spawn_blocking(move || updater::check_for_updates_blocking(&current))
+        .await
+        .unwrap_or_else(|_| updater::UpdateCheckResult {
+            status: "error".into(),
+            current_version: env!("CARGO_PKG_VERSION").into(),
+            latest_version: None,
+            release_url: Some(updater::DEFAULT_RELEASES_URL.into()),
+            error: Some("Update check task interrupted.".into()),
+        })
 }
 
 #[tauri::command]
@@ -2168,6 +2164,12 @@ fn spawn_background_services(app: AppHandle) {
 pub fn run() {
     let _ = tracing_subscriber::fmt::try_init();
 
+    let Some(_instance_guard) =
+        single_instance::InstanceGuard::try_acquire(single_instance::APP_INSTANCE_LOCK_NAME)
+    else {
+        return;
+    };
+
     let store = match LocalStore::open(default_data_dir()) {
         Ok(s) => Arc::new(s),
         Err(_) => match LocalStore::open_in_memory() {
@@ -2176,6 +2178,7 @@ pub fn run() {
         },
     };
     let initial_settings = store.load_settings().unwrap_or_default();
+    autostart::sync_autostart_on_boot(initial_settings.start_with_windows);
     let initial_monitor = window_mgr::resolve_target_monitor(&initial_settings);
     let app_state = AppState {
         store,
@@ -2374,6 +2377,13 @@ pub fn run() {
                 MenuItem::with_id(app, "reanchor", "Re-anchor Island", true, None::<&str>)?;
             let data_dir_item =
                 MenuItem::with_id(app, "data-dir", "Open Data Folder", true, None::<&str>)?;
+            let update_item = MenuItem::with_id(
+                app,
+                "check-updates",
+                "Check for Updates...",
+                true,
+                None::<&str>,
+            )?;
             let settings_item =
                 MenuItem::with_id(app, "settings", "Settings...", true, None::<&str>)?;
             let sep3 = PredefinedMenuItem::separator(app)?;
@@ -2406,6 +2416,7 @@ pub fn run() {
                     &sep2,
                     &reanchor_item,
                     &data_dir_item,
+                    &update_item,
                     &settings_item,
                     &sep3,
                     &quit_item,
@@ -2513,6 +2524,47 @@ pub fn run() {
                             "data-dir" => {
                                 let _ = open_path_with_shell(&st.store.data_dir().to_string_lossy());
                             }
+                            "check-updates" => {
+                                let app_u = app.clone();
+                                tauri::async_runtime::spawn(async move {
+                                    let res = check_for_updates().await;
+                                    let (title, body) = match res.status.as_str() {
+                                        "update-available" => {
+                                            if let Some(url) = res.release_url.as_deref() {
+                                                let _ = open_path_with_shell(url);
+                                            }
+                                            (
+                                                "Update available".to_string(),
+                                                format!(
+                                                    "NaphIsle v{} is ready on GitHub Releases.",
+                                                    res.latest_version.as_deref().unwrap_or("latest")
+                                                ),
+                                            )
+                                        }
+                                        "up-to-date" => (
+                                            "NaphIsle is up to date".to_string(),
+                                            format!("You are running v{}.", res.current_version),
+                                        ),
+                                        _ => (
+                                            "Update check unavailable".to_string(),
+                                            res.error.unwrap_or_else(|| {
+                                                "Could not reach GitHub Releases.".into()
+                                            }),
+                                        ),
+                                    };
+                                    let banner = InboxNotification {
+                                        id: format!("update-check-{}", now_millis()),
+                                        app_name: "NaphIsle".into(),
+                                        app_key: "naphisle".into(),
+                                        title,
+                                        body,
+                                        timestamp: now_millis(),
+                                        read: true,
+                                        icon_data_url: None,
+                                    };
+                                    let _ = app_u.emit("naphisle:notification-banner", &banner);
+                                });
+                            }
                             "settings" => {
                                 let app_handle = app.clone();
                                 tauri::async_runtime::spawn(async move {
@@ -2552,6 +2604,7 @@ pub fn run() {
             update_settings,
             reset_settings,
             get_hotkey_status,
+            check_for_updates,
             list_monitors,
             set_island_bounds,
             set_context_menu_open,

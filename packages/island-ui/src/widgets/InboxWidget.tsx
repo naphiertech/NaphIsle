@@ -209,8 +209,13 @@ export function InboxWidget({
         </AnimatePresence>
 
         {visible.length === 0 && (
-          <div className="flex flex-1 items-center justify-center text-[11.5px] text-white/38">
-            All caught up — no notifications.
+          <div className="flex flex-1 flex-col items-center justify-center gap-0.5 text-center">
+            <span className="text-[11.5px] font-medium text-white/48">
+              All caught up
+            </span>
+            <span className="text-[10px] text-white/30">
+              Local alerts &amp; Windows notifications appear here.
+            </span>
           </div>
         )}
       </div>

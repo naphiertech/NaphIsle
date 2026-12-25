@@ -1,12 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   DownloadMinimalisticIcon as Download,
   CodeSquareIcon as Terminal,
+  SquareArrowRightUpIcon,
 } from "@solar-icons/react/bold-duotone";
 import { WindowsIcon } from "@/components/BrandMark";
+import { GITHUB_RELEASES_URL, GITHUB_REPO_URL } from "@/lib/site";
 
-export const metadata = {
-  title: "Download NaphIsle for Windows · NaphIsle",
+export const metadata: Metadata = {
+  title: "Download",
+  description:
+    "Download NaphIsle for Windows 10 & 11 or compile locally from the public Rust & Tauri v2 repository. Free for personal use and source-available.",
+  alternates: {
+    canonical: "/download",
+  },
 };
 
 export default function DownloadPage() {
@@ -38,13 +46,22 @@ export default function DownloadPage() {
               locally right now while the first signed release is prepared.
             </p>
           </div>
-          <div className="mt-6">
+          <div className="mt-6 flex flex-col gap-2">
             <a
               href="#build-from-source"
               className="ni-press inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-obsidian px-5 text-[14px] font-semibold text-white hover:bg-[#22242b]"
             >
               <Download className="h-4 w-4" />
               Build NaphIsle (.exe)
+            </a>
+            <a
+              href={GITHUB_RELEASES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1 pt-1 text-[12.5px] font-medium text-muted transition-colors hover:text-ink"
+            >
+              <span>Follow GitHub Releases</span>
+              <SquareArrowRightUpIcon className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
@@ -98,20 +115,36 @@ export default function DownloadPage() {
 
       <section
         id="build-from-source"
-        className="mt-12 rounded-2xl border border-[#e2e2e2] bg-[#f5f5f5] p-6"
+        className="mt-12 scroll-mt-24 rounded-2xl border border-rule bg-paper-2 p-6"
       >
-        <h3 className="text-[17px] font-semibold text-[#111111]">
-          Quick start from this repository
-        </h3>
-        <pre className="mt-3 overflow-x-auto rounded-xl bg-[#0a0a0a] p-4 text-[13px] leading-relaxed text-[#f5f5f5]">
-{`pnpm install
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-[17px] font-semibold text-ink">
+            Quick start from the official repository
+          </h3>
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink"
+          >
+            <span>View on GitHub</span>
+            <SquareArrowRightUpIcon className="h-3.5 w-3.5" />
+          </a>
+        </div>
+        <pre className="mt-3 overflow-x-auto rounded-xl bg-obsidian p-4 font-mono text-[13px] leading-relaxed text-[#f5f5f5]">
+{`git clone ${GITHUB_REPO_URL}.git
+cd NaphIsle
+pnpm install
 pnpm dev:desktop   # Launch live NaphIsle desktop island
 pnpm build:desktop # Build release NaphIsle.exe + installer`}
         </pre>
-        <p className="mt-3 text-[13.5px] text-[#6b6b6b]">
-          Need help enabling Windows Action Center mirroring or Claude Code
-          hooks? Visit{" "}
-          <Link href="/support" className="font-medium text-[#111111] underline">
+        <p className="mt-3 text-[13.5px] text-muted">
+          Personal, non-commercial builds are permitted under our{" "}
+          <Link href="/terms" className="font-medium text-ink underline">
+            Terms &amp; License
+          </Link>
+          . Need help enabling Windows notifications or Claude Code hooks? Visit{" "}
+          <Link href="/support" className="font-medium text-ink underline">
             Support &amp; FAQ
           </Link>
           .

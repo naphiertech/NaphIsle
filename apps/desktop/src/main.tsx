@@ -184,6 +184,16 @@ function DesktopIslandApp() {
             type="button"
             onClick={() => {
               setMenu(null);
+              setExpanded((prev) => !prev);
+            }}
+            className="flex w-full rounded-lg px-2.5 py-1.5 text-left text-white/85 hover:bg-white/10"
+          >
+            {expanded ? "Collapse island" : "Expand island"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMenu(null);
               invoke("hide_island_temporarily").catch(() => {});
             }}
             className="flex w-full rounded-lg px-2.5 py-1.5 text-left text-white/85 hover:bg-white/10"
@@ -199,16 +209,6 @@ function DesktopIslandApp() {
             className="flex w-full rounded-lg px-2.5 py-1.5 text-left text-white/85 hover:bg-white/10"
           >
             Settings
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMenu(null);
-              adapter.triggerTestNotification?.().catch(() => {});
-            }}
-            className="flex w-full rounded-lg px-2.5 py-1.5 text-left text-white/85 hover:bg-white/10"
-          >
-            Send test notification
           </button>
           <div className="my-1 border-t border-white/10" />
           <button

@@ -1,103 +1,473 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
-  CheckCircleIcon as CheckCircle2,
   AltArrowDownIcon as ChevronDown,
+  CheckCircleIcon as CheckCircle2,
+  CopyIcon,
+  DangerCircleIcon,
+  SquareArrowRightUpIcon,
 } from "@solar-icons/react/bold-duotone";
+import {
+  BUG_AREAS,
+  BUG_SEVERITIES,
+  buildFeedbackPayload,
+  countWords,
+  createInitialFeedbackDrafts,
+  FEATURE_AREAS,
+  FEEDBACK_CATEGORIES,
+  getCategoryMeta,
+  IDEA_THEMES,
+  MAX_EXPECTED_WORDS,
+  MAX_FEEDBACK_WORDS,
+  QUESTION_TOPICS,
+  validateFeedbackDraft,
+  WINDOWS_VERSIONS,
+  type FeedbackCategoryId,
+  type FeedbackDraftMap,
+  type FeedbackValidationErrors,
+  type FormattedFeedbackPayload,
+} from "@/lib/feedback-validation";
+import { GITHUB_ISSUES_NEW_URL, GITHUB_ISSUES_URL } from "@/lib/site";
 
-const FAQS = [
+type FaqCategory =
+  | "All"
+  | "Getting Started"
+  | "Features & HUDs"
+  | "Privacy & License";
+
+interface FaqItem {
+  category: Exclude<FaqCategory, "All">;
+  q: string;
+  a: React.ReactNode;
+}
+
+const FAQ_CATEGORIES: readonly FaqCategory[] = [
+  "All",
+  "Getting Started",
+  "Features & HUDs",
+  "Privacy & License",
+];
+
+const FAQS: readonly FaqItem[] = [
   {
+    category: "Getting Started",
     q: "What is NaphIsle?",
-    a: "NaphIsle is a free, source-available Dynamic Island–style utility for Windows 10 and 11 built in Rust (Tauri v2). It anchors quietly to any screen edge and expands with liquid spring physics to show 12 native widgets — Clock, Now Playing with synced lyrics, Focus Timer, Notes, Inbox, Clipboard, Volume Mixer, Quick Controls & Eyedropper, Weather, System Vitals, Coding Agents, and Files — plus closed-pill Windows Live HUDs.",
+    a: "NaphIsle is a free, source-available Dynamic Island–style utility for Windows 10 and 11 built natively in Rust (Tauri v2). It anchors quietly to any screen edge and expands with 360Hz+ liquid spring physics to give you 12 local-first widgets — Clock, Now Playing with synced lyrics & Cross-Source Media Switching, Focus Timer, Notes, Inbox, Clipboard, Volume Mixer, Quick Controls & Color Eyedropper, Keyless Weather, System Vitals, Coding Agents, and a drag-and-drop Files shelf — plus closed-pill Windows Live HUDs.",
   },
   {
+    category: "Privacy & License",
     q: "Is NaphIsle really free with no subscription or account?",
-    a: "Yes. NaphIsle is 100% free forever for personal use with no trial timer, no account system, no telemetry, and no paywall. The full source code is publicly readable on GitHub under our Source-Available Personal Use License.",
+    a: (
+      <>
+        Yes. NaphIsle is 100% free forever for personal use with no trial timer,
+        no account system, no analytics, and no paywall. Every line of source
+        code is publicly readable on GitHub under the{" "}
+        <Link
+          href="/terms"
+          className="font-medium text-ink underline decoration-black/25 underline-offset-4 hover:decoration-black"
+        >
+          NaphIsle Source-Available Personal Use License
+        </Link>
+        .
+      </>
+    ),
   },
   {
-    q: "How does it behave over full-screen games and videos?",
-    a: "NaphIsle monitors Windows fullscreen and maximized window state via Win32 DWM & SHQueryUserNotificationState. When a full-screen game or video starts, it retracts into a thin edge sensor and stays hidden when the pointer is hidden.",
+    category: "Features & HUDs",
+    q: "Can I customize the closed idle pill or make it completely blank?",
+    a: "Yes. Open Settings → Appearance & Idle to pick independent Left and Right closed-pill slots — Clock, Date, Weather, Battery, Pinned Files, Unread Inbox, CPU / RAM, or None — or turn off the Idle Pill Display switch for a minimal blank stealth notch. Clicking any idle slot jumps straight to its matching widget.",
   },
   {
-    q: "Can I place it on the bottom, left, right, or as a floating pill?",
-    a: "Yes. Open Settings → General & Appearance to switch between Notch and Floating shapes, dock to Top, Bottom, Left, or Right edges, choose Standard, Wide, or Tall sizes, pick any connected monitor, and customize background & text colors.",
+    category: "Features & HUDs",
+    q: "How does auto-hide behave over maximized windows and fullscreen games?",
+    a: "NaphIsle uses tiered Win32 DWM & notification-state detection. Over maximized windows, it collapses quietly into a thin edge sensor and peeks down smoothly whenever an alert arrives (Caps/Num Lock, Bluetooth battery, power, media switches, notifications, or camera/mic activity) without stealing window focus. Over fullscreen games, videos, or Windows Focus Assist, it stays tucked away whenever the cursor is hidden. You can adjust the hide delay in Settings → Behavior & Hotkey.",
   },
   {
-    q: "How does the Coding Agents widget connect to Claude Code and Codex?",
-    a: "NaphIsle runs a localhost-only HTTP hook bridge on 127.0.0.1 and watches local session directories (~/.claude and ~/.codex). In Settings → Coding Agents you can inspect the hook port and wire Claude Code hooks so permission and question prompts pop up right inside the island.",
+    category: "Getting Started",
+    q: "Can I move NaphIsle to another edge, use a floating pill, or toggle it with a shortcut?",
+    a: "Yes. In Settings → Appearance & Idle you can switch between Notch and Floating shapes, dock to Top, Bottom, Left, or Right edges, choose Standard, Wide, or Tall sizes, pick any connected monitor, and customize colors. Press Alt+Shift+N (rebindable in Settings → Behavior & Hotkey) or left-click the system tray icon to expand or collapse from anywhere. Right-click the tray icon for Keep Awake, Pause Clipboard, Start with Windows, Position & Shape, and Re-anchor Island.",
   },
   {
-    q: "How does the Inbox widget read Windows notifications?",
-    a: "NaphIsle uses WinRT UserNotificationListener when registered with a Windows package identity (MSIX / sparse package), and also exposes a local loopback notification bridge for instant unpackaged development and custom automation alerts.",
+    category: "Features & HUDs",
+    q: "How do Cross-Source Media Switching and synced lyrics work?",
+    a: "NaphIsle monitors every active Windows SMTC media session at once. When multiple desktop or browser players (such as Spotify, YouTube Music, Chrome, Edge, or VLC) are active, clickable source pills appear at the top of Now Playing so you can switch playback controls without leaving your window. Synced lyrics resolve automatically via LRCLIB, YouTube Music timed lyrics, and lyrics.ovh with zero API keys and cache locally in SQLite.",
   },
   {
-    q: "Where are my notes, clipboard history, and settings saved?",
-    a: "Everything is stored locally in %LOCALAPPDATA%\\NaphIsle (SQLite database + settings.json). Nothing is ever uploaded to any server.",
+    category: "Privacy & License",
+    q: "How do Camera & Microphone privacy alerts work?",
+    a: "NaphIsle reads Windows' local CapabilityAccessManager registry state only — it never opens, captures, or records your microphone or camera. When an app or browser meeting tab (such as Google Meet, Zoom, or Discord) activates your mic or webcam, the island identifies the active app and displays a live privacy indicator. You can silence trusted apps anytime under Settings → Privacy & Data.",
   },
   {
-    q: "How light is NaphIsle on CPU, GPU, and RAM?",
-    a: "Because the Windows subsystems run in native Rust and idle widgets suspend polling when collapsed, NaphIsle targets <0.1% idle CPU, 0% idle GPU, and ~65 MB memory.",
+    category: "Features & HUDs",
+    q: "How does the drag-and-drop Files shelf work?",
+    a: "Drag any file toward the screen edge where NaphIsle is docked to wake the island with a drop prompt and pin it as a lightweight local path reference (files are never copied or uploaded). You can also drag pinned files back out of the island directly into browsers, chat apps, or File Explorer using native Windows OLE drag-and-drop.",
+  },
+  {
+    category: "Getting Started",
+    q: "How do Coding Agents and Inbox notifications connect?",
+    a: "Coding Agents runs a local loopback-only HTTP hook bridge on 127.0.0.1 and watches local ~/.claude and ~/.codex session folders so permission and question prompts appear inside the island (inspect the port in Settings → Coding Agents). Inbox supports WinRT UserNotificationListener when packaged, plus a local loopback notification bridge for unpackaged builds and custom local alerts.",
+  },
+  {
+    category: "Privacy & License",
+    q: "Where is my data saved, and does NaphIsle make any network requests?",
+    a: (
+      <>
+        All notes, clipboard history, notifications, pinned file paths, and
+        settings are stored exclusively in{" "}
+        <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[12.5px] text-ink">
+          %LOCALAPPDATA%\NaphIsle
+        </code>{" "}
+        (SQLite + JSON). The only outbound network calls are optional, keyless
+        lookups when you use Weather (Open-Meteo) or Now Playing synced lyrics —
+        never accounts, never analytics. See the full breakdown on our{" "}
+        <Link
+          href="/privacy"
+          className="font-medium text-ink underline decoration-black/25 underline-offset-4 hover:decoration-black"
+        >
+          Privacy page
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    category: "Privacy & License",
+    q: "Can I fork, re-host, or redistribute NaphIsle?",
+    a: (
+      <>
+        You are welcome to inspect the source code, build NaphIsle locally for
+        your own personal use, and submit Pull Requests to the official GitHub
+        repository. Re-hosting the website or simulator, cloning/rebranding the
+        app, redistributing binaries, or commercial use is not permitted without
+        written permission. Read the full terms on{" "}
+        <Link
+          href="/terms"
+          className="font-medium text-ink underline decoration-black/25 underline-offset-4 hover:decoration-black"
+        >
+          Terms &amp; License
+        </Link>
+        .
+      </>
+    ),
   },
 ];
 
-const CATEGORIES = [
-  "Bug report",
-  "Feature request",
-  "Idea",
-  "General question",
-] as const;
+const FIELD_CLASS =
+  "w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-[14px] text-ink transition-colors placeholder:text-muted/70 focus:border-ink focus:bg-white focus:outline-none";
+
+const FIELD_ERROR_CLASS =
+  "w-full rounded-xl border border-[#c9342d] bg-[#fff8f8] px-3.5 py-2.5 text-[14px] text-ink transition-colors placeholder:text-muted/70 focus:border-[#c9342d] focus:bg-white focus:outline-none";
+
+function WordCounter({
+  count,
+  min,
+  max,
+  optional = false,
+}: {
+  count: number;
+  min: number;
+  max: number;
+  optional?: boolean;
+}) {
+  const isOver = count > max;
+  const isNearLimit = !isOver && count >= Math.floor(max * 0.9);
+  const tone = isOver
+    ? "text-[#c9342d] font-semibold"
+    : isNearLimit
+      ? "text-[#9a6700] font-medium"
+      : "text-muted";
+
+  return (
+    <span className={`font-mono text-[12px] tabular-nums ${tone}`}>
+      {count} / {max} words
+      {!optional && count > 0 && count < min ? ` (min ${min})` : ""}
+    </span>
+  );
+}
 
 export function SupportClient() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("Feature request");
-  const [name, setName] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const formId = useId();
+  const [faqCategory, setFaqCategory] = useState<FaqCategory>("All");
+  const [openQuestion, setOpenQuestion] = useState<string | null>(
+    FAQS[0]?.q ?? null,
+  );
+
+  const [category, setCategory] = useState<FeedbackCategoryId>("bug");
+  const [drafts, setDrafts] = useState<FeedbackDraftMap>(() =>
+    createInitialFeedbackDrafts(),
+  );
+  const [touched, setTouched] = useState<
+    Record<FeedbackCategoryId, Partial<Record<keyof FeedbackValidationErrors, boolean>>>
+  >({
+    bug: {},
+    feature: {},
+    idea: {},
+    question: {},
+  });
+  const [submittedPayload, setSubmittedPayload] =
+    useState<FormattedFeedbackPayload | null>(null);
+  const [copied, setCopied] = useState(false);
+  const firstErrorRef = useRef<HTMLDivElement | null>(null);
+
+  const filteredFaqs = useMemo(() => {
+    if (faqCategory === "All") return FAQS;
+    return FAQS.filter((item) => item.category === faqCategory);
+  }, [faqCategory]);
+
+  const activeMeta = getCategoryMeta(category);
+  const activeDraft = drafts[category];
+  const allErrors = useMemo(
+    () => validateFeedbackDraft(category, drafts),
+    [category, drafts],
+  );
+  const activeTouched = touched[category];
+
+  const visibleErrors: FeedbackValidationErrors = {
+    name: activeTouched.name ? allErrors.name : undefined,
+    subject: activeTouched.subject ? allErrors.subject : undefined,
+    message: activeTouched.message ? allErrors.message : undefined,
+    expected: activeTouched.expected ? allErrors.expected : undefined,
+  };
+
+  function markTouched(field: keyof FeedbackValidationErrors) {
+    setTouched((prev) => ({
+      ...prev,
+      [category]: {
+        ...prev[category],
+        [field]: true,
+      },
+    }));
+  }
+
+  function updateSharedName(value: string) {
+    // Keep optional name/handle convenient across all 4 tabs
+    setDrafts((prev) => ({
+      bug: { ...prev.bug, name: value },
+      feature: { ...prev.feature, name: value },
+      idea: { ...prev.idea, name: value },
+      question: { ...prev.question, name: value },
+    }));
+  }
+
+  function updateBugField<K extends keyof FeedbackDraftMap["bug"]>(
+    key: K,
+    value: FeedbackDraftMap["bug"][K],
+  ) {
+    setDrafts((prev) => ({
+      ...prev,
+      bug: { ...prev.bug, [key]: value },
+    }));
+  }
+
+  function updateFeatureField<K extends keyof FeedbackDraftMap["feature"]>(
+    key: K,
+    value: FeedbackDraftMap["feature"][K],
+  ) {
+    setDrafts((prev) => ({
+      ...prev,
+      feature: { ...prev.feature, [key]: value },
+    }));
+  }
+
+  function updateIdeaField<K extends keyof FeedbackDraftMap["idea"]>(
+    key: K,
+    value: FeedbackDraftMap["idea"][K],
+  ) {
+    setDrafts((prev) => ({
+      ...prev,
+      idea: { ...prev.idea, [key]: value },
+    }));
+  }
+
+  function updateQuestionField<K extends keyof FeedbackDraftMap["question"]>(
+    key: K,
+    value: FeedbackDraftMap["question"][K],
+  ) {
+    setDrafts((prev) => ({
+      ...prev,
+      question: { ...prev.question, [key]: value },
+    }));
+  }
+
+  function updateActiveSubject(value: string) {
+    setDrafts((prev) => ({
+      ...prev,
+      [category]: { ...prev[category], subject: value },
+    }));
+  }
+
+  function updateActiveMessage(value: string) {
+    setDrafts((prev) => ({
+      ...prev,
+      [category]: { ...prev[category], message: value },
+    }));
+  }
+
+  function handleTabSwitch(nextCategory: FeedbackCategoryId) {
+    setCategory(nextCategory);
+    setSubmittedPayload(null);
+    setCopied(false);
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setTouched((prev) => ({
+      ...prev,
+      [category]: {
+        name: true,
+        subject: true,
+        message: true,
+        expected: true,
+      },
+    }));
+
+    const errors = validateFeedbackDraft(category, drafts);
+    if (Object.keys(errors).length > 0) {
+      const firstKey = (["name", "subject", "message", "expected"] as const).find(
+        (k) => Boolean(errors[k]),
+      );
+      if (firstKey) {
+        const el = document.getElementById(`${formId}-${category}-${firstKey}`);
+        el?.focus();
+      } else {
+        firstErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      return;
+    }
+
+    const payload = buildFeedbackPayload(category, drafts, GITHUB_ISSUES_NEW_URL);
+    setSubmittedPayload(payload);
+    setCopied(false);
+  }
+
+  async function handleCopyMarkdown() {
+    if (!submittedPayload) return;
+    try {
+      await navigator.clipboard.writeText(
+        `${submittedPayload.title}\n\n${submittedPayload.markdown}`,
+      );
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2400);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  function handleResetActiveTab() {
+    const fresh = createInitialFeedbackDrafts();
+    setDrafts((prev) => ({
+      ...prev,
+      [category]: {
+        ...fresh[category],
+        name: prev[category].name,
+      },
+    }));
+    setTouched((prev) => ({
+      ...prev,
+      [category]: {},
+    }));
+    setSubmittedPayload(null);
+    setCopied(false);
+  }
+
+  const messageWordCount = countWords(activeDraft.message);
+  const expectedWordCount = countWords(drafts.bug.expected);
 
   return (
     <div className="mx-auto max-w-[920px] px-4 py-16 sm:px-8">
-      <p className="text-[13.5px] font-medium text-[#6b6b6b]">Support</p>
-      <h1 className="mt-2 text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-[#111111] sm:text-[52px]">
+      <p className="text-[13.5px] font-medium text-muted">Support</p>
+      <h1 className="mt-2 text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[52px]">
         Questions &amp; feedback.
       </h1>
+      <p className="mt-4 max-w-[640px] text-[16.5px] leading-relaxed text-ink-2">
+        Answers about NaphIsle&apos;s widgets, privacy, and license — or prepare
+        a validated bug report, feature request, idea, or question directly for
+        GitHub Issues.
+      </p>
 
       {/* FAQ Accordion */}
-      <section id="faq" className="mt-12">
-        <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[#111111]">
-          Frequently asked questions
-        </h2>
-        <div className="mt-5 divide-y divide-[#e2e2e2] border-t border-b border-[#e2e2e2]">
-          {FAQS.map((item, idx) => {
-            const isOpen = openIndex === idx;
+      <section id="faq" className="mt-12 scroll-mt-24">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <h2 className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+            Frequently asked questions
+          </h2>
+
+          <div
+            role="tablist"
+            aria-label="Filter FAQ by topic"
+            className="flex flex-wrap gap-1.5"
+          >
+            {FAQ_CATEGORIES.map((tab) => {
+              const active = faqCategory === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setFaqCategory(tab);
+                    const nextList =
+                      tab === "All"
+                        ? FAQS
+                        : FAQS.filter((item) => item.category === tab);
+                    const firstMatch = nextList[0];
+                    if (
+                      firstMatch &&
+                      !nextList.some((item) => item.q === openQuestion)
+                    ) {
+                      setOpenQuestion(firstMatch.q);
+                    }
+                  }}
+                  className={`ni-press rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+                    active
+                      ? "bg-obsidian text-white"
+                      : "bg-paper-2 text-ink-2 hover:bg-paper-3 hover:text-ink"
+                  }`}
+                >
+                  {tab}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-5 divide-y divide-rule border-t border-b border-rule">
+          {filteredFaqs.map((item, idx) => {
+            const isOpen = openQuestion === item.q;
+            const panelId = `${formId}-faq-panel-${idx}`;
             return (
               <div key={item.q}>
                 <button
                   type="button"
                   aria-expanded={isOpen}
-                  onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  aria-controls={panelId}
+                  onClick={() => setOpenQuestion(isOpen ? null : item.q)}
                   className="flex w-full items-center justify-between gap-4 py-4 text-left"
                 >
                   <span className="flex items-baseline gap-4">
-                    <span className="font-mono text-[12px] text-[#8a8a8a]">
+                    <span className="font-mono text-[12px] text-muted tabular-nums">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
-                    <span className="text-[15.5px] font-semibold text-[#111111]">
+                    <span className="text-[15.5px] font-semibold text-ink">
                       {item.q}
                     </span>
                   </span>
                   <ChevronDown
                     data-open={isOpen ? "true" : "false"}
-                    className="ni-acc-chevron h-4 w-4 shrink-0 text-[#6b6b6b]"
+                    className="ni-acc-chevron h-4 w-4 shrink-0 text-muted"
                   />
                 </button>
                 <div
+                  id={panelId}
                   data-open={isOpen ? "true" : "false"}
                   className="ni-acc-panel"
                 >
                   <div className="ni-acc-panel-inner">
-                    <p className="pb-5 pl-9 text-[14.5px] leading-relaxed text-[#525252]">
+                    <p className="pb-5 pl-9 text-[14.5px] leading-relaxed text-ink-2">
                       {item.a}
                     </p>
                   </div>
@@ -108,93 +478,475 @@ export function SupportClient() {
         </div>
       </section>
 
-      {/* Feedback Form */}
-      <section id="feedback" className="mt-16">
-        <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[#111111]">
-          Send feedback
-        </h2>
-        <p className="mt-2 text-[14.5px] text-[#6b6b6b]">
-          Draft a bug report or feature idea locally — zero external tracking.
-        </p>
-
-        {submitted ? (
-          <div className="mt-6 flex items-center gap-3 rounded-2xl border border-[#1a7f37]/30 bg-[#1a7f37]/5 p-5 text-[14.5px] text-[#111111]">
-            <CheckCircle2 className="h-5 w-5 text-[#1a7f37]" />
-            <div>
-              <strong>Feedback recorded locally.</strong> Thank you for helping
-              improve NaphIsle.
-            </div>
+      {/* Category-Aware Feedback Form */}
+      <section id="feedback" className="mt-16 scroll-mt-24">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+              Send feedback
+            </h2>
+            <p className="mt-1.5 text-[14.5px] text-muted">
+              Choose a category below — each tab adapts its fields and formats a
+              clean report for GitHub Issues with zero third-party tracking.
+            </p>
           </div>
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!subject.trim() || !message.trim()) return;
-              setSubmitted(true);
-            }}
-            className="mt-6 space-y-5 rounded-2xl border border-[#e2e2e2] bg-white p-6 shadow-2xs"
+          <a
+            href={GITHUB_ISSUES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink"
           >
-            <div className="flex flex-wrap gap-2">
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategory(cat)}
-                  className={`ni-press rounded-full px-3.5 py-1.5 text-[13px] font-medium ${
-                    category === cat
-                      ? "bg-[#0a0a0a] text-white"
-                      : "bg-[#f2f2f2] text-[#2e2e2e] hover:bg-[#e8e8e8]"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+            <span>Browse existing issues</span>
+            <SquareArrowRightUpIcon className="h-3.5 w-3.5" />
+          </a>
+        </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#2e2e2e]">
-                Name (optional)
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
-                  className="rounded-xl border border-[#e2e2e2] bg-[#fafafa] px-3.5 py-2.5 text-[14px] text-[#111111] focus:border-[#111111] focus:outline-none"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#2e2e2e]">
-                Subject
-                <input
-                  type="text"
-                  required
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Short summary"
-                  className="rounded-xl border border-[#e2e2e2] bg-[#fafafa] px-3.5 py-2.5 text-[14px] text-[#111111] focus:border-[#111111] focus:outline-none"
-                />
-              </label>
-            </div>
-
-            <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#2e2e2e]">
-              Message
-              <textarea
-                required
-                rows={4}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tell us what happened or what you'd like to see..."
-                className="rounded-xl border border-[#e2e2e2] bg-[#fafafa] px-3.5 py-2.5 text-[14px] text-[#111111] focus:border-[#111111] focus:outline-none"
-              />
-            </label>
-
-            <button
-              type="submit"
-              className="ni-press rounded-full bg-[#0a0a0a] px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-[#222222]"
+        <div className="mt-6 rounded-[22px] border border-rule bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
+          {/* Category Switcher with Gliding Active Capsule */}
+          <LayoutGroup id="support-feedback-tabs">
+            <div
+              role="tablist"
+              aria-label="Feedback category"
+              className="flex flex-wrap gap-2 border-b border-rule pb-5"
             >
-              Submit {category.toLowerCase()}
-            </button>
-          </form>
-        )}
+              {FEEDBACK_CATEGORIES.map((cat) => {
+                const isActive = category === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    id={`${formId}-tab-${cat.id}`}
+                    aria-selected={isActive}
+                    aria-controls={`${formId}-panel-${cat.id}`}
+                    onClick={() => handleTabSwitch(cat.id)}
+                    className={`relative rounded-full px-4 py-2 text-[13px] font-medium transition-colors ${
+                      isActive
+                        ? "text-white"
+                        : "bg-paper-2 text-ink-2 hover:bg-paper-3 hover:text-ink"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="support-feedback-active-pill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 460,
+                          damping: 36,
+                        }}
+                        className="absolute inset-0 rounded-full bg-obsidian"
+                      />
+                    )}
+                    <span className="relative z-10">{cat.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
+
+          {/* Animated In-Place Form or Confirmation Panel */}
+          <AnimatePresence mode="wait" initial={false}>
+            {submittedPayload ? (
+              <motion.div
+                key={`submitted-${category}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-6 space-y-5"
+              >
+                <div className="flex items-start gap-3 rounded-2xl border border-[#1a7f37]/25 bg-[#1a7f37]/5 p-4 text-[14px] text-ink">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1a7f37]" />
+                  <div>
+                    <p className="font-semibold text-ink">
+                      Your {activeMeta.label.toLowerCase()} is formatted and
+                      ready.
+                    </p>
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">
+                      Open it pre-filled on GitHub Issues to submit, or copy the
+                      Markdown report if you prefer not to use a GitHub account.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-rule bg-paper p-4">
+                  <div className="flex items-center justify-between gap-2 border-b border-rule pb-2.5 text-[12.5px]">
+                    <span className="font-semibold text-ink">
+                      {submittedPayload.title}
+                    </span>
+                    <span className="rounded-full bg-paper-2 px-2.5 py-0.5 font-mono text-[11.5px] text-ink-2">
+                      label: {submittedPayload.label}
+                    </span>
+                  </div>
+                  <pre className="mt-3 max-h-[240px] overflow-auto whitespace-pre-wrap font-mono text-[12.5px] leading-relaxed text-ink-2">
+                    {submittedPayload.markdown}
+                  </pre>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href={submittedPayload.githubIssueUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ni-press inline-flex h-11 items-center gap-2 rounded-full bg-obsidian px-6 text-[14px] font-semibold text-white hover:bg-[#22242b]"
+                  >
+                    <span>Open pre-filled GitHub Issue</span>
+                    <SquareArrowRightUpIcon className="h-4 w-4" />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyMarkdown}
+                    className="ni-press inline-flex h-11 items-center gap-2 rounded-full border border-rule bg-white px-5 text-[13.5px] font-semibold text-ink hover:border-[#c4c7d0] hover:bg-paper"
+                  >
+                    <CopyIcon className="h-4 w-4 text-ink-2" />
+                    <span>{copied ? "Copied report!" : "Copy formatted report"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSubmittedPayload(null)}
+                    className="text-[13.5px] font-medium text-muted underline decoration-black/20 underline-offset-4 hover:text-ink"
+                  >
+                    Edit draft
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleResetActiveTab}
+                    className="text-[13.5px] font-medium text-muted underline decoration-black/20 underline-offset-4 hover:text-ink"
+                  >
+                    Start fresh
+                  </button>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.form
+                key={`form-${category}`}
+                id={`${formId}-panel-${category}`}
+                role="tabpanel"
+                aria-labelledby={`${formId}-tab-${category}`}
+                noValidate
+                onSubmit={handleSubmit}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-6 space-y-5"
+              >
+                <div ref={firstErrorRef} className="grid gap-4 sm:grid-cols-2">
+                  {/* Optional Name / Handle */}
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor={`${formId}-${category}-name`}
+                      className="text-[13px] font-medium text-ink"
+                    >
+                      Name or GitHub handle{" "}
+                      <span className="font-normal text-muted">(optional)</span>
+                    </label>
+                    <input
+                      id={`${formId}-${category}-name`}
+                      type="text"
+                      value={activeDraft.name}
+                      onChange={(e) => updateSharedName(e.target.value)}
+                      onBlur={() => markTouched("name")}
+                      placeholder="Your name or @handle"
+                      maxLength={60}
+                      aria-invalid={Boolean(visibleErrors.name)}
+                      aria-describedby={
+                        visibleErrors.name
+                          ? `${formId}-${category}-name-error`
+                          : undefined
+                      }
+                      className={
+                        visibleErrors.name ? FIELD_ERROR_CLASS : FIELD_CLASS
+                      }
+                    />
+                    {visibleErrors.name && (
+                      <p
+                        id={`${formId}-${category}-name-error`}
+                        role="alert"
+                        className="flex items-center gap-1.5 text-[12.5px] text-[#c9342d]"
+                      >
+                        <DangerCircleIcon className="h-3.5 w-3.5 shrink-0" />
+                        <span>{visibleErrors.name}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Required Summary */}
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor={`${formId}-${category}-subject`}
+                      className="text-[13px] font-medium text-ink"
+                    >
+                      Summary <span className="text-[#c9342d]">*</span>
+                    </label>
+                    <input
+                      id={`${formId}-${category}-subject`}
+                      type="text"
+                      required
+                      value={activeDraft.subject}
+                      onChange={(e) => updateActiveSubject(e.target.value)}
+                      onBlur={() => markTouched("subject")}
+                      placeholder={activeMeta.subjectPlaceholder}
+                      maxLength={120}
+                      aria-invalid={Boolean(visibleErrors.subject)}
+                      aria-describedby={
+                        visibleErrors.subject
+                          ? `${formId}-${category}-subject-error`
+                          : undefined
+                      }
+                      className={
+                        visibleErrors.subject ? FIELD_ERROR_CLASS : FIELD_CLASS
+                      }
+                    />
+                    {visibleErrors.subject && (
+                      <p
+                        id={`${formId}-${category}-subject-error`}
+                        role="alert"
+                        className="flex items-center gap-1.5 text-[12.5px] text-[#c9342d]"
+                      >
+                        <DangerCircleIcon className="h-3.5 w-3.5 shrink-0" />
+                        <span>{visibleErrors.subject}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Category-Specific Metadata Controls */}
+                {category === "bug" && (
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink">
+                      Affected area
+                      <select
+                        value={drafts.bug.area}
+                        onChange={(e) => updateBugField("area", e.target.value)}
+                        className={FIELD_CLASS}
+                      >
+                        {BUG_AREAS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink">
+                      Windows version
+                      <select
+                        value={drafts.bug.windowsVersion}
+                        onChange={(e) =>
+                          updateBugField("windowsVersion", e.target.value)
+                        }
+                        className={FIELD_CLASS}
+                      >
+                        {WINDOWS_VERSIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink">
+                      Severity
+                      <select
+                        value={drafts.bug.severity}
+                        onChange={(e) =>
+                          updateBugField("severity", e.target.value)
+                        }
+                        className={FIELD_CLASS}
+                      >
+                        {BUG_SEVERITIES.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                )}
+
+                {category === "feature" && (
+                  <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink">
+                    Target area
+                    <select
+                      value={drafts.feature.targetArea}
+                      onChange={(e) =>
+                        updateFeatureField("targetArea", e.target.value)
+                      }
+                      className={FIELD_CLASS}
+                    >
+                      {FEATURE_AREAS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                {category === "idea" && (
+                  <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink">
+                    Category
+                    <select
+                      value={drafts.idea.theme}
+                      onChange={(e) => updateIdeaField("theme", e.target.value)}
+                      className={FIELD_CLASS}
+                    >
+                      {IDEA_THEMES.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                {category === "question" && (
+                  <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink">
+                    Topic
+                    <select
+                      value={drafts.question.topic}
+                      onChange={(e) =>
+                        updateQuestionField("topic", e.target.value)
+                      }
+                      className={FIELD_CLASS}
+                    >
+                      {QUESTION_TOPICS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                {/* Main Message Field with 500-Word Live Counter & Anti-Gibberish */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <label
+                      htmlFor={`${formId}-${category}-message`}
+                      className="text-[13px] font-medium text-ink"
+                    >
+                      {activeMeta.messageLabel}{" "}
+                      <span className="text-[#c9342d]">*</span>
+                    </label>
+                    <WordCounter
+                      count={messageWordCount}
+                      min={activeMeta.minMessageWords}
+                      max={MAX_FEEDBACK_WORDS}
+                    />
+                  </div>
+                  <textarea
+                    id={`${formId}-${category}-message`}
+                    required
+                    rows={category === "bug" ? 5 : 4}
+                    value={activeDraft.message}
+                    onChange={(e) => updateActiveMessage(e.target.value)}
+                    onBlur={() => markTouched("message")}
+                    placeholder={activeMeta.messagePlaceholder}
+                    aria-invalid={Boolean(visibleErrors.message)}
+                    aria-describedby={
+                      visibleErrors.message
+                        ? `${formId}-${category}-message-error`
+                        : `${formId}-${category}-message-hint`
+                    }
+                    className={
+                      visibleErrors.message ? FIELD_ERROR_CLASS : FIELD_CLASS
+                    }
+                  />
+                  {visibleErrors.message ? (
+                    <p
+                      id={`${formId}-${category}-message-error`}
+                      role="alert"
+                      className="flex items-center gap-1.5 text-[12.5px] text-[#c9342d]"
+                    >
+                      <DangerCircleIcon className="h-3.5 w-3.5 shrink-0" />
+                      <span>{visibleErrors.message}</span>
+                    </p>
+                  ) : (
+                    <p
+                      id={`${formId}-${category}-message-hint`}
+                      className="text-[12px] text-muted"
+                    >
+                      Write {activeMeta.minMessageWords}–{MAX_FEEDBACK_WORDS}{" "}
+                      words in clear sentences. Technical terms like WinRT,
+                      WASAPI, or %LOCALAPPDATA% are supported.
+                    </p>
+                  )}
+                </div>
+
+                {/* Bug-Only Optional Expected Behavior */}
+                {category === "bug" && (
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <label
+                        htmlFor={`${formId}-bug-expected`}
+                        className="text-[13px] font-medium text-ink"
+                      >
+                        Expected behavior{" "}
+                        <span className="font-normal text-muted">
+                          (optional)
+                        </span>
+                      </label>
+                      <WordCounter
+                        count={expectedWordCount}
+                        min={3}
+                        max={MAX_EXPECTED_WORDS}
+                        optional
+                      />
+                    </div>
+                    <textarea
+                      id={`${formId}-bug-expected`}
+                      rows={2}
+                      value={drafts.bug.expected}
+                      onChange={(e) =>
+                        updateBugField("expected", e.target.value)
+                      }
+                      onBlur={() => markTouched("expected")}
+                      placeholder="What did you expect to happen instead?"
+                      aria-invalid={Boolean(visibleErrors.expected)}
+                      aria-describedby={
+                        visibleErrors.expected
+                          ? `${formId}-bug-expected-error`
+                          : undefined
+                      }
+                      className={
+                        visibleErrors.expected ? FIELD_ERROR_CLASS : FIELD_CLASS
+                      }
+                    />
+                    {visibleErrors.expected && (
+                      <p
+                        id={`${formId}-bug-expected-error`}
+                        role="alert"
+                        className="flex items-center gap-1.5 text-[12.5px] text-[#c9342d]"
+                      >
+                        <DangerCircleIcon className="h-3.5 w-3.5 shrink-0" />
+                        <span>{visibleErrors.expected}</span>
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <button
+                    type="submit"
+                    className="ni-press inline-flex h-11 items-center gap-2 rounded-full bg-obsidian px-6 text-[14px] font-semibold text-white hover:bg-[#22242b]"
+                  >
+                    <span>{activeMeta.submitLabel}</span>
+                  </button>
+
+                  <p className="text-[12.5px] text-muted">
+                    Prepares a structured GitHub Issue — nothing is sent until
+                    you review &amp; post it.
+                  </p>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        </div>
       </section>
     </div>
   );

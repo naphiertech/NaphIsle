@@ -24,7 +24,7 @@ pub fn now_millis() -> i64 {
 
 pub fn default_data_dir() -> PathBuf {
     dirs::data_local_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
+        .unwrap_or_else(std::env::temp_dir)
         .join("NaphIsle")
 }
 
@@ -151,14 +151,20 @@ impl LocalStore {
         let raw = fs::read_to_string(path)?;
         let mut parsed: NaphIsleSettings = serde_json::from_str(&raw).unwrap_or_default();
         parsed.normalize_widget_lists();
+        parsed.sanitize();
         Ok(parsed)
     }
 
     pub fn save_settings(&self, settings: &NaphIsleSettings) -> AppResult<()> {
         fs::create_dir_all(&self.data_dir)?;
         let path = self.data_dir.join("settings.json");
+        let tmp_path = self.data_dir.join("settings.json.tmp");
         let raw = serde_json::to_string_pretty(settings)?;
-        fs::write(path, raw)?;
+        fs::write(&tmp_path, &raw)?;
+        if let Err(err) = fs::rename(&tmp_path, &path) {
+            let _ = fs::remove_file(&tmp_path);
+            return Err(err.into());
+        }
         Ok(())
     }
 
@@ -1014,5 +1020,68 @@ mod tests {
         assert!(parsed.enabled_widgets.contains(&"vitals".to_string()));
         // Previously disabled widget stays disabled
         assert!(!parsed.enabled_widgets.contains(&"files".to_string()));
+    }
+
+    #[test]
+    fn settings_patch_deep_merges_clamps_and_rejects_empty_widgets() {
+        let base = NaphIsleSettings::default();
+        let next = base
+            .apply_patch(&serde_json::json!({
+                "shape": "triangle",
+                "edge": "diagonal",
+                "size": "gigantic",
+                "autoHideDelayMs": 25,
+                "enabledWidgets": [],
+                "idlePill": { "rightSlot": "battery" }
+            }))
+            .expect("apply patch");
+
+        assert_eq!(next.shape, "notch");
+        assert_eq!(next.edge, "top");
+        assert_eq!(next.size, "standard");
+        assert_eq!(next.auto_hide_delay_ms, 300);
+        assert!(
+            !next.enabled_widgets.is_empty(),
+            "at least one widget must remain enabled"
+        );
+        assert_eq!(next.idle_pill.right_slot, "battery");
+        assert_eq!(
+            next.idle_pill.left_slot, "clock",
+            "sibling nested field must be preserved"
+        );
+
+        let high = next
+            .apply_patch(&serde_json::json!({ "autoHideDelayMs": 999_999 }))
+            .expect("clamp high");
+        assert_eq!(high.auto_hide_delay_ms, 10_000);
+    }
+
+    #[test]
+    fn settings_atomic_save_and_corrupt_json_recovery() {
+        let dir = std::env::temp_dir().join(format!("naphisle-settings-test-{}", Uuid::new_v4()));
+        let store = LocalStore::open(dir.clone()).expect("open temp store");
+
+        let custom = NaphIsleSettings {
+            edge: "bottom".into(),
+            auto_hide_delay_ms: 2200,
+            ..Default::default()
+        };
+        store.save_settings(&custom).expect("save settings");
+
+        assert!(
+            !dir.join("settings.json.tmp").exists(),
+            "atomic write must not leave temp file behind"
+        );
+        let reloaded = store.load_settings().expect("reload");
+        assert_eq!(reloaded.edge, "bottom");
+        assert_eq!(reloaded.auto_hide_delay_ms, 2200);
+
+        // Corrupt the file and verify clean recovery with sanitized defaults
+        fs::write(dir.join("settings.json"), "{ truncated").expect("corrupt");
+        let recovered = store.load_settings().expect("recover");
+        assert_eq!(recovered.shape, "notch");
+        assert!(!recovered.enabled_widgets.is_empty());
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { BrandMark, WindowsIcon } from "./BrandMark";
 
 const NAV_LINKS = [
@@ -12,7 +13,13 @@ const NAV_LINKS = [
 ];
 
 export function Navbar() {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isActive = (href: string) => {
+    if (href.startsWith("/#")) return false;
+    return pathname === href;
+  };
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -39,15 +46,21 @@ export function Navbar() {
           aria-label="Primary"
           className="hidden items-center gap-7 text-[14px] font-medium text-ink-2 md:flex"
         >
-          {NAV_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-md px-1 py-0.5 transition-colors hover:text-ink"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {NAV_LINKS.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`rounded-md px-1 py-0.5 transition-colors hover:text-ink ${
+                  active ? "font-semibold text-ink" : ""
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -118,16 +131,24 @@ export function Navbar() {
           className="border-t border-rule bg-white px-4 py-3 md:hidden"
         >
           <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center rounded-xl px-3 text-[15px] font-medium text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex min-h-[44px] items-center rounded-xl px-3 text-[15px] transition-colors hover:bg-paper-2 hover:text-ink ${
+                    active
+                      ? "bg-paper-2 font-semibold text-ink"
+                      : "font-medium text-ink-2"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
         </nav>
       )}

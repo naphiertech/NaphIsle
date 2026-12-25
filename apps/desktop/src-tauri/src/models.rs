@@ -199,6 +199,59 @@ impl NaphIsleSettings {
             }
         }
     }
+
+    /// Clamps numeric bounds and enforces valid enums so corrupted files or
+    /// malformed patches can never leave the island invisible or widget-less.
+    pub fn sanitize(&mut self) {
+        if !matches!(self.shape.as_str(), "notch" | "floating") {
+            self.shape = "notch".to_string();
+        }
+        if !matches!(self.edge.as_str(), "top" | "bottom" | "left" | "right") {
+            self.edge = "top".to_string();
+        }
+        if !matches!(self.size.as_str(), "standard" | "wide" | "tall") {
+            self.size = "standard".to_string();
+        }
+        self.auto_hide_delay_ms = self.auto_hide_delay_ms.clamp(300, 10_000);
+        self.focus.zen_dim_opacity = self.focus.zen_dim_opacity.clamp(0.1, 0.9);
+        if !matches!(self.weather.unit.as_str(), "c" | "f") {
+            self.weather.unit = "c".to_string();
+        }
+        self.enabled_widgets
+            .retain(|w| DEFAULT_WIDGET_IDS.contains(&w.as_str()));
+        if self.enabled_widgets.is_empty() {
+            self.enabled_widgets.push("clock".to_string());
+        }
+    }
+
+    /// Deep-merges a partial JSON settings patch while preserving nested sibling
+    /// keys and enforcing all public safety bounds.
+    pub fn apply_patch(&self, patch: &serde_json::Value) -> Result<Self, serde_json::Error> {
+        let mut current = serde_json::to_value(self)?;
+        if let (Some(base), Some(updates)) = (current.as_object_mut(), patch.as_object()) {
+            for (k, v) in updates {
+                if matches!(
+                    k.as_str(),
+                    "focus" | "liveHuds" | "weather" | "idlePill" | "globalHotkey"
+                ) {
+                    if let (Some(fb), Some(fu)) = (
+                        base.get_mut(k).and_then(|x| x.as_object_mut()),
+                        v.as_object(),
+                    ) {
+                        for (fk, fv) in fu {
+                            fb.insert(fk.clone(), fv.clone());
+                        }
+                        continue;
+                    }
+                }
+                base.insert(k.clone(), v.clone());
+            }
+        }
+        let mut next: Self = serde_json::from_value(current)?;
+        next.normalize_widget_lists();
+        next.sanitize();
+        Ok(next)
+    }
 }
 
 impl Default for NaphIsleSettings {

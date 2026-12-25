@@ -4,6 +4,11 @@ import {
   SquareArrowRightUpIcon,
 } from "@solar-icons/react/bold-duotone";
 import { BrandMark } from "./BrandMark";
+import {
+  CREATOR_WEBSITE_URL,
+  GITHUB_PROFILE_URL,
+  LINKEDIN_URL,
+} from "@/lib/site";
 
 function GitHubGlyph({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -35,19 +40,19 @@ const CREATOR_LINKS = [
   {
     label: "GitHub",
     handle: "@naphiertech",
-    href: "https://github.com/naphiertech",
+    href: GITHUB_PROFILE_URL,
     Icon: GitHubGlyph,
   },
   {
     label: "LinkedIn",
     handle: "Naphier Awalie",
-    href: "https://www.linkedin.com/in/naphier-awalie-0551983b5/",
+    href: LINKEDIN_URL,
     Icon: LinkedInGlyph,
   },
   {
     label: "Website",
     handle: "naphierawalie.tech",
-    href: "https://www.naphierawalie.tech/",
+    href: CREATOR_WEBSITE_URL,
     Icon: GlobalIcon,
   },
 ];
@@ -148,6 +153,14 @@ export function Footer() {
                   Privacy
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/terms"
+                  className="transition-colors hover:text-ink"
+                >
+                  Terms &amp; License
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -182,7 +195,13 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col justify-between gap-2 border-t border-rule pt-6 text-[12.5px] text-muted sm:flex-row sm:items-center">
           <span>
-            © 2026 NaphIsle · All Rights Reserved · Free &amp; Source-Available
+            © 2026 NaphIsle · All Rights Reserved ·{" "}
+            <Link
+              href="/terms"
+              className="underline decoration-black/20 underline-offset-4 transition-colors hover:text-ink hover:decoration-black"
+            >
+              Free &amp; Source-Available
+            </Link>
           </span>
           <span>Not affiliated with Apple or Microsoft.</span>
         </div>
