@@ -3,6 +3,7 @@ node_modules/
 dist/
 out/
 target/
+graphify-out/
 *.tsbuildinfo
 .env.local
 .DS_Store

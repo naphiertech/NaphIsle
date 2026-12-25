@@ -15,3 +15,7 @@ Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 ### Domain docs
 
 Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
+
+### Architectural context & knowledge graph
+
+Read `.context/00_system_architecture.md` first for workspace boundaries, motion/DPI invariants, Rust IPC cadences, and SQLite/settings contracts before making cross-cutting changes. Refresh the local AST graph & visual exports via `pnpm graph` (outputs to gitignored `graphify-out/`).

@@ -9,7 +9,8 @@
     "build:web": "pnpm --filter @naphisle/web build",
     "build:desktop": "pnpm --filter @naphisle/desktop tauri build",
     "typecheck": "pnpm -r typecheck",
-    "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml"
+    "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "graph": "python -m graphify update . && python -m graphify export obsidian && python -m graphify export html"
   },
   "devDependencies": {
     "typescript": "^5.8.2"
