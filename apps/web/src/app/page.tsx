@@ -22,7 +22,7 @@ export default function HomePage() {
             className="ni-press inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-rule bg-white/95 py-1 pr-3 pl-1.5 text-[13px] text-ink-2 shadow-[var(--shadow-xs)] backdrop-blur-xs transition-colors hover:border-[#c8cbd3]"
           >
             <span className="shrink-0 whitespace-nowrap rounded-full bg-obsidian px-2.5 py-0.5 text-[12px] font-semibold text-white">
-              v1.1 · Open Source
+              v1.3 · Free &amp; Source-Available
             </span>
             <span className="truncate">
               Live HUDs, Quick Controls &amp; 12 native widgets
@@ -53,7 +53,9 @@ export default function HomePage() {
             </Link>
 
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] text-muted">
-              <span>Free forever (MIT)</span>
+              <span>100% free for personal use</span>
+              <span className="hidden text-rule sm:inline">|</span>
+              <span>Source-available</span>
               <span className="hidden text-rule sm:inline">|</span>
               <span>100% local SQLite</span>
               <span className="hidden text-rule sm:inline">|</span>
@@ -103,8 +105,8 @@ export default function HomePage() {
 
             <p className="mt-4 max-w-[520px] text-[15.5px] leading-[1.6] text-ink-2 sm:text-[17px]">
               Native Windows (.exe) built in Rust &amp; Tauri v2 — all 12
-              widgets, Windows Live HUDs, and local SQLite storage. Free and
-              open source.
+              widgets, Windows Live HUDs, and local SQLite storage. 100% free
+              for personal use and source-available.
             </p>
 
             {/* Consistent monochrome CTA pill pair (2 actions max) */}
@@ -128,7 +130,7 @@ export default function HomePage() {
 
             {/* Single-line honest platform metadata + secondary links */}
             <p className="mt-6 text-[13px] font-medium text-muted">
-              Windows 10/11 (x64 &amp; ARM64) · MIT Open Source · v1.1.0 ·{" "}
+              Windows 10/11 (x64 &amp; ARM64) · Free &amp; Source-Available · v1.3 ·{" "}
               <Link
                 href="/whats-new"
                 className="text-ink underline decoration-black/25 underline-offset-4 transition-colors hover:decoration-black"

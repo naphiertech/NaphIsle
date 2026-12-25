@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             NaphIsle makes zero background analytics or licensing requests. Because
-            NaphIsle is free and open source, no hardware ID or license check is
+            NaphIsle is free and source-available, no hardware ID or license check is
             ever transmitted.
           </li>
           <li>

@@ -1,0 +1,55 @@
+NaphIsle Source-Available Personal Use License
+
+Copyright (c) 2026 Naphier Awalie (https://github.com/naphiertech)
+All Rights Reserved.
+
+This software, its source code, companion website, interactive simulator,
+documentation, artwork, and visual assets (collectively, the "Software") are
+made publicly visible for transparency, learning, personal use, and community
+contributions, subject to the following terms:
+
+1. Permitted Use
+   You are granted a non-exclusive, revocable, non-transferable license to:
+   (a) Download and use official releases of NaphIsle free of charge for
+       personal, non-commercial use.
+   (b) View, read, and audit the source code.
+   (c) Clone and compile the Software locally solely for your own personal,
+       non-commercial use.
+   (d) Fork the official repository (https://github.com/naphiertech/NaphIsle)
+       solely for the purpose of submitting Pull Requests or contributing
+       bug fixes and improvements back to the official repository.
+
+2. Prohibited Use (No Re-Hosting, Cloning, Rebranding, or Redistribution)
+   Without prior written permission from the copyright holder, you may NOT:
+   (a) Copy, host, deploy, or publish the Software, the companion website,
+       or the interactive simulator (in whole or in part) on any public or
+       private server, domain, hosting service, or platform.
+   (b) Redistribute, mirror, repackage, or publish compiled binaries,
+       installers, or source bundles of the Software or derivative works.
+   (c) Rebrand, white-label, or present the Software or substantial portions
+       of its code or UI as your own product or project.
+   (d) Sell, license, monetize, or use the Software or derivative works for
+       commercial distribution or competing products.
+
+3. Trademarks & Brand Assets
+   All rights, title, and interest in the "NaphIsle" name, logo, icons,
+   screenshots, and brand identity remain the exclusive property of the
+   copyright holder. Nothing in this license grants permission to use these
+   marks.
+
+4. Contributions
+   By submitting a Pull Request or contribution to the official repository,
+   you agree that your contribution may be incorporated into NaphIsle under
+   this license.
+
+5. Disclaimer of Warranty & Limitation of Liability
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+   THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING
+   FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
+
+For licensing inquiries or written permission requests, contact:
+https://github.com/naphiertech · https://www.naphierawalie.tech/

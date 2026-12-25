@@ -68,8 +68,8 @@ export function Footer() {
             </Link>
             <p className="mt-4 max-w-[300px] text-[13.5px] leading-[1.65] text-muted">
               A calm, always-within-reach liquid island at the edge of your
-              Windows screen. Built in Rust with Tauri v2 — free, local-first,
-              and open source.
+              Windows screen. Built in Rust with Tauri v2 — free for personal
+              use, local-first, and source-available.
             </p>
           </div>
 
@@ -182,7 +182,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col justify-between gap-2 border-t border-rule pt-6 text-[12.5px] text-muted sm:flex-row sm:items-center">
           <span>
-            © 2026 NaphIsle · MIT License · Free &amp; Open Source
+            © 2026 NaphIsle · All Rights Reserved · Free &amp; Source-Available
           </span>
           <span>Not affiliated with Apple or Microsoft.</span>
         </div>

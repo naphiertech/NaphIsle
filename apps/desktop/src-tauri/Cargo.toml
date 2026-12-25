@@ -3,7 +3,7 @@ name = "naphisle"
 version = "1.0.0"
 description = "NaphIsle — Liquid Dynamic Island utility for Windows"
 authors = ["NaphIsle Contributors"]
-license = "MIT"
+license-file = "../../../LICENSE"
 edition = "2021"
 
 [lib]

@@ -1,14 +1,14 @@
 <div align="center">
   <img src="apps/desktop/public/naphisle-logo.png" alt="NaphIsle" width="72" height="72" />
   <h1>NaphIsle</h1>
-  <p><strong>Free, open-source Dynamic Island for Windows 10 &amp; 11.</strong></p>
+  <p><strong>Free, source-available Dynamic Island for Windows 10 &amp; 11.</strong></p>
   <p>
     Built natively in <strong>Rust (Tauri v2, Win32, WinRT, WASAPI, SQLite)</strong> with a shared <strong>React + TypeScript</strong> island UI and an interactive <strong>Next.js</strong> companion simulator.
   </p>
   <p>
     <img src="https://img.shields.io/badge/platform-Windows%2010%20%26%2011-0a0a0a?style=flat-square" alt="Windows 10 & 11" />
     <img src="https://img.shields.io/badge/stack-Rust%20%2B%20Tauri%20v2%20%2B%20TypeScript-0a0a0a?style=flat-square" alt="Rust + Tauri v2 + TypeScript" />
-    <img src="https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square" alt="MIT License" />
+    <img src="https://img.shields.io/badge/license-Source--Available-0a0a0a?style=flat-square" alt="Source-Available License" />
   </p>
 </div>
 
@@ -110,6 +110,9 @@ When running, NaphIsle exposes a localhost-only HTTP bridge (`127.0.0.1:<port>`,
 
 ## License & Author
 
-Released under the **MIT License** — free and open source forever.
+Copyright (c) 2026 **Naphier Awalie** · Released under the [NaphIsle Source-Available Personal Use License](LICENSE).
+
+- **Allowed:** Free personal use, inspecting/auditing the code, building locally for personal use, and submitting Pull Requests to this repository.
+- **Not allowed without written permission:** Copying and re-hosting the app or website, mirroring/redistributing binaries, rebranding, or commercial redistribution.
 
 Created by **Naphier Awalie** · [GitHub](https://github.com/naphiertech) · [Portfolio](https://www.naphierawalie.tech/) · [LinkedIn](https://www.linkedin.com/in/naphier-awalie-0551983b5/)

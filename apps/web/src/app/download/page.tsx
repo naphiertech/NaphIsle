@@ -17,9 +17,9 @@ export default function DownloadPage() {
         Download NaphIsle for Windows.
       </h1>
       <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-2">
-        Free, open source, and built in Rust with Tauri v2. All 12 widgets and
-        Windows Live HUDs are included with zero accounts, zero paywalls, and
-        local-only SQLite storage.
+        100% free for personal use, source-available, and built in Rust with
+        Tauri v2. All 12 widgets and Windows Live HUDs are included with zero
+        accounts, zero paywalls, and local-only SQLite storage.
       </p>
 
       <div className="mt-10 grid gap-5 sm:grid-cols-2">

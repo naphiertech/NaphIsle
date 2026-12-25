@@ -23,7 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "NaphIsle — The liquid island for Windows",
   description:
-    "Synced lyrics, Windows hardware HUDs, quick controls, keyless weather, system vitals, clipboard history, volume mixer, notes, and coding agents — free, local-first, and built in Rust.",
+    "Synced lyrics, Windows hardware HUDs, quick controls, keyless weather, system vitals, clipboard history, volume mixer, notes, and coding agents — 100% free for personal use, source-available, local-first, and built in Rust.",
 };
 
 export default function RootLayout({

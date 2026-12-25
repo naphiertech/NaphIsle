@@ -9,11 +9,11 @@ import {
 const FAQS = [
   {
     q: "What is NaphIsle?",
-    a: "NaphIsle is a free, open-source Dynamic Island–style utility for Windows 10 and 11 built in Rust (Tauri v2). It anchors quietly to any screen edge and expands with liquid spring physics to show 12 native widgets — Clock, Now Playing with synced lyrics, Focus Timer, Notes, Inbox, Clipboard, Volume Mixer, Quick Controls & Eyedropper, Weather, System Vitals, Coding Agents, and Files — plus closed-pill Windows Live HUDs.",
+    a: "NaphIsle is a free, source-available Dynamic Island–style utility for Windows 10 and 11 built in Rust (Tauri v2). It anchors quietly to any screen edge and expands with liquid spring physics to show 12 native widgets — Clock, Now Playing with synced lyrics, Focus Timer, Notes, Inbox, Clipboard, Volume Mixer, Quick Controls & Eyedropper, Weather, System Vitals, Coding Agents, and Files — plus closed-pill Windows Live HUDs.",
   },
   {
     q: "Is NaphIsle really free with no subscription or account?",
-    a: "Yes. NaphIsle is MIT-licensed and 100% free forever with no trial timer, no account system, no telemetry, and no paywall.",
+    a: "Yes. NaphIsle is 100% free forever for personal use with no trial timer, no account system, no telemetry, and no paywall. The full source code is publicly readable on GitHub under our Source-Available Personal Use License.",
   },
   {
     q: "How does it behave over full-screen games and videos?",
