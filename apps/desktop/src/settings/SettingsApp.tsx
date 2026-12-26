@@ -39,6 +39,7 @@ import {
   type MonitorInfo,
   type NaphIsleSettings,
   type SystemVitalsState,
+  type UpdateCheckResult,
   type WeatherCityResult,
   type WeatherState,
   type WidgetId,
@@ -457,6 +458,11 @@ export function SettingsApp() {
   // Ignored privacy apps
   const [newIgnoredApp, setNewIgnoredApp] = useState("");
 
+  // App version & strictly manual on-demand update check
+  const [appVersion, setAppVersion] = useState<string | null>(null);
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+
   // 2-step Reset to Defaults confirmation
   const [confirmReset, setConfirmReset] = useState(false);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
@@ -475,6 +481,13 @@ export function SettingsApp() {
       .then((a) => setBridgePort(a.bridgePort))
       .catch(() => {});
     adapter.getHotkeyStatus?.().then(setHotkeyStatus).catch(() => {});
+    adapter
+      .getAppVersion?.()
+      .then((v) => {
+        const clean = v.trim().replace(/^v/i, "");
+        if (clean) setAppVersion(clean);
+      })
+      .catch(() => {});
 
     return adapter.subscribe((evt) => {
       if (evt.type === "settings") setSettings(evt.payload);
@@ -492,6 +505,30 @@ export function SettingsApp() {
   const showNotice = (msg: string) => {
     setActionNotice(msg);
     setTimeout(() => setActionNotice((cur) => (cur === msg ? null : cur)), 2400);
+  };
+
+  const handleCheckForUpdates = async () => {
+    if (checkingUpdates || !adapter.checkForUpdates) return;
+    setCheckingUpdates(true);
+    try {
+      const res = await adapter.checkForUpdates();
+      setUpdateResult(res);
+      if (res.currentVersion) {
+        const clean = res.currentVersion.trim().replace(/^v/i, "");
+        if (clean) setAppVersion(clean);
+      }
+    } catch {
+      setUpdateResult({
+        status: "error",
+        currentVersion: appVersion ?? "",
+        latestVersion: null,
+        releaseUrl: "https://github.com/naphiertech/NaphIsle/releases",
+        releaseNotes: null,
+        error: "Could not complete update check. Try again in a moment.",
+      });
+    } finally {
+      setCheckingUpdates(false);
+    }
   };
 
   const patch = (partial: Partial<NaphIsleSettings>) => {
@@ -646,7 +683,9 @@ export function SettingsApp() {
 
         <div className="mt-auto space-y-2 border-t border-white/8 pt-3 text-[11px] text-white/40">
           <div className="flex items-center justify-between">
-            <span>NaphIsle</span>
+            <span>
+              NaphIsle{appVersion ? ` v${appVersion}` : ""}
+            </span>
             <button
               type="button"
               onClick={() =>
@@ -1786,6 +1825,93 @@ export function SettingsApp() {
                   <Plus className="h-3.5 w-3.5" /> Ignore
                 </button>
               </form>
+            </div>
+
+            {/* Updates & Version (strictly on-demand, zero background polling) */}
+            <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[13px] font-semibold text-white">
+                      Updates &amp; Version
+                    </span>
+                    {appVersion && (
+                      <span className="rounded-md border border-white/10 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] font-medium text-white/75">
+                        v{appVersion}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-[11.5px] text-white/45">
+                    Zero background polling — only contacts GitHub Releases when
+                    you click.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCheckForUpdates}
+                  disabled={checkingUpdates}
+                  className="ni-press shrink-0 rounded-lg bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0a0a0a] disabled:opacity-50"
+                >
+                  {checkingUpdates ? "Checking…" : "Check for Updates"}
+                </button>
+              </div>
+
+              {updateResult && updateResult.status === "up-to-date" && (
+                <div className="flex items-center gap-2 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.08] px-3 py-2 text-[12px] text-emerald-200">
+                  <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+                  <span>
+                    Up to date
+                    {(updateResult.currentVersion || appVersion) &&
+                      ` (v${updateResult.currentVersion || appVersion})`}
+                  </span>
+                </div>
+              )}
+
+              {updateResult && updateResult.status === "update-available" && (
+                <div className="space-y-2.5 rounded-lg border border-white/15 bg-white/[0.05] p-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="text-[12.5px] font-medium text-white">
+                      NaphIsle v{updateResult.latestVersion ?? "latest"} is
+                      available
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetUrl =
+                          updateResult.releaseUrl ||
+                          "https://github.com/naphiertech/NaphIsle/releases";
+                        adapter.openExternalUrl?.(targetUrl).catch(() => {});
+                      }}
+                      className="ni-press inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#0a0a0a]"
+                    >
+                      Open Download
+                      <ExternalLink className="h-3 w-3" />
+                    </button>
+                  </div>
+                  {updateResult.releaseNotes && (
+                    <p className="whitespace-pre-line text-[11.5px] leading-relaxed text-white/60">
+                      {updateResult.releaseNotes}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {updateResult && updateResult.status === "error" && (
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-[#ff7b72]/25 bg-[#ff7b72]/[0.08] px-3 py-2 text-[12px] text-[#ffb4ae]">
+                  <span className="min-w-0">
+                    {updateResult.error || "Could not reach GitHub Releases."}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCheckForUpdates}
+                    disabled={checkingUpdates}
+                    className="ni-press shrink-0 rounded-md border border-[#ff7b72]/35 bg-[#ff7b72]/15 px-2.5 py-1 text-[11.5px] font-medium text-white hover:bg-[#ff7b72]/25 disabled:opacity-50"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Data Actions & Reset */}

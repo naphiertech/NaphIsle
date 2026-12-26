@@ -246,6 +246,11 @@ fn get_hotkey_status(state: State<'_, AppState>) -> HotkeyStatus {
 }
 
 #[tauri::command]
+fn get_app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}
+
+#[tauri::command]
 async fn check_for_updates() -> updater::UpdateCheckResult {
     let current = env!("CARGO_PKG_VERSION").to_string();
     tokio::task::spawn_blocking(move || updater::check_for_updates_blocking(&current))
@@ -255,6 +260,7 @@ async fn check_for_updates() -> updater::UpdateCheckResult {
             current_version: env!("CARGO_PKG_VERSION").into(),
             latest_version: None,
             release_url: Some(updater::DEFAULT_RELEASES_URL.into()),
+            release_notes: None,
             error: Some("Update check task interrupted.".into()),
         })
 }
@@ -2604,6 +2610,7 @@ pub fn run() {
             update_settings,
             reset_settings,
             get_hotkey_status,
+            get_app_version,
             check_for_updates,
             list_monitors,
             set_island_bounds,
