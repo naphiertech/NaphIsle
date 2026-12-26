@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: resolved
 Blocked by: 01, 05
 
 # 04 — GitHub Actions CI & Release Workflows

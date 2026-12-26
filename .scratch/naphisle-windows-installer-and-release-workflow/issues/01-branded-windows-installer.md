@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: resolved
 Blocked by: none
 
 # 01 — Branded Windows Installer (NSIS Primary + MSI Secondary)

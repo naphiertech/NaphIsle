@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: resolved
 Blocked by: none
 
 # 02 — First-Launch Calm Closed-Pill Welcome Peek

@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: resolved
 Blocked by: none
 
 # 03 — On-Demand Update Check UI in Settings & Adapter Wiring

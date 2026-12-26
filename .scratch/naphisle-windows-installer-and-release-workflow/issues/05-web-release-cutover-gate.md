@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: resolved
 Blocked by: none
 
 # 05 — Website v1.0.0 Cutover Gate (/download & /whats-new)
