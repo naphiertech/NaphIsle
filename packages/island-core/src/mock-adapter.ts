@@ -925,6 +925,8 @@ export class MockIslandAdapter implements IslandBackendAdapter {
     };
   }
 
+  async installUpdate(): Promise<void> {}
+
   async openExternalUrl(url: string): Promise<void> {
     if (typeof window !== "undefined" && /^https?:\/\//i.test(url)) {
       window.open(url, "_blank", "noopener,noreferrer");

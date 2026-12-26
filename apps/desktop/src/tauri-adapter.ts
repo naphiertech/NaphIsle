@@ -23,6 +23,7 @@ import type {
   QuickControlsState,
   SystemVitalsState,
   UpdateCheckResult,
+  UpdateInstallProgress,
   VolumeHudEvent,
   WeatherCityResult,
   WeatherState,
@@ -53,6 +54,10 @@ export class TauriIslandAdapter implements IslandBackendAdapter {
 
   checkForUpdates(): Promise<UpdateCheckResult> {
     return invoke<UpdateCheckResult>("check_for_updates");
+  }
+
+  installUpdate(): Promise<void> {
+    return invoke("install_update");
   }
 
   openExternalUrl(url: string): Promise<void> {
@@ -422,6 +427,12 @@ export class TauriIslandAdapter implements IslandBackendAdapter {
       ),
       listen<HotkeyStatus>("naphisle:hotkey-status", (e) =>
         listener({ type: "hotkey-status", payload: e.payload })
+      ),
+      listen<UpdateInstallProgress>("naphisle:update-progress", (e) =>
+        listener({ type: "update-progress", payload: e.payload })
+      ),
+      listen<string>("naphisle:settings-section", (e) =>
+        listener({ type: "settings-section", payload: e.payload })
       ),
     ];
 

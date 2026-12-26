@@ -263,10 +263,14 @@ export default function PrivacyPage() {
             >
               Support feedback form
             </Link>{" "}
-            validates and formats your report locally in your browser without
-            sending data to any NaphIsle server. If you click{" "}
-            <em>Open pre-filled GitHub Issue</em>, your submission is sent
-            directly to GitHub and governed by GitHub&apos;s Privacy Statement.
+            validates your report and submits only the fields you enter through
+            our server route to create a public GitHub Issue on{" "}
+            <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[13px] text-ink">
+              naphiertech/NaphIsle
+            </code>{" "}
+            (governed by GitHub&apos;s Privacy Statement). Your IP address is
+            used transiently in memory only for spam rate-limiting (3
+            submissions per 15 minutes) and is never stored in a database.
           </li>
           <li>
             Standard web-server access logs (such as IP address and requested

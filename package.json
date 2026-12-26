@@ -9,8 +9,9 @@
     "build:web": "pnpm --filter @naphisle/web build",
     "build:desktop": "pnpm --filter @naphisle/desktop tauri build",
     "typecheck": "pnpm -r typecheck",
-    "test:node": "node --test packages/island-ui/peek-policy.test.mjs apps/web/src/lib/feedback-validation.test.mjs apps/web/src/lib/release.test.mjs scripts/verify-installer-assets.test.mjs scripts/verify-release-version.test.mjs scripts/verify-workflows.test.mjs",
+    "test:node": "node --test packages/island-ui/peek-policy.test.mjs apps/web/src/lib/feedback-validation.test.mjs apps/web/src/lib/feedback-rate-limit.test.mjs apps/web/src/lib/release.test.mjs apps/web/src/lib/github-releases.test.mjs scripts/verify-installer-assets.test.mjs scripts/verify-release-version.test.mjs scripts/verify-workflows.test.mjs scripts/bump-version.test.mjs",
     "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "release:bump": "node scripts/bump-version.mjs",
     "graph": "python -m graphify update . && python -m graphify export obsidian && python -m graphify export html"
   },
   "devDependencies": {

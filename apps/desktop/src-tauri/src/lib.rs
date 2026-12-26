@@ -28,6 +28,7 @@ use std::time::{Duration, Instant};
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_updater::UpdaterExt;
 
 use crate::agents::{
     scan_running_coding_agents, start_hook_bridge, AgentDecision, AgentsManager,
@@ -263,6 +264,102 @@ async fn check_for_updates() -> updater::UpdateCheckResult {
         })
 }
 
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct UpdateInstallProgress {
+    stage: String,
+    downloaded: u64,
+    total: Option<u64>,
+    percent: Option<u8>,
+    message: Option<String>,
+}
+
+#[tauri::command]
+async fn install_update(app: AppHandle) -> AppResult<()> {
+    let emit_progress = |stage: &str, downloaded: u64, total: Option<u64>, message: Option<String>| {
+        let percent = total
+            .filter(|&t| t > 0)
+            .map(|t| ((downloaded.saturating_mul(100)) / t).min(100) as u8);
+        let _ = app.emit(
+            "naphisle:update-progress",
+            &UpdateInstallProgress {
+                stage: stage.to_string(),
+                downloaded,
+                total,
+                percent,
+                message,
+            },
+        );
+    };
+
+    emit_progress("checking", 0, None, Some("Verifying signed update package...".into()));
+
+    let updater = app
+        .updater()
+        .map_err(|e| NaphIsleError::Platform(format!("Updater unavailable: {e}")))?;
+
+    let update = updater.check().await.map_err(|e| {
+        let msg = format!(
+            "Signed in-app update metadata is not available yet ({e}). Use Download installer manually below."
+        );
+        emit_progress("error", 0, None, Some(msg.clone()));
+        NaphIsleError::Platform(msg)
+    })?;
+
+    let Some(update) = update else {
+        let msg = "No signed in-app update package was found for this version — use Download installer manually below.".to_string();
+        emit_progress("error", 0, None, Some(msg.clone()));
+        return Err(NaphIsleError::Platform(msg));
+    };
+
+    let downloaded_bytes = Arc::new(std::sync::atomic::AtomicU64::new(0));
+    let dl_counter = Arc::clone(&downloaded_bytes);
+    let app_for_chunk = app.clone();
+    let app_for_finish = app.clone();
+
+    update
+        .download_and_install(
+            move |chunk_len, content_len| {
+                let total_so_far = dl_counter
+                    .fetch_add(chunk_len as u64, Ordering::Relaxed)
+                    .saturating_add(chunk_len as u64);
+                let percent = content_len
+                    .filter(|&t| t > 0)
+                    .map(|t| ((total_so_far.saturating_mul(100)) / t).min(100) as u8);
+                let _ = app_for_chunk.emit(
+                    "naphisle:update-progress",
+                    &UpdateInstallProgress {
+                        stage: "downloading".into(),
+                        downloaded: total_so_far,
+                        total: content_len,
+                        percent,
+                        message: None,
+                    },
+                );
+            },
+            move || {
+                let _ = app_for_finish.emit(
+                    "naphisle:update-progress",
+                    &UpdateInstallProgress {
+                        stage: "installing".into(),
+                        downloaded: 0,
+                        total: None,
+                        percent: Some(100),
+                        message: Some("Installing update and restarting NaphIsle...".into()),
+                    },
+                );
+            },
+        )
+        .await
+        .map_err(|e| {
+            let msg = format!("Could not install update: {e}");
+            emit_progress("error", 0, None, Some(msg.clone()));
+            NaphIsleError::Platform(msg)
+        })?;
+
+    app.restart();
+}
+
 #[tauri::command]
 fn list_monitors() -> Vec<MonitorInfo> {
     window_mgr::list_monitors()
@@ -302,15 +399,24 @@ fn set_event_peek_active(state: State<'_, AppState>, active: bool) {
     state.event_peek_active.store(active, Ordering::Relaxed);
 }
 
-#[tauri::command]
-async fn open_settings_window(app: AppHandle) -> AppResult<()> {
+async fn open_settings_window_at_section(
+    app: AppHandle,
+    section: Option<&str>,
+) -> AppResult<()> {
     if let Some(win) = app.get_webview_window("settings") {
         let _ = win.show();
         let _ = win.unminimize();
         let _ = win.set_focus();
+        if let Some(sec) = section {
+            let _ = app.emit("naphisle:settings-section", sec);
+        }
         return Ok(());
     }
-    WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App("settings.html".into()))
+    let url = match section {
+        Some(sec) if !sec.is_empty() => format!("settings.html#{sec}"),
+        _ => "settings.html".to_string(),
+    };
+    WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App(url.into()))
         .title("NaphIsle Settings")
         .inner_size(760.0, 560.0)
         .min_inner_size(640.0, 480.0)
@@ -319,6 +425,11 @@ async fn open_settings_window(app: AppHandle) -> AppResult<()> {
         .build()
         .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
     Ok(())
+}
+
+#[tauri::command]
+async fn open_settings_window(app: AppHandle) -> AppResult<()> {
+    open_settings_window_at_section(app, None).await
 }
 
 #[tauri::command]
@@ -2213,6 +2324,7 @@ pub fn run() {
     };
 
     let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(app_state)
         .setup(move |app| {
             if let Some(win) = app.get_webview_window("island") {
@@ -2534,13 +2646,15 @@ pub fn run() {
                                     let res = check_for_updates().await;
                                     let (title, body) = match res.status.as_str() {
                                         "update-available" => {
-                                            if let Some(url) = res.release_url.as_deref() {
-                                                let _ = open_path_with_shell(url);
-                                            }
+                                            let _ = open_settings_window_at_section(
+                                                app_u.clone(),
+                                                Some("privacy"),
+                                            )
+                                            .await;
                                             (
                                                 "Update available".to_string(),
                                                 format!(
-                                                    "NaphIsle v{} is ready on GitHub Releases.",
+                                                    "NaphIsle v{} is ready — confirm install in Settings.",
                                                     res.latest_version.as_deref().unwrap_or("latest")
                                                 ),
                                             )
@@ -2610,6 +2724,7 @@ pub fn run() {
             get_hotkey_status,
             get_app_version,
             check_for_updates,
+            install_update,
             list_monitors,
             set_island_bounds,
             set_context_menu_open,

@@ -6,9 +6,17 @@ import {
   AltArrowDownIcon as ChevronDown,
   AltArrowUpIcon as ChevronUp,
   ArrowUpIcon as ArrowUp,
+  BatteryChargeMinimalisticIcon as BatteryCharge,
+  CloudSunIcon as CloudSun,
+  CodeSquareIcon as TerminalIcon,
+  FolderWithFilesIcon as FolderIcon,
+  MagnifierIcon as SearchIcon,
   MaximizeIcon as Maximize2,
   MinimizeIcon as Minimize2,
+  MusicNote2Icon as MusicIcon,
+  NotesIcon as NotesIcon,
   VolumeLoudIcon as Volume2,
+  WiFiRouterMinimalisticIcon as WifiIcon,
 } from "@solar-icons/react/bold-duotone";
 import {
   ALL_WIDGET_IDS,
@@ -17,7 +25,7 @@ import {
   type WidgetId,
 } from "@naphisle/island-core";
 import { IslandShell, LIQUID_PILL_SPRING } from "@naphisle/island-ui";
-import { WindowsIcon } from "./BrandMark";
+import { BrandMark, WindowsIcon } from "./BrandMark";
 
 const FEATURED_WIDGETS: WidgetId[] = [
   "now-playing",
@@ -81,7 +89,28 @@ export function LaptopSimulator() {
   const [shape, setShape] = useState<"notch" | "floating">("notch");
   const [hudDemoIndex, setHudDemoIndex] = useState(0);
   const [isFullscreenOverlay, setIsFullscreenOverlay] = useState(false);
+  const [taskbarTime, setTaskbarTime] = useState("10:42 AM");
+  const [taskbarDate, setTaskbarDate] = useState("12/26/2026");
   const screenRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const syncClock = () => {
+      const now = new Date();
+      setTaskbarTime(
+        now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+      );
+      setTaskbarDate(
+        now.toLocaleDateString([], {
+          month: "numeric",
+          day: "numeric",
+          year: "numeric",
+        }),
+      );
+    };
+    syncClock();
+    const id = window.setInterval(syncClock, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const unsub = adapter.subscribe((evt) => {
@@ -270,21 +299,149 @@ export function LaptopSimulator() {
               </motion.div>
             )}
 
-            {/* Simulated Windows 11 Taskbar */}
-            <div className="relative z-10 flex h-11 w-full shrink-0 items-center justify-between border-t border-black/[0.06] bg-[#f4f5f7]/92 px-4 backdrop-blur">
-              <div className="w-16" />
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-md text-ink">
+            {/* Simulated Windows 11 Taskbar — tactile Mica-light dock with interactive pinned apps & system tray */}
+            <div className="relative z-10 flex h-11 w-full shrink-0 items-center justify-between border-t border-black/[0.08] bg-[#f6f7f9]/92 px-3 backdrop-blur-md">
+              {/* Left: Weather widget pill */}
+              <button
+                type="button"
+                onClick={() => handleSelectWidget("weather")}
+                title="Open Weather widget"
+                className="hidden h-8 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-black/[0.05] sm:flex"
+              >
+                <CloudSun className="h-4 w-4 text-ink" />
+                <div className="flex flex-col leading-none">
+                  <span className="text-[11px] font-semibold text-ink tabular-nums">
+                    17°C
+                  </span>
+                  <span className="mt-0.5 text-[9.5px] text-muted">
+                    Partly cloudy
+                  </span>
+                </div>
+              </button>
+
+              {/* Center: Windows 11 Start, Search pill, and interactive pinned apps */}
+              <div className="mx-auto flex items-center gap-1 sm:mx-0">
+                <button
+                  type="button"
+                  onClick={() => setExpanded((prev) => !prev)}
+                  title="Toggle NaphIsle"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-ink transition-colors hover:bg-black/[0.06] active:scale-[0.95]"
+                >
                   <WindowsIcon className="h-3.5 w-3.5" />
-                </span>
-                <span className="h-6 w-6 rounded-md bg-[#d2d5dc]" />
-                <span className="h-6 w-6 rounded-md bg-[#bec2cc]" />
-                <span className="h-6 w-6 rounded-md bg-[#d2d5dc]" />
-                <span className="h-6 w-6 rounded-md bg-[#dde0e6]" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectWidget("clipboard")}
+                  title="Open Clipboard & Quick Search"
+                  className="hidden h-7 items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/85 px-2.5 text-[11px] text-muted shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-black/[0.14] hover:text-ink md:flex"
+                >
+                  <SearchIcon className="h-3 w-3 text-ink-2" />
+                  <span>Search</span>
+                </button>
+
+                <span
+                  aria-hidden="true"
+                  className="mx-0.5 hidden h-4 w-px bg-black/[0.08] sm:block"
+                />
+
+                {[
+                  {
+                    id: "files" as WidgetId,
+                    label: "Files Shelf",
+                    Icon: FolderIcon,
+                    running: true,
+                    accent: false,
+                  },
+                  {
+                    id: "now-playing" as WidgetId,
+                    label: "Now Playing",
+                    Icon: MusicIcon,
+                    running: true,
+                    accent: isPlayingDemo,
+                  },
+                  {
+                    id: "coding-agents" as WidgetId,
+                    label: "Coding Agents",
+                    Icon: TerminalIcon,
+                    running: true,
+                    accent: false,
+                  },
+                  {
+                    id: "notes" as WidgetId,
+                    label: "Notes",
+                    Icon: NotesIcon,
+                    running: false,
+                    accent: false,
+                  },
+                ].map(({ id, label, Icon, running, accent }) => {
+                  const isActive = expanded && activeWidget === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => handleSelectWidget(id)}
+                      title={`Open ${label} in NaphIsle`}
+                      className={`group relative flex h-8 w-8 items-center justify-center rounded-lg transition-all active:scale-[0.94] ${
+                        isActive
+                          ? "bg-black/[0.08] text-ink shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]"
+                          : "text-ink-2 hover:bg-black/[0.05] hover:text-ink"
+                      }`}
+                    >
+                      <Icon className="h-[16px] w-[16px] transition-transform group-hover:-translate-y-[0.5px]" />
+                      {(running || isActive) && (
+                        <span
+                          aria-hidden="true"
+                          className={`absolute bottom-[2px] h-[2.5px] rounded-full transition-all ${
+                            isActive
+                              ? "w-3.5 bg-obsidian"
+                              : accent
+                                ? "w-2 bg-[#16a34a]"
+                                : "w-1.5 bg-black/30"
+                          }`}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
-              <div className="flex w-16 items-center justify-end gap-2.5 text-ink-2">
-                <ChevronUp className="h-3.5 w-3.5" />
-                <Volume2 className="h-3.5 w-3.5" />
+
+              {/* Right: System tray (NaphIsle icon, quick-settings pill, stacked time & date) */}
+              <div className="flex items-center gap-1 text-ink-2">
+                <button
+                  type="button"
+                  onClick={() => setExpanded((prev) => !prev)}
+                  title="NaphIsle tray icon"
+                  className="hidden h-7 items-center gap-1 rounded-md px-1.5 transition-colors hover:bg-black/[0.05] sm:flex"
+                >
+                  <ChevronUp className="h-3 w-3 text-muted" />
+                  <BrandMark size={15} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectWidget("volume-mixer")}
+                  title="Open Volume Mixer & Quick Controls"
+                  className="flex h-7 items-center gap-1.5 rounded-md px-1.5 text-ink transition-colors hover:bg-black/[0.05]"
+                >
+                  <WifiIcon className="h-3.5 w-3.5" />
+                  <Volume2 className="h-3.5 w-3.5" />
+                  <BatteryCharge className="hidden h-3.5 w-3.5 sm:block" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectWidget("clock")}
+                  title="Open Clock widget"
+                  className="hidden h-8 flex-col items-end justify-center rounded-md px-1.5 text-right leading-none transition-colors hover:bg-black/[0.05] sm:flex"
+                >
+                  <span className="text-[10.5px] font-medium text-ink tabular-nums">
+                    {taskbarTime}
+                  </span>
+                  <span className="mt-0.5 text-[9.5px] text-muted tabular-nums">
+                    {taskbarDate}
+                  </span>
+                </button>
               </div>
             </div>
           </div>

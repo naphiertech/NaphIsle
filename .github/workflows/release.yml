@@ -118,6 +118,7 @@ jobs:
           AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ vars.AZURE_TRUSTED_SIGNING_ENDPOINT }}
           AZURE_TRUSTED_SIGNING_ACCOUNT: ${{ vars.AZURE_TRUSTED_SIGNING_ACCOUNT }}
           AZURE_TRUSTED_SIGNING_CERT_PROFILE: ${{ vars.AZURE_TRUSTED_SIGNING_CERT_PROFILE }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
           $hasPfx = (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_CERT_PFX_BASE64)) -and (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_CERT_PASSWORD))
           $hasAzure = (-not [string]::IsNullOrWhiteSpace($env:AZURE_TENANT_ID)) `
@@ -126,7 +127,9 @@ jobs:
             -and (-not [string]::IsNullOrWhiteSpace($env:AZURE_TRUSTED_SIGNING_ENDPOINT)) `
             -and (-not [string]::IsNullOrWhiteSpace($env:AZURE_TRUSTED_SIGNING_ACCOUNT)) `
             -and (-not [string]::IsNullOrWhiteSpace($env:AZURE_TRUSTED_SIGNING_CERT_PROFILE))
+          $hasUpdaterKey = -not [string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)
 
+          $bundleOverlay = @{}
           if ($hasPfx -or $hasAzure) {
             if ($hasAzure -and -not $hasPfx) {
               $trustedDir = Join-Path $env:RUNNER_TEMP "trusted-signing"
@@ -147,36 +150,44 @@ jobs:
             }
 
             $signScript = (Resolve-Path "scripts/sign-windows-artifact.ps1").Path
-            $configPath = Join-Path $env:RUNNER_TEMP "tauri-signing-config.json"
-            $configObj = @{
-              bundle = @{
-                windows = @{
-                  signCommand = @{
-                    cmd  = "pwsh"
-                    args = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $signScript, "%1")
-                  }
-                }
+            $bundleOverlay.windows = @{
+              signCommand = @{
+                cmd  = "pwsh"
+                args = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $signScript, "%1")
               }
             }
-            $configJson = $configObj | ConvertTo-Json -Depth 6
+            Write-Host "::notice::Windows code signing configured; Tauri bundle.windows.signCommand will sign naphisle.exe and installers."
+            "signed=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          } else {
+            Write-Host "::notice::Windows code-signing secrets are not configured; proceeding with unsigned installers."
+            "signed=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          }
+
+          if ($hasUpdaterKey) {
+            $bundleOverlay.createUpdaterArtifacts = $true
+            Write-Host "::notice::TAURI_SIGNING_PRIVATE_KEY detected; generating Ed25519 updater signatures and latest.json."
+          } else {
+            Write-Host "::notice::TAURI_SIGNING_PRIVATE_KEY is not configured; skipping in-app updater .sig / latest.json generation."
+          }
+
+          if ($bundleOverlay.Count -gt 0) {
+            $configPath = Join-Path $env:RUNNER_TEMP "tauri-signing-config.json"
+            $configJson = @{ bundle = $bundleOverlay } | ConvertTo-Json -Depth 6
             [System.IO.File]::WriteAllText(
               $configPath,
               $configJson,
               [System.Text.UTF8Encoding]::new($false)
             )
-
-            Write-Host "::notice::Windows code signing configured; Tauri bundle.windows.signCommand will sign naphisle.exe and installers."
-            "signed=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
             "config_path=$configPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           } else {
-            Write-Host "::notice::Windows code-signing secrets are not configured; proceeding with unsigned installers."
-            "signed=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
             "config_path=" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           }
 
       - name: Build Windows installers
         env:
           SIGN_CONFIG_PATH: ${{ steps.signing_setup.outputs.config_path }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
           WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
           WINDOWS_TIMESTAMP_URL: ${{ vars.WINDOWS_TIMESTAMP_URL }}
@@ -230,6 +241,11 @@ jobs:
           Copy-Item -LiteralPath $exeSrc -Destination (Join-Path $stageDir $exeName)
           Copy-Item -LiteralPath $msiSrc -Destination (Join-Path $stageDir $msiName)
 
+          $exeSigSrc = "$exeSrc.sig"
+          if (Test-Path -LiteralPath $exeSigSrc) {
+            Copy-Item -LiteralPath $exeSigSrc -Destination (Join-Path $stageDir "$exeName.sig")
+          }
+
       - name: Upload per-architecture Windows installers
         uses: actions/upload-artifact@v4
         with:
@@ -237,6 +253,7 @@ jobs:
           path: |
             release-artifacts/*.exe
             release-artifacts/*.msi
+            release-artifacts/*.sig
           if-no-files-found: error
 
   publish-draft-release:
@@ -367,7 +384,35 @@ jobs:
             [System.Text.UTF8Encoding]::new($false)
           )
 
-          $uploadFiles = @($installers | ForEach-Object { $_.FullName }) + @($sumsPath)
+          $uploadFiles = [System.Collections.Generic.List[string]]::new()
+          foreach ($f in $installers) {
+            $uploadFiles.Add($f.FullName)
+          }
+          $uploadFiles.Add($sumsPath)
+
+          $x64SigPath = Join-Path $artifactRoot "$exeName.sig"
+          if (Test-Path -LiteralPath $x64SigPath) {
+            $signature = (Get-Content -LiteralPath $x64SigPath -Raw).Trim()
+            $latestManifest = @{
+              version  = $tag
+              notes    = "NaphIsle $tag for Windows"
+              pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+              platforms = @{
+                "windows-x86_64" = @{
+                  signature = $signature
+                  url       = "https://github.com/$($env:GH_REPO)/releases/download/$tag/$exeName"
+                }
+              }
+            } | ConvertTo-Json -Depth 6
+            $latestJsonPath = Join-Path $artifactRoot "latest.json"
+            [System.IO.File]::WriteAllText(
+              $latestJsonPath,
+              ($latestManifest + "`n"),
+              [System.Text.UTF8Encoding]::new($false)
+            )
+            $uploadFiles.Add($latestJsonPath)
+          }
+
           $title = "NaphIsle $tag"
 
           $existingJson = gh release view $tag --json isDraft 2>$null

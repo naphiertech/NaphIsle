@@ -61,6 +61,14 @@ export interface UpdateCheckResult {
   error: string | null;
 }
 
+export interface UpdateInstallProgress {
+  stage: "checking" | "downloading" | "installing" | "error";
+  downloaded: number;
+  total: number | null;
+  percent: number | null;
+  message: string | null;
+}
+
 export interface WorldClockCity {
   id: string;
   label: string;
@@ -523,4 +531,6 @@ export type IslandEvent =
   | { type: "file-drag"; payload: FileDragOverlayEvent }
   | { type: "fullscreen-hidden"; payload: boolean }
   | { type: "toggle-expand-hotkey" }
-  | { type: "hotkey-status"; payload: HotkeyStatus };
+  | { type: "hotkey-status"; payload: HotkeyStatus }
+  | { type: "update-progress"; payload: UpdateInstallProgress }
+  | { type: "settings-section"; payload: string };

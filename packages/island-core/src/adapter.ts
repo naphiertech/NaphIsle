@@ -31,6 +31,7 @@ export interface IslandBackendAdapter {
   getHotkeyStatus?(): Promise<HotkeyStatus>;
   getAppVersion?(): Promise<string>;
   checkForUpdates?(): Promise<UpdateCheckResult>;
+  installUpdate?(): Promise<void>;
   openExternalUrl?(url: string): Promise<void>;
   listMonitors(): Promise<MonitorInfo[]>;
   setIslandExpanded(

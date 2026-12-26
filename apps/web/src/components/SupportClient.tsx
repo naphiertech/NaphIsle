@@ -207,8 +207,19 @@ export function SupportClient() {
     idea: {},
     question: {},
   });
-  const [submittedPayload, setSubmittedPayload] =
-    useState<FormattedFeedbackPayload | null>(null);
+  const [submittedResult, setSubmittedResult] = useState<{
+    mode: "created" | "fallback";
+    issueNumber?: number | null;
+    issueUrl: string;
+    notice?: string;
+    payload: FormattedFeedbackPayload;
+  } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<{
+    message: string;
+    fallbackIssueUrl?: string;
+  } | null>(null);
+  const [honeypot, setHoneypot] = useState("");
   const [copied, setCopied] = useState(false);
   const firstErrorRef = useRef<HTMLDivElement | null>(null);
 
@@ -308,12 +319,14 @@ export function SupportClient() {
 
   function handleTabSwitch(nextCategory: FeedbackCategoryId) {
     setCategory(nextCategory);
-    setSubmittedPayload(null);
+    setSubmittedResult(null);
+    setSubmitError(null);
     setCopied(false);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setSubmitError(null);
     setTouched((prev) => ({
       ...prev,
       [category]: {
@@ -339,15 +352,83 @@ export function SupportClient() {
     }
 
     const payload = buildFeedbackPayload(category, drafts, GITHUB_ISSUES_NEW_URL);
-    setSubmittedPayload(payload);
+    setSubmitting(true);
     setCopied(false);
+
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category,
+          drafts,
+          website: honeypot,
+        }),
+      });
+
+      const data = (await res.json().catch(() => null)) as {
+        mode?: "created" | "fallback" | "accepted";
+        issueNumber?: number | null;
+        issueUrl?: string;
+        notice?: string;
+        error?: string;
+        fallbackIssueUrl?: string;
+      } | null;
+
+      if (res.status === 429 || res.status === 400) {
+        setSubmitError({
+          message:
+            data?.error ??
+            "Could not submit your feedback right now. Please try again or post directly on GitHub.",
+          fallbackIssueUrl: data?.fallbackIssueUrl ?? payload.githubIssueUrl,
+        });
+        return;
+      }
+
+      if (data?.mode === "created" && data.issueUrl) {
+        setSubmittedResult({
+          mode: "created",
+          issueNumber: data.issueNumber ?? null,
+          issueUrl: data.issueUrl,
+          payload,
+        });
+        return;
+      }
+
+      if (data?.mode === "accepted") {
+        setSubmittedResult({
+          mode: "created",
+          issueNumber: null,
+          issueUrl: GITHUB_ISSUES_URL,
+          payload,
+        });
+        return;
+      }
+
+      setSubmittedResult({
+        mode: "fallback",
+        issueUrl: data?.issueUrl ?? payload.githubIssueUrl,
+        notice: data?.notice,
+        payload,
+      });
+    } catch {
+      setSubmittedResult({
+        mode: "fallback",
+        issueUrl: payload.githubIssueUrl,
+        notice:
+          "Network error reaching the submission service — you can still post your pre-filled report directly on GitHub below.",
+        payload,
+      });
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function handleCopyMarkdown() {
-    if (!submittedPayload) return;
+    if (!submittedResult) return;
     try {
       await navigator.clipboard.writeText(
-        `${submittedPayload.title}\n\n${submittedPayload.markdown}`,
+        `${submittedResult.payload.title}\n\n${submittedResult.payload.markdown}`,
       );
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2400);
@@ -369,7 +450,8 @@ export function SupportClient() {
       ...prev,
       [category]: {},
     }));
-    setSubmittedPayload(null);
+    setSubmittedResult(null);
+    setSubmitError(null);
     setCopied(false);
   }
 
@@ -546,7 +628,7 @@ export function SupportClient() {
 
           {/* Animated In-Place Form or Confirmation Panel */}
           <AnimatePresence mode="wait" initial={false}>
-            {submittedPayload ? (
+            {submittedResult ? (
               <motion.div
                 key={`submitted-${category}`}
                 initial={{ opacity: 0, y: 8 }}
@@ -559,12 +641,17 @@ export function SupportClient() {
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1a7f37]" />
                   <div>
                     <p className="font-semibold text-ink">
-                      Your {activeMeta.label.toLowerCase()} is formatted and
-                      ready.
+                      {submittedResult.mode === "created"
+                        ? submittedResult.issueNumber
+                          ? `Submitted to GitHub Issues as #${submittedResult.issueNumber}.`
+                          : `Your ${activeMeta.label.toLowerCase()} has been submitted.`
+                        : `Your ${activeMeta.label.toLowerCase()} is formatted and ready.`}
                     </p>
                     <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">
-                      Open it pre-filled on GitHub Issues to submit, or copy the
-                      Markdown report if you prefer not to use a GitHub account.
+                      {submittedResult.mode === "created"
+                        ? "Thank you — your report is live on GitHub Issues so you can track progress or add screenshots anytime."
+                        : submittedResult.notice ??
+                          "Open it pre-filled on GitHub Issues to submit, or copy the Markdown report if you prefer not to use a GitHub account."}
                     </p>
                   </div>
                 </div>
@@ -572,25 +659,31 @@ export function SupportClient() {
                 <div className="rounded-xl border border-rule bg-paper p-4">
                   <div className="flex items-center justify-between gap-2 border-b border-rule pb-2.5 text-[12.5px]">
                     <span className="font-semibold text-ink">
-                      {submittedPayload.title}
+                      {submittedResult.payload.title}
                     </span>
                     <span className="rounded-full bg-paper-2 px-2.5 py-0.5 font-mono text-[11.5px] text-ink-2">
-                      label: {submittedPayload.label}
+                      label: {submittedResult.payload.label}
                     </span>
                   </div>
                   <pre className="mt-3 max-h-[240px] overflow-auto whitespace-pre-wrap font-mono text-[12.5px] leading-relaxed text-ink-2">
-                    {submittedPayload.markdown}
+                    {submittedResult.payload.markdown}
                   </pre>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <a
-                    href={submittedPayload.githubIssueUrl}
+                    href={submittedResult.issueUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ni-press inline-flex h-11 items-center gap-2 rounded-full bg-obsidian px-6 text-[14px] font-semibold text-white hover:bg-[#22242b]"
                   >
-                    <span>Open pre-filled GitHub Issue</span>
+                    <span>
+                      {submittedResult.mode === "created"
+                        ? submittedResult.issueNumber
+                          ? `View Issue #${submittedResult.issueNumber} on GitHub`
+                          : "View on GitHub Issues"
+                        : "Open pre-filled GitHub Issue"}
+                    </span>
                     <SquareArrowRightUpIcon className="h-4 w-4" />
                   </a>
 
@@ -603,20 +696,22 @@ export function SupportClient() {
                     <span>{copied ? "Copied report!" : "Copy formatted report"}</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setSubmittedPayload(null)}
-                    className="text-[13.5px] font-medium text-muted underline decoration-black/20 underline-offset-4 hover:text-ink"
-                  >
-                    Edit draft
-                  </button>
+                  {submittedResult.mode === "fallback" && (
+                    <button
+                      type="button"
+                      onClick={() => setSubmittedResult(null)}
+                      className="text-[13.5px] font-medium text-muted underline decoration-black/20 underline-offset-4 hover:text-ink"
+                    >
+                      Edit draft
+                    </button>
+                  )}
 
                   <button
                     type="button"
                     onClick={handleResetActiveTab}
                     className="text-[13.5px] font-medium text-muted underline decoration-black/20 underline-offset-4 hover:text-ink"
                   >
-                    Start fresh
+                    {submittedResult.mode === "created" ? "Send another" : "Start fresh"}
                   </button>
                 </div>
               </motion.div>
@@ -634,6 +729,22 @@ export function SupportClient() {
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 className="mt-6 space-y-5"
               >
+                {/* Hidden honeypot field for automated spam bots */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                >
+                  <label htmlFor={`${formId}-website`}>Website</label>
+                  <input
+                    id={`${formId}-website`}
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </div>
                 <div ref={firstErrorRef} className="grid gap-4 sm:grid-cols-2">
                   {/* Optional Name / Handle */}
                   <div className="flex flex-col gap-1.5">
@@ -930,17 +1041,61 @@ export function SupportClient() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <button
-                    type="submit"
-                    className="ni-press inline-flex h-11 items-center gap-2 rounded-full bg-obsidian px-6 text-[14px] font-semibold text-white hover:bg-[#22242b]"
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#c9342d]/30 bg-[#fff8f8] px-4 py-3 text-[13px] text-[#a3221c]"
                   >
-                    <span>{activeMeta.submitLabel}</span>
-                  </button>
+                    <span className="flex items-center gap-2">
+                      <DangerCircleIcon className="h-4 w-4 shrink-0" />
+                      <span>{submitError.message}</span>
+                    </span>
+                    {submitError.fallbackIssueUrl && (
+                      <a
+                        href={submitError.fallbackIssueUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-ink underline underline-offset-4"
+                      >
+                        <span>Open on GitHub</span>
+                        <SquareArrowRightUpIcon className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="ni-press inline-flex h-11 items-center gap-2 rounded-full bg-obsidian px-6 text-[14px] font-semibold text-white hover:bg-[#22242b] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <span>
+                        {submitting ? "Submitting..." : activeMeta.submitLabel}
+                      </span>
+                    </button>
+
+                    <a
+                      href={
+                        buildFeedbackPayload(
+                          category,
+                          drafts,
+                          GITHUB_ISSUES_NEW_URL,
+                        ).githubIssueUrl
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[13px] font-medium text-muted underline decoration-black/20 underline-offset-4 transition-colors hover:text-ink"
+                    >
+                      <span>or open directly on GitHub</span>
+                      <SquareArrowRightUpIcon className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
 
                   <p className="text-[12.5px] text-muted">
-                    Prepares a structured GitHub Issue — nothing is sent until
-                    you review &amp; post it.
+                    Posts directly to public GitHub Issues — no GitHub account
+                    required.
                   </p>
                 </div>
               </motion.form>

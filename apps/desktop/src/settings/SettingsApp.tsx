@@ -40,6 +40,7 @@ import {
   type NaphIsleSettings,
   type SystemVitalsState,
   type UpdateCheckResult,
+  type UpdateInstallProgress,
   type WeatherCityResult,
   type WeatherState,
   type WidgetId,
@@ -392,9 +393,19 @@ function IdlePillPreview({
   );
 }
 
+function resolveInitialSection(): SettingsSection {
+  if (typeof window !== "undefined") {
+    const hash = window.location.hash.replace(/^#/, "");
+    if (SECTIONS.some((s) => s.id === hash)) {
+      return hash as SettingsSection;
+    }
+  }
+  return "appearance";
+}
+
 export function SettingsApp() {
   const adapter = useMemo(() => new TauriIslandAdapter(), []);
-  const [section, setSection] = useState<SettingsSection>("appearance");
+  const [section, setSection] = useState<SettingsSection>(resolveInitialSection);
   const sectionDirRef = useRef<-1 | 1>(1);
   const mainScrollRef = useRef<HTMLElement | null>(null);
   const selectSection = (next: SettingsSection) => {
@@ -465,9 +476,12 @@ export function SettingsApp() {
   // Ignored privacy apps
   const [newIgnoredApp, setNewIgnoredApp] = useState("");
 
-  // App version & strictly manual on-demand update check
+  // App version & strictly manual on-demand update check + 1-click install
   const [appVersion, setAppVersion] = useState<string | null>(null);
   const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [updateProgress, setUpdateProgress] =
+    useState<UpdateInstallProgress | null>(null);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
 
   // 2-step Reset to Defaults confirmation
@@ -506,6 +520,19 @@ export function SettingsApp() {
       }
       if (evt.type === "agents") setBridgePort(evt.payload.bridgePort);
       if (evt.type === "hotkey-status") setHotkeyStatus(evt.payload);
+      if (evt.type === "update-progress") {
+        setUpdateProgress(evt.payload);
+        if (evt.payload.stage === "error") {
+          setInstallingUpdate(false);
+        }
+      }
+      if (evt.type === "settings-section") {
+        const target = evt.payload;
+        if (SECTIONS.some((s) => s.id === target)) {
+          setSection(target as SettingsSection);
+          mainScrollRef.current?.scrollTo({ top: 0 });
+        }
+      }
     });
   }, [adapter]);
 
@@ -515,8 +542,9 @@ export function SettingsApp() {
   };
 
   const handleCheckForUpdates = async () => {
-    if (checkingUpdates || !adapter.checkForUpdates) return;
+    if (checkingUpdates || installingUpdate || !adapter.checkForUpdates) return;
     setCheckingUpdates(true);
+    setUpdateProgress(null);
     try {
       const res = await adapter.checkForUpdates();
       setUpdateResult(res);
@@ -535,6 +563,35 @@ export function SettingsApp() {
       });
     } finally {
       setCheckingUpdates(false);
+    }
+  };
+
+  const handleInstallUpdate = async () => {
+    if (installingUpdate || !adapter.installUpdate) return;
+    setInstallingUpdate(true);
+    setUpdateProgress({
+      stage: "checking",
+      downloaded: 0,
+      total: null,
+      percent: null,
+      message: "Preparing update...",
+    });
+    try {
+      await adapter.installUpdate();
+    } catch (err) {
+      setInstallingUpdate(false);
+      setUpdateProgress({
+        stage: "error",
+        downloaded: 0,
+        total: null,
+        percent: null,
+        message:
+          err instanceof Error
+            ? err.message
+            : typeof err === "string"
+              ? err
+              : "Could not install update automatically — use Download installer manually below.",
+      });
     }
   };
 
@@ -1873,24 +1930,65 @@ export function SettingsApp() {
 
               {updateResult && updateResult.status === "update-available" && (
                 <div className="space-y-2.5 rounded-lg border border-white/15 bg-white/[0.05] p-3">
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-[12.5px] font-medium text-white">
                       NaphIsle v{updateResult.latestVersion ?? "latest"} is
                       available
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const targetUrl =
-                          updateResult.releaseUrl || GITHUB_RELEASES_URL;
-                        adapter.openExternalUrl?.(targetUrl).catch(() => {});
-                      }}
-                      className="ni-press inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#0a0a0a]"
-                    >
-                      Open Download
-                      <ExternalLink className="h-3 w-3" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleInstallUpdate}
+                        disabled={installingUpdate}
+                        className="ni-press inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#0a0a0a] disabled:opacity-60"
+                      >
+                        {installingUpdate
+                          ? updateProgress?.stage === "installing"
+                            ? "Installing…"
+                            : updateProgress?.percent != null
+                              ? `Downloading ${updateProgress.percent}%`
+                              : "Downloading…"
+                          : "Download & Install"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const targetUrl =
+                            updateResult.releaseUrl || GITHUB_RELEASES_URL;
+                          adapter.openExternalUrl?.(targetUrl).catch(() => {});
+                        }}
+                        className="ni-press inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11.5px] font-medium text-white/80 hover:bg-white/12 hover:text-white"
+                      >
+                        Manual download
+                        <ExternalLink className="h-3 w-3" />
+                      </button>
+                    </div>
                   </div>
+                  {installingUpdate && (
+                    <div className="space-y-1.5">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                        <div
+                          className="h-full rounded-full bg-white transition-all duration-200"
+                          style={{
+                            width: `${updateProgress?.percent ?? 18}%`,
+                          }}
+                        />
+                      </div>
+                      <p className="text-[11px] text-white/55">
+                        {updateProgress?.message ??
+                          (updateProgress?.percent != null
+                            ? `Downloading verified update (${updateProgress.percent}%)...`
+                            : "Downloading verified update...")}
+                      </p>
+                    </div>
+                  )}
+                  {!installingUpdate &&
+                    updateProgress?.stage === "error" &&
+                    updateProgress.message && (
+                      <p className="text-[11.5px] leading-relaxed text-[#ffb4ae]">
+                        {updateProgress.message}
+                      </p>
+                    )}
                   {updateResult.releaseNotes && (
                     <p className="whitespace-pre-line text-[11.5px] leading-relaxed text-white/60">
                       {updateResult.releaseNotes}

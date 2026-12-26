@@ -61,5 +61,16 @@
         "dialogImagePath": "icons/wix-dialog.bmp"
       }
     }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM1NDE1RkM3MzRDQUY3NjEKUldSaDk4bzB4MTlCeGZRRG56T3lLVlN4NjZXRVJBVlBLOVNNUVNXcDVLN1VsbERsYkdhREFUejgK",
+      "endpoints": [
+        "https://github.com/naphiertech/NaphIsle/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
