@@ -30,6 +30,7 @@ import type {
   PrivacyDotsState,
   QuickControlsState,
   SystemVitalsState,
+  UpdateCheckResult,
   WeatherCityResult,
   WeatherState,
 } from "./types";
@@ -907,6 +908,27 @@ export class MockIslandAdapter implements IslandBackendAdapter {
 
   async triggerLiveHud(event: LiveHudEvent): Promise<void> {
     this.emit({ type: "live-hud", payload: event });
+  }
+
+  async getAppVersion(): Promise<string> {
+    return "1.0.0";
+  }
+
+  async checkForUpdates(): Promise<UpdateCheckResult> {
+    return {
+      status: "up-to-date",
+      currentVersion: "1.0.0",
+      latestVersion: "1.0.0",
+      releaseUrl: "https://github.com/naphiertech/NaphIsle/releases",
+      releaseNotes: null,
+      error: null,
+    };
+  }
+
+  async openExternalUrl(url: string): Promise<void> {
+    if (typeof window !== "undefined" && /^https?:\/\//i.test(url)) {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
   }
 
   subscribe(listener: (event: IslandEvent) => void): () => void {

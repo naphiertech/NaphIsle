@@ -17,6 +17,7 @@ import type {
   PrivacyDotsState,
   QuickControlsState,
   SystemVitalsState,
+  UpdateCheckResult,
   WeatherCityResult,
   WeatherState,
 } from "./types";
@@ -28,6 +29,9 @@ export interface IslandBackendAdapter {
   updateSettings(patch: Partial<NaphIsleSettings>): Promise<NaphIsleSettings>;
   resetSettings?(): Promise<NaphIsleSettings>;
   getHotkeyStatus?(): Promise<HotkeyStatus>;
+  getAppVersion?(): Promise<string>;
+  checkForUpdates?(): Promise<UpdateCheckResult>;
+  openExternalUrl?(url: string): Promise<void>;
   listMonitors(): Promise<MonitorInfo[]>;
   setIslandExpanded(
     expanded: boolean,
