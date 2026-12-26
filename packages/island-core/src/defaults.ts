@@ -158,6 +158,7 @@ export const DEFAULT_SETTINGS: NaphIsleSettings = {
     enabled: true,
     shortcut: "Alt+Shift+N",
   },
+  hasCompletedFirstLaunch: true,
 };
 
 export function createDemoMediaState(): MediaState {

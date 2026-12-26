@@ -13,7 +13,56 @@ pub struct UpdateCheckResult {
     pub current_version: String,
     pub latest_version: Option<String>,
     pub release_url: Option<String>,
+    pub release_notes: Option<String>,
     pub error: Option<String>,
+}
+
+impl UpdateCheckResult {
+    pub fn error(current_version: impl Into<String>, message: impl Into<String>) -> Self {
+        Self {
+            status: "error".into(),
+            current_version: current_version.into(),
+            latest_version: None,
+            release_url: Some(DEFAULT_RELEASES_URL.into()),
+            release_notes: None,
+            error: Some(message.into()),
+        }
+    }
+}
+
+const MAX_RELEASE_NOTES_LINES: usize = 3;
+const MAX_RELEASE_NOTES_CHARS: usize = 240;
+
+fn summarize_release_notes(body: Option<&str>) -> Option<String> {
+    let raw = body?;
+    let mut lines = raw
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty());
+
+    let mut kept: Vec<&str> = Vec::with_capacity(MAX_RELEASE_NOTES_LINES);
+    for _ in 0..MAX_RELEASE_NOTES_LINES {
+        if let Some(line) = lines.next() {
+            kept.push(line);
+        } else {
+            break;
+        }
+    }
+    if kept.is_empty() {
+        return None;
+    }
+
+    let has_more_lines = lines.next().is_some();
+    let joined = kept.join("\n");
+    let char_count = joined.chars().count();
+    if char_count > MAX_RELEASE_NOTES_CHARS {
+        let truncated: String = joined.chars().take(MAX_RELEASE_NOTES_CHARS).collect();
+        Some(format!("{}…", truncated.trim_end()))
+    } else if has_more_lines {
+        Some(format!("{joined}…"))
+    } else {
+        Some(joined)
+    }
 }
 
 fn parse_semver_tuple(raw: &str) -> Option<(u64, u64, u64)> {
@@ -43,6 +92,7 @@ pub fn is_newer_version(current: &str, candidate: &str) -> Option<bool> {
 struct GitHubLatestRelease {
     tag_name: Option<String>,
     html_url: Option<String>,
+    body: Option<String>,
 }
 
 pub fn parse_github_release_response(current: &str, body: &str) -> UpdateCheckResult {
@@ -50,24 +100,18 @@ pub fn parse_github_release_response(current: &str, body: &str) -> UpdateCheckRe
     let parsed: GitHubLatestRelease = match serde_json::from_str(body) {
         Ok(val) => val,
         Err(_) => {
-            return UpdateCheckResult {
-                status: "error".into(),
-                current_version: current_clean,
-                latest_version: None,
-                release_url: Some(DEFAULT_RELEASES_URL.into()),
-                error: Some("Unable to read release metadata from GitHub.".into()),
-            };
+            return UpdateCheckResult::error(
+                current_clean,
+                "Unable to read release metadata from GitHub.",
+            );
         }
     };
 
     let Some(tag_raw) = parsed.tag_name.filter(|t| !t.trim().is_empty()) else {
-        return UpdateCheckResult {
-            status: "error".into(),
-            current_version: current_clean,
-            latest_version: None,
-            release_url: Some(DEFAULT_RELEASES_URL.into()),
-            error: Some("GitHub release response did not include a version tag.".into()),
-        };
+        return UpdateCheckResult::error(
+            current_clean,
+            "GitHub release response did not include a version tag.",
+        );
     };
 
     let safe_url = parsed
@@ -75,6 +119,7 @@ pub fn parse_github_release_response(current: &str, body: &str) -> UpdateCheckRe
         .filter(|u| u.starts_with("https://github.com/naphiertech/NaphIsle/"))
         .unwrap_or_else(|| DEFAULT_RELEASES_URL.into());
 
+    let notes = summarize_release_notes(parsed.body.as_deref());
     let latest_clean = normalize_version_label(&tag_raw);
     match is_newer_version(&current_clean, &latest_clean) {
         Some(true) => UpdateCheckResult {
@@ -82,6 +127,7 @@ pub fn parse_github_release_response(current: &str, body: &str) -> UpdateCheckRe
             current_version: current_clean,
             latest_version: Some(latest_clean),
             release_url: Some(safe_url),
+            release_notes: notes,
             error: None,
         },
         Some(false) => UpdateCheckResult {
@@ -89,14 +135,13 @@ pub fn parse_github_release_response(current: &str, body: &str) -> UpdateCheckRe
             current_version: current_clean,
             latest_version: Some(latest_clean),
             release_url: Some(safe_url),
+            release_notes: notes,
             error: None,
         },
         None => UpdateCheckResult {
-            status: "error".into(),
-            current_version: current_clean,
             latest_version: Some(latest_clean),
             release_url: Some(safe_url),
-            error: Some("Received an unrecognized version tag.".into()),
+            ..UpdateCheckResult::error(current_clean, "Received an unrecognized version tag.")
         },
     }
 }
@@ -106,13 +151,10 @@ pub fn parse_github_release_response(current: &str, body: &str) -> UpdateCheckRe
 pub fn check_for_updates_blocking(current: &str) -> UpdateCheckResult {
     let current_clean = normalize_version_label(current);
     let Some((status, body)) = winhttp_get_https(RELEASES_API_HOST, RELEASES_API_PATH) else {
-        return UpdateCheckResult {
-            status: "error".into(),
-            current_version: current_clean,
-            latest_version: None,
-            release_url: Some(DEFAULT_RELEASES_URL.into()),
-            error: Some("Could not reach GitHub — check your internet connection.".into()),
-        };
+        return UpdateCheckResult::error(
+            current_clean,
+            "Could not reach GitHub — check your internet connection.",
+        );
     };
     if status == 404 {
         return UpdateCheckResult {
@@ -120,17 +162,15 @@ pub fn check_for_updates_blocking(current: &str) -> UpdateCheckResult {
             current_version: current_clean.clone(),
             latest_version: Some(current_clean),
             release_url: Some(DEFAULT_RELEASES_URL.into()),
+            release_notes: None,
             error: None,
         };
     }
     if !(200..300).contains(&status) {
-        return UpdateCheckResult {
-            status: "error".into(),
-            current_version: current_clean,
-            latest_version: None,
-            release_url: Some(DEFAULT_RELEASES_URL.into()),
-            error: Some(format!("GitHub returned HTTP {status} — try again later.")),
-        };
+        return UpdateCheckResult::error(
+            current_clean,
+            format!("GitHub returned HTTP {status} — try again later."),
+        );
     }
     parse_github_release_response(&current_clean, &body)
 }
@@ -147,7 +187,16 @@ mod tests {
         assert_eq!(is_newer_version("1.0.0", "v1.0.0"), Some(false));
         assert_eq!(is_newer_version("1.2.0", "v1.1.9"), Some(false));
         assert_eq!(is_newer_version("1.0.0", "v1.0.1-beta.1"), Some(true));
+        assert_eq!(is_newer_version("1.0.0", "v1.0.0-rc.1"), Some(false));
+        assert_eq!(is_newer_version("1.0.0", "  V1.0.2+build.9  "), Some(true));
+        assert_eq!(is_newer_version("1.0", "1.1"), Some(true));
+        assert_eq!(is_newer_version("1.0.0", "1.0"), Some(false));
         assert_eq!(is_newer_version("1.0.0", "not-a-version"), None);
+        assert_eq!(is_newer_version("1.0.0", ""), None);
+        assert_eq!(is_newer_version("1.0.0", "v"), None);
+        assert_eq!(is_newer_version("1.0.0", "1"), None);
+        assert_eq!(is_newer_version("1.0.0", "1.2.3.4"), None);
+        assert_eq!(is_newer_version("1.0.0", "1.a.0"), None);
     }
 
     #[test]
@@ -163,6 +212,7 @@ mod tests {
             res.release_url.as_deref(),
             Some("https://github.com/naphiertech/NaphIsle/releases/tag/v1.1.0")
         );
+        assert_eq!(res.release_notes, None);
 
         let same_json = r#"{
             "tag_name": "v1.0.0",
@@ -183,8 +233,82 @@ mod tests {
             Some("https://github.com/naphiertech/NaphIsle/releases")
         );
 
+        let spoofed_url_json = r#"{
+            "tag_name": "v2.0.0",
+            "html_url": "https://github.com/naphiertech/NaphIsleEvil/releases/tag/v2.0.0"
+        }"#;
+        let spoofed = parse_github_release_response("1.0.0", spoofed_url_json);
+        assert_eq!(
+            spoofed.release_url.as_deref(),
+            Some("https://github.com/naphiertech/NaphIsle/releases")
+        );
+
+        let missing_tag = parse_github_release_response("1.0.0", r#"{"tag_name": "   "}"#);
+        assert_eq!(missing_tag.status, "error");
+        assert!(missing_tag.error.is_some());
+
+        let bad_tag = parse_github_release_response("1.0.0", r#"{"tag_name": "nightly"}"#);
+        assert_eq!(bad_tag.status, "error");
+        assert!(bad_tag.error.is_some());
+
         let malformed = parse_github_release_response("1.0.0", "{ bad json");
         assert_eq!(malformed.status, "error");
         assert!(malformed.error.is_some());
+    }
+
+    #[test]
+    fn extracts_and_safely_truncates_release_notes_summary() {
+        let concise = r#"{
+            "tag_name": "v1.1.0",
+            "html_url": "https://github.com/naphiertech/NaphIsle/releases/tag/v1.1.0",
+            "body": "\n  ## Highlights  \n\n- Faster wake animation\n- Fixed tray menu focus\n"
+        }"#;
+        let res = parse_github_release_response("1.0.0", concise);
+        assert_eq!(
+            res.release_notes.as_deref(),
+            Some("## Highlights\n- Faster wake animation\n- Fixed tray menu focus")
+        );
+        let serialized = serde_json::to_value(&res).expect("serialize UpdateCheckResult");
+        assert_eq!(
+            serialized["releaseNotes"].as_str(),
+            Some("## Highlights\n- Faster wake animation\n- Fixed tray menu focus")
+        );
+
+        let empty_body = r#"{
+            "tag_name": "v1.1.0",
+            "body": "   \r\n\t  "
+        }"#;
+        let res_empty = parse_github_release_response("1.0.0", empty_body);
+        assert_eq!(res_empty.release_notes, None);
+
+        let many_lines = r#"{
+            "tag_name": "v1.1.0",
+            "body": "Line 1\nLine 2\nLine 3\nLine 4\nLine 5"
+        }"#;
+        let res_many = parse_github_release_response("1.0.0", many_lines);
+        assert_eq!(
+            res_many.release_notes.as_deref(),
+            Some("Line 1\nLine 2\nLine 3…")
+        );
+
+        let long_unicode = format!(
+            r#"{{"tag_name": "v1.1.0", "body": "{}"}}"#,
+            "🚀 NaphIsle ".repeat(40)
+        );
+        let res_long = parse_github_release_response("1.0.0", &long_unicode);
+        let notes = res_long.release_notes.expect("truncated notes present");
+        assert!(notes.ends_with('…'));
+        assert!(notes.chars().count() <= 241);
+    }
+
+    #[test]
+    fn http_user_agent_includes_package_version() {
+        let expected_prefix = concat!("NaphIsle/", env!("CARGO_PKG_VERSION"));
+        assert!(
+            crate::lyrics::APP_USER_AGENT.starts_with(expected_prefix),
+            "User-Agent '{}' should start with '{}'",
+            crate::lyrics::APP_USER_AGENT,
+            expected_prefix
+        );
     }
 }

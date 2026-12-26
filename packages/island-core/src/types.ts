@@ -50,6 +50,17 @@ export interface HotkeyStatus {
   error: string | null;
 }
 
+export type UpdateCheckStatus = "up-to-date" | "update-available" | "error";
+
+export interface UpdateCheckResult {
+  status: UpdateCheckStatus;
+  currentVersion: string;
+  latestVersion: string | null;
+  releaseUrl: string | null;
+  releaseNotes: string | null;
+  error: string | null;
+}
+
 export interface WorldClockCity {
   id: string;
   label: string;
@@ -113,6 +124,7 @@ export interface NaphIsleSettings {
   weather: WeatherSettings;
   idlePill: IdlePillSettings;
   globalHotkey: GlobalHotkeySettings;
+  hasCompletedFirstLaunch: boolean;
 }
 
 export interface LyricLine {

@@ -212,7 +212,7 @@ fn update_settings(
 #[tauri::command]
 fn reset_settings(app: AppHandle, state: State<'_, AppState>) -> AppResult<NaphIsleSettings> {
     let prev = state.read_settings();
-    let defaults = NaphIsleSettings::default();
+    let defaults = NaphIsleSettings::for_reset();
     if defaults.start_with_windows != prev.start_with_windows {
         let _ = autostart::set_start_with_windows(defaults.start_with_windows);
     }
@@ -246,16 +246,20 @@ fn get_hotkey_status(state: State<'_, AppState>) -> HotkeyStatus {
 }
 
 #[tauri::command]
+fn get_app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}
+
+#[tauri::command]
 async fn check_for_updates() -> updater::UpdateCheckResult {
     let current = env!("CARGO_PKG_VERSION").to_string();
     tokio::task::spawn_blocking(move || updater::check_for_updates_blocking(&current))
         .await
-        .unwrap_or_else(|_| updater::UpdateCheckResult {
-            status: "error".into(),
-            current_version: env!("CARGO_PKG_VERSION").into(),
-            latest_version: None,
-            release_url: Some(updater::DEFAULT_RELEASES_URL.into()),
-            error: Some("Update check task interrupted.".into()),
+        .unwrap_or_else(|_| {
+            updater::UpdateCheckResult::error(
+                env!("CARGO_PKG_VERSION"),
+                "Update check task interrupted.",
+            )
         })
 }
 
@@ -2604,6 +2608,7 @@ pub fn run() {
             update_settings,
             reset_settings,
             get_hotkey_status,
+            get_app_version,
             check_for_updates,
             list_monitors,
             set_island_bounds,

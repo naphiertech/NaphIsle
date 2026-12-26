@@ -3,7 +3,7 @@
 ## 1. Project Profile
 - **Product:** NaphIsle — Free, source-available Dynamic Island utility for Windows 10 & 11 plus companion marketing website with interactive simulator.
 - **Archetype:** Full-Stack Desktop + Web Monorepo (Tauri v2 / Rust Win32-WinRT-WASAPI-SQLite backend + shared React/TypeScript UI packages + Next.js 15 App Router web app). *(Note: `scan_manifest.py` classifies the JS/TS workspaces as `FRONTEND-ONLY APPLICATION / SPA` across 122 active source files; `apps/desktop/src-tauri/` adds the native Rust + SQLite backend.)*
-- **Lifecycle Phase:** `MATURE / BROWNFIELD` (pre-installer release; 12 widgets, live HUDs, directional motion, native hotkey, live-synced tray, and local SQLite persistence implemented and test-verified).
+- **Lifecycle Phase:** `MATURE / BROWNFIELD` (branded Windows NSIS/MSI installer, first-launch welcome peek, on-demand update checker, GitHub Actions CI & draft release pipeline, 12 widgets, live HUDs, directional motion, native hotkey, live-synced tray, and local SQLite persistence implemented and test-verified).
 - **License:** `LICENSE` — NaphIsle Source-Available Personal Use License (Copyright 2026 Naphier Awalie; free personal use & PRs allowed, re-hosting/cloning/redistribution prohibited).
 
 ## 2. Relative Directory Layout
@@ -16,10 +16,13 @@
 │   ├── desktop/
 │   │   ├── src/                # main.tsx, tauri-adapter.ts, settings/, preview/, zen/, styles.css
 │   │   ├── public/             # naphisle-logo.png
-│   │   └── src-tauri/src/      # lib.rs + 17 native Windows/SQLite Rust modules
+│   │   └── src-tauri/          # tauri.conf.json, icons/ (app + NSIS/WiX BMPs), nsis/hooks.nsh, src/ (lib.rs + 19 Rust modules)
 │   └── web/
 │       ├── src/app/            # layout.tsx, page.tsx, download/, whats-new/, support/, privacy/, favicons
+│       ├── src/lib/            # site.ts (PUBLISHED_RELEASE_VERSION cutover), release.ts, feedback-validation.ts
 │       └── src/components/     # Navbar, HeroAsciiField, LaptopSimulator, FeatureScenes, EverydayGrid, Footer, BrandMark
+├── .github/workflows/          # ci.yml (Windows CI gates), release.yml (matrix build + draft release)
+├── scripts/                    # verify-release-version.mjs, sign-windows-artifact.ps1, Node verification tests
 ├── docs/agents/                # issue-tracker.md, triage-labels.md, domain.md
 ├── .scratch/                   # Local feature specs (ready-for-agent)
 ├── .context/                   # Dense architectural contracts (this directory)

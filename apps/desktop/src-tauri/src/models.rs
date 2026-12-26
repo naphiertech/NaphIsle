@@ -180,6 +180,8 @@ pub struct NaphIsleSettings {
     pub weather: WeatherSettings,
     pub idle_pill: IdlePillSettings,
     pub global_hotkey: GlobalHotkeySettings,
+    #[serde(default = "default_true")]
+    pub has_completed_first_launch: bool,
 }
 
 impl NaphIsleSettings {
@@ -252,6 +254,15 @@ impl NaphIsleSettings {
         next.sanitize();
         Ok(next)
     }
+
+    /// Returns default settings for an explicit user reset, preserving first-launch completion
+    /// so resetting preferences never re-triggers first-install onboarding.
+    pub fn for_reset() -> Self {
+        Self {
+            has_completed_first_launch: true,
+            ..Self::default()
+        }
+    }
 }
 
 impl Default for NaphIsleSettings {
@@ -314,6 +325,7 @@ impl Default for NaphIsleSettings {
             weather: WeatherSettings::default(),
             idle_pill: IdlePillSettings::default(),
             global_hotkey: GlobalHotkeySettings::default(),
+            has_completed_first_launch: false,
         }
     }
 }

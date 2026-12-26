@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: resolved
 
 # NaphIsle — Windows Installer Experience, On-Demand Update Check, CI/Release Workflows & v1.0.0 Website Cutover
 
