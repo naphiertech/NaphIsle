@@ -1,9 +1,33 @@
 import type {
   AutoHideState,
+  GlobalHotkeySettings,
+  IslandBackendAdapter,
   LiveHudEvent,
   NaphIsleSettings,
   WidgetId,
 } from "@naphisle/island-core";
+
+export const DEFAULT_WELCOME_HOTKEY = "Alt+Shift+N";
+
+export function formatFirstLaunchWelcomeMessage(
+  hotkey?: Pick<GlobalHotkeySettings, "enabled" | "shortcut">
+): string {
+  if (!hotkey) {
+    return `NaphIsle is ready · ${DEFAULT_WELCOME_HOTKEY} or hover`;
+  }
+  const shortcut = hotkey.shortcut.trim();
+  if (hotkey.enabled && shortcut.length > 0) {
+    return `NaphIsle is ready · ${shortcut} or hover`;
+  }
+  return "NaphIsle is ready · Hover to open";
+}
+
+export function shouldTriggerFirstLaunchPeek(
+  mode: IslandBackendAdapter["mode"],
+  hasCompletedFirstLaunch: boolean
+): boolean {
+  return mode === "desktop" && !hasCompletedFirstLaunch;
+}
 
 export type PeekPriority = "passive" | "hardware" | "critical";
 
@@ -75,6 +99,7 @@ export function evaluateActiveEventPeek(input: {
   eyedropperActive: boolean;
   liveHud: LiveHudEvent | null;
   mediaPeekActive: boolean;
+  welcomePeekActive?: boolean;
 }): boolean {
   if (input.expanded) {
     return false;
@@ -126,6 +151,17 @@ export function evaluateActiveEventPeek(input: {
     shouldAllowEventPeek({
       ...base,
       priority: "passive",
+    })
+  ) {
+    return true;
+  }
+
+  if (
+    input.welcomePeekActive &&
+    shouldAllowEventPeek({
+      ...base,
+      priority: "passive",
+      bypassFocusAssist: true,
     })
   ) {
     return true;

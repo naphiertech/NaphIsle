@@ -67,7 +67,9 @@ import { PreviewModal } from "./PreviewModal";
 import {
   classifyLiveHudPriority,
   evaluateActiveEventPeek,
+  formatFirstLaunchWelcomeMessage,
   resolvePeekClickWidget,
+  shouldTriggerFirstLaunchPeek,
 } from "./peek-policy";
 import {
   computeIdlePillBounds,
@@ -158,6 +160,7 @@ export function computeIslandTargetBounds(input: {
   isEyedropperActive?: boolean;
   liveHudDims?: { width: number; height: number } | null;
   hasVolumeHud?: boolean;
+  welcomePeekDims?: { width: number; height: number } | null;
   isDragOver: boolean;
   mediaIsPlaying: boolean;
   mediaTitle: string;
@@ -178,6 +181,8 @@ export function computeIslandTargetBounds(input: {
     dims = input.liveHudDims;
   } else if (input.hasVolumeHud) {
     dims = { width: 236, height: 34 };
+  } else if (input.welcomePeekDims) {
+    dims = input.welcomePeekDims;
   } else if (input.mediaIsPlaying && Boolean(input.mediaTitle)) {
     const labelLen =
       input.mediaTitle.length + (input.mediaArtist ? input.mediaArtist.length + 3 : 0);
@@ -394,6 +399,7 @@ export function IslandShell({
   const [banner, setBanner] = useState<InboxNotification | null>(null);
   const [liveHud, setLiveHud] = useState<LiveHudEvent | null>(null);
   const [mediaPeekActive, setMediaPeekActive] = useState(false);
+  const [welcomePeekMessage, setWelcomePeekMessage] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [osFileDrag, setOsFileDrag] = useState<{ active: boolean; count: number }>({
     active: false,
@@ -414,6 +420,8 @@ export function IslandShell({
   const bannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const liveHudTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mediaPeekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const welcomePeekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const welcomePeekTriggeredRef = useRef(false);
   const peekHoveredRef = useRef(false);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -448,6 +456,14 @@ export function IslandShell({
     mediaPeekTimerRef.current = null;
     if (peekHoveredRef.current) return;
     mediaPeekTimerRef.current = setTimeout(() => setMediaPeekActive(false), dwellMs);
+  }, []);
+
+  const clearWelcomePeek = useCallback(() => {
+    if (welcomePeekTimerRef.current) {
+      clearTimeout(welcomePeekTimerRef.current);
+      welcomePeekTimerRef.current = null;
+    }
+    setWelcomePeekMessage(null);
   }, []);
 
   const pushLiveHud = useCallback(
@@ -489,6 +505,20 @@ export function IslandShell({
           ...prev,
           remainingMs: s.value.focus.workMinutes * 60_000,
         }));
+        if (
+          !welcomePeekTriggeredRef.current &&
+          shouldTriggerFirstLaunchPeek(adapter.mode, s.value.hasCompletedFirstLaunch)
+        ) {
+          welcomePeekTriggeredRef.current = true;
+          const message = formatFirstLaunchWelcomeMessage(s.value.globalHotkey);
+          setWelcomePeekMessage(message);
+          if (welcomePeekTimerRef.current) clearTimeout(welcomePeekTimerRef.current);
+          welcomePeekTimerRef.current = setTimeout(() => {
+            welcomePeekTimerRef.current = null;
+            setWelcomePeekMessage(null);
+          }, 5500);
+          adapter.updateSettings({ hasCompletedFirstLaunch: true }).catch(() => {});
+        }
       }
       if (m.status === "fulfilled") {
         setMedia(m.value);
@@ -654,8 +684,15 @@ export function IslandShell({
       if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
       if (liveHudTimerRef.current) clearTimeout(liveHudTimerRef.current);
       if (mediaPeekTimerRef.current) clearTimeout(mediaPeekTimerRef.current);
+      if (welcomePeekTimerRef.current) clearTimeout(welcomePeekTimerRef.current);
     };
   }, [adapter, pushLiveHud, scheduleBannerDismiss, scheduleMediaPeekDismiss]);
+
+  useEffect(() => {
+    if (expanded && welcomePeekMessage) {
+      clearWelcomePeek();
+    }
+  }, [expanded, welcomePeekMessage, clearWelcomePeek]);
 
   // Subtle demo music audio sync for simulator
   useEffect(() => {
@@ -958,6 +995,13 @@ export function IslandShell({
 
   const liveHudDims = useMemo(() => computeLiveHudDims(liveHud), [liveHud]);
 
+  const welcomePeekDims = useMemo(() => {
+    if (!welcomePeekMessage) return null;
+    const raw = 56 + welcomePeekMessage.length * 6.4;
+    const snapped = Math.max(264, Math.min(396, Math.ceil(raw / 4) * 4));
+    return { width: snapped, height: 34 };
+  }, [welcomePeekMessage]);
+
   const effectiveDragOver = isDragOver || osFileDrag.active;
   const dragPromptTitle =
     osFileDrag.active && osFileDrag.count > 1
@@ -991,6 +1035,7 @@ export function IslandShell({
         : null,
       isEyedropperActive: controls.eyedropperActive,
       liveHudDims,
+      welcomePeekDims,
       isDragOver: effectiveDragOver,
       mediaIsPlaying: media.isPlaying,
       mediaTitle: media.title,
@@ -1008,6 +1053,7 @@ export function IslandShell({
     hasRightIdleIndicators,
     idlePillResolution,
     liveHudDims,
+    welcomePeekDims,
     effectiveDragOver,
     media.isPlaying,
     media.title,
@@ -1031,6 +1077,7 @@ export function IslandShell({
         eyedropperActive: controls.eyedropperActive,
         liveHud,
         mediaPeekActive,
+        welcomePeekActive: Boolean(welcomePeekMessage),
       }),
     [
       expanded,
@@ -1040,6 +1087,7 @@ export function IslandShell({
       controls.eyedropperActive,
       liveHud,
       mediaPeekActive,
+      welcomePeekMessage,
     ]
   );
 
@@ -1398,6 +1446,9 @@ export function IslandShell({
         }}
         transition={LIQUID_ISLAND_SPRING}
         onMouseEnter={() => {
+          if (!expanded && welcomePeekMessage) {
+            clearWelcomePeek();
+          }
           if (!expanded && (banner || liveHud || mediaPeekActive)) {
             peekHoveredRef.current = true;
             if (bannerTimerRef.current) {
@@ -1447,6 +1498,7 @@ export function IslandShell({
             if (banner) setBanner(null);
             if (liveHud) setLiveHud(null);
             if (mediaPeekActive) setMediaPeekActive(false);
+            if (welcomePeekMessage) clearWelcomePeek();
             if (nextWidget !== activeWidget) {
               onActiveWidgetChange(nextWidget);
             }
@@ -1470,7 +1522,9 @@ export function IslandShell({
                       ? "eyedropper-live"
                       : liveHud
                         ? `live-hud-${liveHud.kind}`
-                        : "closed-pill"
+                        : welcomePeekMessage
+                          ? "welcome-peek"
+                          : "closed-pill"
               }
               variants={BANNER_PEEK_VARIANTS}
               initial="initial"
@@ -1683,6 +1737,13 @@ export function IslandShell({
                     </span>
                   </div>
                 )
+              ) : welcomePeekMessage ? (
+                <div className="flex w-full items-center justify-center gap-2 overflow-hidden">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-white/85" />
+                  <span className="truncate text-[11.5px] font-medium leading-none text-white/90">
+                    {welcomePeekMessage}
+                  </span>
+                </div>
               ) : media.isPlaying || focusTimer.running ? (
                 <div className="flex w-full items-center justify-between gap-2.5">
                   {/* Left: Mic / Camera Privacy Dots + Keep-Awake Indicator + Album Art */}
