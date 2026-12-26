@@ -33,6 +33,33 @@
   "bundle": {
     "active": true,
     "targets": ["nsis", "msi"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"]
+    "publisher": "Naphier Awalie",
+    "copyright": "Copyright © 2026 Naphier Awalie",
+    "shortDescription": "Dynamic Island desktop utility for Windows",
+    "longDescription": "Free, source-available Windows Dynamic Island desktop utility with media controls, system HUDs, clipboard history, scratchpad notes, focus timer, and live notifications.",
+    "category": "Utility",
+    "licenseFile": "../../../LICENSE",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "compression": "lzma",
+        "displayLanguageSelector": false,
+        "sidebarImage": "icons/nsis-sidebar.bmp",
+        "headerImage": "icons/nsis-header.bmp",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "installerHooks": "nsis/hooks.nsh"
+      },
+      "wix": {
+        "upgradeCode": "c4cbc743-144e-56a9-a4ae-d18a55ad402f",
+        "bannerPath": "icons/wix-banner.bmp",
+        "dialogImagePath": "icons/wix-dialog.bmp"
+      }
+    }
   }
 }
