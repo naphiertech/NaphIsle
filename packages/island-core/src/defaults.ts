@@ -6,7 +6,7 @@ import {
   type IdlePillSlotKind,
   type InboxNotification,
   type MediaState,
-  type NaphIsleSettings,
+  type BezellSettings,
   type NoteItem,
   type PinnedFile,
   type QuickControlsState,
@@ -85,7 +85,7 @@ export const WIDGET_META: Record<
   },
 };
 
-export const DEFAULT_SETTINGS: NaphIsleSettings = {
+export const DEFAULT_SETTINGS: BezellSettings = {
   shape: "notch",
   edge: "top",
   size: "standard",
@@ -165,7 +165,7 @@ export function createDemoMediaState(): MediaState {
   return {
     hasSession: true,
     title: "Good Vibe Background Music",
-    artist: "NaphIsle Studio Sessions",
+    artist: "Bezell Studio Sessions",
     album: "Liquid Horizon",
     sourceApp: "Spotify",
     sourceKey: "spotify",
@@ -332,7 +332,7 @@ export function createDemoNotifications(): InboxNotification[] {
       appName: "Google Chrome",
       appKey: "chrome",
       title: "Download complete",
-      body: "naphisle-setup.exe",
+      body: "bezell-setup.exe",
       timestamp: now - 3 * 3_600_000,
       read: true,
     },
@@ -345,7 +345,7 @@ export function createDemoClipboard(): ClipboardItem[] {
     {
       id: "clip-1",
       kind: "link",
-      text: "https://naphisle.dev",
+      text: "https://bezell.dev",
       previewUrl: null,
       fileName: null,
       pinned: true,
@@ -397,8 +397,8 @@ export function createDemoPinnedFiles(): PinnedFile[] {
   return [
     {
       id: "file-1",
-      path: "C:\\Users\\Naphier\\Desktop\\NaphIsle-Pitch.pdf",
-      name: "NaphIsle-Pitch.pdf",
+      path: "C:\\Users\\Naphier\\Desktop\\Bezell-Pitch.pdf",
+      name: "Bezell-Pitch.pdf",
       extension: "pdf",
       sizeBytes: 2_480_120,
       isImage: false,
@@ -467,7 +467,7 @@ export function createDemoCodingAgents(): CodingAgentsState {
         id: "sess-claude-1",
         provider: "claude-code",
         providerLabel: "Claude Code",
-        workspace: "naphisle-web",
+        workspace: "bezell-web",
         branch: "feat/liquid-notch",
         model: "claude-sonnet-4",
         status: "needs-input",
@@ -481,7 +481,7 @@ export function createDemoCodingAgents(): CodingAgentsState {
         id: "sess-codex-1",
         provider: "codex",
         providerLabel: "OpenAI Codex",
-        workspace: "naphisle-desktop",
+        workspace: "bezell-desktop",
         branch: "main",
         model: "codex-1",
         status: "working",

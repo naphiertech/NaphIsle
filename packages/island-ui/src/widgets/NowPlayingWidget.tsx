@@ -16,7 +16,7 @@ import {
   VolumeLoudIcon as Volume2,
   VolumeCrossIcon as VolumeX,
 } from "@solar-icons/react/bold-duotone";
-import type { LyricLine, MediaState } from "@naphisle/island-core";
+import type { LyricLine, MediaState } from "@bezell/island-core";
 import { formatDuration } from "../time";
 import { LIQUID_PILL_SPRING } from "../motion";
 import { MediaServiceLogo } from "../AppIcon";

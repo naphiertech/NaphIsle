@@ -28,7 +28,7 @@ import type {
   IslandBackendAdapter,
   LiveHudEvent,
   MediaState,
-  NaphIsleSettings,
+  BezellSettings,
   NoteItem,
   PinnedFile,
   PreviewRequest,
@@ -38,7 +38,7 @@ import type {
   WeatherCityResult,
   WeatherState,
   WidgetId,
-} from "@naphisle/island-core";
+} from "@bezell/island-core";
 import {
   DEFAULT_SETTINGS,
   WIDGET_META,
@@ -48,7 +48,7 @@ import {
   createDemoQuickControls,
   createDemoSystemVitals,
   createDemoWeatherState,
-} from "@naphisle/island-core";
+} from "@bezell/island-core";
 import { formatDuration } from "./time";
 import {
   BANNER_PEEK_VARIANTS,
@@ -154,8 +154,8 @@ export function computeLiveHudDims(hud: LiveHudEvent | null): { width: number; h
 
 export function computeIslandTargetBounds(input: {
   expanded: boolean;
-  size: NaphIsleSettings["size"];
-  shape: NaphIsleSettings["shape"];
+  size: BezellSettings["size"];
+  shape: BezellSettings["shape"];
   bannerDims: { width: number; height: number } | null;
   isEyedropperActive?: boolean;
   liveHudDims?: { width: number; height: number } | null;
@@ -209,7 +209,7 @@ function NotchEar({
 }: {
   side: "start" | "end";
   color: string;
-  edge: NaphIsleSettings["edge"];
+  edge: BezellSettings["edge"];
 }) {
   const isHorizontal = edge === "top" || edge === "bottom";
   const flipX = side === "start";
@@ -242,7 +242,7 @@ function NotchEar({
 function ClosedPillClock({
   timeFormat,
 }: {
-  timeFormat: NaphIsleSettings["idlePill"]["timeFormat"];
+  timeFormat: BezellSettings["idlePill"]["timeFormat"];
 }) {
   const [label, setLabel] = useState(() => formatIdleClockLabel(Date.now(), timeFormat));
   useEffect(() => {
@@ -281,7 +281,7 @@ export function IslandShell({
   className = "",
 }: IslandShellProps) {
   const isDesktop = adapter.mode === "desktop";
-  const [settings, setSettings] = useState<NaphIsleSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<BezellSettings>(DEFAULT_SETTINGS);
   const [media, setMedia] = useState<MediaState>(() =>
     isDesktop
       ? {
@@ -1006,7 +1006,7 @@ export function IslandShell({
   const dragPromptTitle =
     osFileDrag.active && osFileDrag.count > 1
       ? `Drop ${osFileDrag.count} files to hold`
-      : "Drop to hold in NaphIsle";
+      : "Drop to hold in Bezell";
 
   const targetBounds = useMemo(() => {
     const hasActivity =

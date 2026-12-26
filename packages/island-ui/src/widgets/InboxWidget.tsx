@@ -8,7 +8,7 @@ import {
   TrashBinTrashIcon as Trash2,
   CloseIcon as X,
 } from "@solar-icons/react/bold-duotone";
-import type { InboxNotification } from "@naphisle/island-core";
+import type { InboxNotification } from "@bezell/island-core";
 import { formatRelativeTime } from "../time";
 import { LIQUID_PILL_SPRING } from "../motion";
 import { AppIcon } from "../AppIcon";

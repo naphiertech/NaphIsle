@@ -16,7 +16,7 @@ import {
   WindIcon as Wind,
   CloseIcon as X,
 } from "@solar-icons/react/bold-duotone";
-import type { WeatherCityResult, WeatherState } from "@naphisle/island-core";
+import type { WeatherCityResult, WeatherState } from "@bezell/island-core";
 import { Tooltip } from "../Tooltip";
 
 export interface WeatherWidgetProps {

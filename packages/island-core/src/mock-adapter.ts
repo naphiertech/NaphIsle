@@ -23,7 +23,7 @@ import type {
   LiveHudEvent,
   MediaState,
   MonitorInfo,
-  NaphIsleSettings,
+  BezellSettings,
   NoteItem,
   NoteUpsert,
   PinnedFile,
@@ -38,7 +38,7 @@ import type {
 export class MockIslandAdapter implements IslandBackendAdapter {
   readonly mode = "simulator" as const;
 
-  private settings: NaphIsleSettings = structuredClone(DEFAULT_SETTINGS);
+  private settings: BezellSettings = structuredClone(DEFAULT_SETTINGS);
   private mediaSources: MediaState[] = [];
   private activeMediaSourceId = "Spotify.exe";
   private media: MediaState = createDemoMediaState();
@@ -213,11 +213,11 @@ export class MockIslandAdapter implements IslandBackendAdapter {
     this.emit({ type: "vitals", payload: structuredClone(this.vitals) });
   }
 
-  async getSettings(): Promise<NaphIsleSettings> {
+  async getSettings(): Promise<BezellSettings> {
     return structuredClone(this.settings);
   }
 
-  async updateSettings(patch: Partial<NaphIsleSettings>): Promise<NaphIsleSettings> {
+  async updateSettings(patch: Partial<BezellSettings>): Promise<BezellSettings> {
     this.settings = {
       ...this.settings,
       ...patch,
@@ -241,7 +241,7 @@ export class MockIslandAdapter implements IslandBackendAdapter {
     return structuredClone(this.settings);
   }
 
-  async resetSettings(): Promise<NaphIsleSettings> {
+  async resetSettings(): Promise<BezellSettings> {
     this.settings = structuredClone(DEFAULT_SETTINGS);
     this.settings.weather = {
       ...this.settings.weather,
@@ -291,7 +291,7 @@ export class MockIslandAdapter implements IslandBackendAdapter {
     action: "play" | "pause" | "toggle" | "next" | "prev" | "shuffle" | "repeat"
   ): Promise<void> {
     const tracks = [
-      { title: "Good Vibe Background Music", artist: "NaphIsle Studio Sessions", durationSec: 150 },
+      { title: "Good Vibe Background Music", artist: "Bezell Studio Sessions", durationSec: 150 },
       { title: "Midnight Rain on Glass", artist: "Kairo Synthworks", durationSec: 194 },
       { title: "Clear Desk, Warm Coffee", artist: "Lo-Fi Architecture", durationSec: 172 },
     ];
@@ -723,8 +723,8 @@ export class MockIslandAdapter implements IslandBackendAdapter {
       snip: "Snipping Tool triggered",
     };
     await this.triggerTestNotification({
-      appName: "NaphIsle",
-      appKey: "naphisle",
+      appName: "Bezell",
+      appKey: "bezell",
       title: "Quick Controls",
       body: labels[action],
     });
@@ -919,7 +919,7 @@ export class MockIslandAdapter implements IslandBackendAdapter {
       status: "up-to-date",
       currentVersion: "1.0.0",
       latestVersion: "1.0.0",
-      releaseUrl: "https://github.com/naphiertech/NaphIsle/releases",
+      releaseUrl: "https://github.com/naphiertech/Bezell/releases",
       releaseNotes: null,
       error: null,
     };

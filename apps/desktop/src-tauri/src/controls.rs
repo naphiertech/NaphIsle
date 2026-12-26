@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 
-use crate::error::{AppResult, NaphIsleError};
+use crate::error::{AppResult, BezellError};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct KeepAwakeState {
@@ -432,7 +432,7 @@ pub fn set_radio_enabled(kind_str: &str, enabled: bool) -> AppResult<()> {
     let target_kind = match kind_str {
         "wifi" => RadioKind::WiFi,
         "bluetooth" => RadioKind::Bluetooth,
-        _ => return Err(NaphIsleError::InvalidInput("Unknown radio kind".into())),
+        _ => return Err(BezellError::InvalidInput("Unknown radio kind".into())),
     };
     let target_state = if enabled {
         RadioState::On
@@ -442,7 +442,7 @@ pub fn set_radio_enabled(kind_str: &str, enabled: bool) -> AppResult<()> {
 
     let radios = Radio::GetRadiosAsync()
         .and_then(|op| op.get())
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+        .map_err(|e| BezellError::Platform(e.to_string()))?;
     let count = radios.Size().unwrap_or(0);
     let mut found = false;
     for i in 0..count {
@@ -454,7 +454,7 @@ pub fn set_radio_enabled(kind_str: &str, enabled: bool) -> AppResult<()> {
         }
     }
     if !found {
-        return Err(NaphIsleError::Platform(format!(
+        return Err(BezellError::Platform(format!(
             "{kind_str} radio not available on this PC"
         )));
     }
@@ -474,7 +474,7 @@ pub fn run_system_action(action: &str) -> AppResult<()> {
         "lock" => {
             use windows::Win32::System::Shutdown::LockWorkStation;
             unsafe {
-                LockWorkStation().map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+                LockWorkStation().map_err(|e| BezellError::Platform(e.to_string()))?;
             }
             Ok(())
         }
@@ -483,13 +483,13 @@ pub fn run_system_action(action: &str) -> AppResult<()> {
             unsafe {
                 let ok = SetSuspendState(false, false, false);
                 if !ok.as_bool() {
-                    return Err(NaphIsleError::Platform("Windows declined sleep request".into()));
+                    return Err(BezellError::Platform("Windows declined sleep request".into()));
                 }
             }
             Ok(())
         }
         "snip" => crate::files_shelf::open_path_with_shell("ms-screenclip:"),
-        _ => Err(NaphIsleError::InvalidInput("Unknown system action".into())),
+        _ => Err(BezellError::InvalidInput("Unknown system action".into())),
     }
 }
 
@@ -630,7 +630,7 @@ where
         // Invisible fullscreen click-capturing crosshair window
         PICK_RESULT.with(|c| c.set(0));
         let hinst = GetModuleHandleW(None).ok()?;
-        let class_name: Vec<u16> = "NaphIsleEyedropperOverlay\0".encode_utf16().collect();
+        let class_name: Vec<u16> = "BezellEyedropperOverlay\0".encode_utf16().collect();
         let wc = WNDCLASSW {
             lpfnWndProc: Some(wnd_proc),
             hInstance: hinst.into(),

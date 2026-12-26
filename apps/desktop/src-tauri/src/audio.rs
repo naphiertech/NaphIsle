@@ -1,4 +1,4 @@
-use crate::error::{AppResult, NaphIsleError};
+use crate::error::{AppResult, BezellError};
 use crate::icons::extract_exe_icon_data_url;
 use crate::models::{AudioAppSession, AudioDevice, AudioState};
 
@@ -381,22 +381,22 @@ pub fn set_wasapi_master_volume(volume: u8, muted: Option<bool>) -> AppResult<()
     unsafe {
         let enumerator: IMMDeviceEnumerator =
             CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)
-                .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+                .map_err(|e| BezellError::Platform(e.to_string()))?;
         let dev = enumerator
             .GetDefaultAudioEndpoint(eRender, eConsole)
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
         let ep_vol: IAudioEndpointVolume = dev
             .Activate(CLSCTX_ALL, None)
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
 
         let scalar = (volume.min(100) as f32) / 100.0;
         ep_vol
             .SetMasterVolumeLevelScalar(scalar, std::ptr::null())
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
         if let Some(m) = muted {
             ep_vol
                 .SetMute(m, std::ptr::null())
-                .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+                .map_err(|e| BezellError::Platform(e.to_string()))?;
         }
     }
     Ok(())
@@ -419,22 +419,22 @@ pub fn set_wasapi_input_volume(volume: u8, muted: Option<bool>) -> AppResult<()>
     unsafe {
         let enumerator: IMMDeviceEnumerator =
             CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)
-                .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+                .map_err(|e| BezellError::Platform(e.to_string()))?;
         let dev = enumerator
             .GetDefaultAudioEndpoint(eCapture, eConsole)
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
         let ep_vol: IAudioEndpointVolume = dev
             .Activate(CLSCTX_ALL, None)
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
 
         let scalar = (volume.min(100) as f32) / 100.0;
         ep_vol
             .SetMasterVolumeLevelScalar(scalar, std::ptr::null())
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
         if let Some(m) = muted {
             ep_vol
                 .SetMute(m, std::ptr::null())
-                .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+                .map_err(|e| BezellError::Platform(e.to_string()))?;
         }
     }
     Ok(())
@@ -464,19 +464,19 @@ pub fn set_wasapi_app_volume(session_id: &str, volume: u8, muted: Option<bool>) 
     unsafe {
         let enumerator: IMMDeviceEnumerator =
             CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)
-                .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+                .map_err(|e| BezellError::Platform(e.to_string()))?;
         let dev = enumerator
             .GetDefaultAudioEndpoint(eRender, eConsole)
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
         let mgr: IAudioSessionManager2 = dev
             .Activate(CLSCTX_ALL, None)
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
         let sess_enum = mgr
             .GetSessionEnumerator()
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
         let count = sess_enum
             .GetCount()
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
 
         let scalar = (volume.min(100) as f32) / 100.0;
         for i in 0..count {
@@ -557,11 +557,11 @@ pub fn set_wasapi_default_output_device(device_id: &str) -> AppResult<()> {
     let _com = ComGuard::init();
     unsafe {
         let unk: IUnknown = CoCreateInstance(&CLSID_POLICY_CONFIG, None, CLSCTX_ALL)
-            .map_err(|e| NaphIsleError::Platform(format!("IPolicyConfig create failed: {e}")))?;
+            .map_err(|e| BezellError::Platform(format!("IPolicyConfig create failed: {e}")))?;
         let mut raw_policy: *mut std::ffi::c_void = std::ptr::null_mut();
         let hr = windows::core::Interface::query(&unk, &IID_POLICY_CONFIG, &mut raw_policy);
         if hr.is_err() || raw_policy.is_null() {
-            return Err(NaphIsleError::Platform(
+            return Err(BezellError::Platform(
                 "IPolicyConfig interface unavailable on this Windows build".into(),
             ));
         }

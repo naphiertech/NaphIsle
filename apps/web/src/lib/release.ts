@@ -1,4 +1,4 @@
-const DEFAULT_GITHUB_REPO_URL = "https://github.com/naphiertech/NaphIsle";
+const DEFAULT_GITHUB_REPO_URL = "https://github.com/naphiertech/Bezell";
 const CHECKSUMS_FILENAME = "SHA256SUMS.txt" as const;
 
 // Strict SemVer (optional leading "v") with safe prerelease characters only.
@@ -78,8 +78,8 @@ export function getReleaseAssets(
 
   const tag = `v${normalizedVersion}`;
   const downloadBase = `${normalizedRepo}/releases/download/${tag}`;
-  const exeFilename = `NaphIsle_${normalizedVersion}_x64-setup.exe`;
-  const msiFilename = `NaphIsle_${normalizedVersion}_x64_en-US.msi`;
+  const exeFilename = `Bezell_${normalizedVersion}_x64-setup.exe`;
+  const msiFilename = `Bezell_${normalizedVersion}_x64_en-US.msi`;
 
   return {
     published: true,

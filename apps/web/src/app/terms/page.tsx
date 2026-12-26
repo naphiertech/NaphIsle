@@ -16,7 +16,7 @@ import {
 export const metadata: Metadata = {
   title: "Terms & License",
   description:
-    "Terms of use and the NaphIsle Source-Available Personal Use License — free personal use and PR contributions allowed; re-hosting, cloning, and redistribution prohibited.",
+    "Terms of use and the Bezell Source-Available Personal Use License — free personal use and PR contributions allowed; re-hosting, cloning, and redistribution prohibited.",
   alternates: {
     canonical: "/terms",
   },
@@ -38,11 +38,11 @@ export default function TermsPage() {
         Terms &amp; conditions.
       </h1>
       <p className="mt-4 text-[17px] leading-relaxed text-ink-2">
-        NaphIsle — including the Windows desktop application, source code,
+        Bezell — including the Windows desktop application, source code,
         companion website, interactive simulator, documentation, and visual
         assets — is published under the{" "}
         <strong className="font-semibold text-ink">
-          NaphIsle Source-Available Personal Use License
+          Bezell Source-Available Personal Use License
         </strong>{" "}
         (Copyright © 2026 Naphier Awalie).
       </p>
@@ -56,17 +56,17 @@ export default function TermsPage() {
           </div>
           <ul className="mt-4 space-y-2.5 text-[14px] leading-relaxed text-ink-2">
             <li>
-              Download and run official releases of NaphIsle 100% free of charge
+              Download and run official releases of Bezell 100% free of charge
               for personal, non-commercial use.
             </li>
             <li>Read, inspect, and audit every line of source code.</li>
             <li>
-              Clone and compile NaphIsle locally for your own personal,
+              Clone and compile Bezell locally for your own personal,
               non-commercial use.
             </li>
             <li>
               Fork the official repository strictly to submit Pull Requests,
-              bug fixes, or improvements back to NaphIsle.
+              bug fixes, or improvements back to Bezell.
             </li>
           </ul>
         </div>
@@ -78,7 +78,7 @@ export default function TermsPage() {
           </div>
           <ul className="mt-4 space-y-2.5 text-[14px] leading-relaxed text-ink-2">
             <li>
-              Copying, hosting, deploying, or publishing NaphIsle, this website,
+              Copying, hosting, deploying, or publishing Bezell, this website,
               or the interactive simulator on another server or domain.
             </li>
             <li>
@@ -86,11 +86,11 @@ export default function TermsPage() {
               binaries, installers, or source bundles.
             </li>
             <li>
-              Rebranding, white-labeling, or presenting NaphIsle or substantial
+              Rebranding, white-labeling, or presenting Bezell or substantial
               portions of its code or UI as your own product.
             </li>
             <li>
-              Selling, licensing, monetizing, or using NaphIsle for commercial
+              Selling, licensing, monetizing, or using Bezell for commercial
               distribution or competing products without written permission.
             </li>
           </ul>
@@ -104,7 +104,7 @@ export default function TermsPage() {
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">
           Subject to compliance with these terms, Naphier Awalie grants you a
-          non-exclusive, revocable, non-transferable license to use NaphIsle for
+          non-exclusive, revocable, non-transferable license to use Bezell for
           personal, non-commercial purposes as described above. Any rights not
           expressly granted are reserved. You can inspect the authoritative{" "}
           <a
@@ -125,13 +125,13 @@ export default function TermsPage() {
           2. Trademarks &amp; third-party notices
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">
-          All rights, title, and interest in the &ldquo;NaphIsle&rdquo; name,
+          All rights, title, and interest in the &ldquo;Bezell&rdquo; name,
           logo, icons, screenshots, and brand identity remain the exclusive
           property of Naphier Awalie. Nothing in these terms grants permission
           to use these marks without prior written consent.
         </p>
         <p className="text-[15px] leading-relaxed text-ink-2">
-          NaphIsle is an independent Windows utility and is not affiliated with,
+          Bezell is an independent Windows utility and is not affiliated with,
           endorsed by, or sponsored by Apple Inc., Microsoft Corporation,
           Spotify, Google, or any other third-party brand mentioned on this
           site.
@@ -156,14 +156,14 @@ export default function TermsPage() {
               rel="noopener noreferrer"
               className="font-medium text-ink underline decoration-black/25 underline-offset-4 hover:decoration-black"
             >
-              official NaphIsle repository
+              official Bezell repository
             </a>
-            , you agree that your contribution may be incorporated into NaphIsle
-            under the NaphIsle Source-Available Personal Use License.
+            , you agree that your contribution may be incorporated into Bezell
+            under the Bezell Source-Available Personal Use License.
           </li>
           <li>
             Suggestions, feature requests, and ideas shared via Support or
-            GitHub Issues may be adopted into NaphIsle without obligation or
+            GitHub Issues may be adopted into Bezell without obligation or
             compensation.
           </li>
         </ul>
@@ -190,7 +190,7 @@ export default function TermsPage() {
           5. Updates &amp; permission requests
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">
-          We may update these terms as NaphIsle evolves, updating the date at
+          We may update these terms as Bezell evolves, updating the date at
           the top of this page. For written permission requests, commercial
           licensing inquiries, or legal questions, contact Naphier Awalie via{" "}
           <a

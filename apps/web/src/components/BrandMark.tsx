@@ -14,7 +14,7 @@ export function BrandMark({
       style={{ width: size, height: size }}
     >
       <img
-        src="/images/naphisle-logo.png"
+        src="/images/bezell-logo.png"
         alt=""
         width={size}
         height={size}

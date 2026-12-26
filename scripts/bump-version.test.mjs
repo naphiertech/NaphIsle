@@ -7,19 +7,19 @@ import { bumpReleaseVersion } from "./bump-version.mjs";
 import { verifyReleaseVersion } from "./verify-release-version.mjs";
 
 function createFixtureRepo() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "naphisle-bump-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bezell-bump-"));
   fs.mkdirSync(path.join(dir, "apps/desktop/src-tauri"), { recursive: true });
   fs.writeFileSync(
     path.join(dir, "package.json"),
-    JSON.stringify({ name: "naphisle", version: "1.0.0" }, null, 2) + "\n",
+    JSON.stringify({ name: "bezell", version: "1.0.0" }, null, 2) + "\n",
   );
   fs.writeFileSync(
     path.join(dir, "apps/desktop/src-tauri/tauri.conf.json"),
-    JSON.stringify({ productName: "NaphIsle", version: "1.0.0" }, null, 2) + "\n",
+    JSON.stringify({ productName: "Bezell", version: "1.0.0" }, null, 2) + "\n",
   );
   fs.writeFileSync(
     path.join(dir, "apps/desktop/src-tauri/Cargo.toml"),
-    `[package]\nname = "naphisle"\nversion = "1.0.0"\n\n[dependencies]\nserde = { version = "1" }\n`,
+    `[package]\nname = "bezell"\nversion = "1.0.0"\n\n[dependencies]\nserde = { version = "1" }\n`,
   );
   return dir;
 }

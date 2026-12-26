@@ -39,7 +39,7 @@ use crate::clipboard::{
     write_image_file_to_windows_clipboard, write_text_to_windows_clipboard, CapturedClipboard,
 };
 use crate::controls::KeepAwakeManager;
-use crate::error::{AppResult, NaphIsleError};
+use crate::error::{AppResult, BezellError};
 use crate::files_shelf::{
     build_pinned_file, open_path_with_shell, pick_files_native, reveal_in_explorer,
     run_native_file_drag_blocking,
@@ -49,7 +49,7 @@ use crate::lyrics::{fetch_lyrics_for_track, make_track_key, LyricsCache};
 use crate::models::{
     AudioState, AutoHideMode, AutoHideState, ClipboardItem, ClipboardListResponse,
     CodingAgentsState, HotkeyStatus, InboxNotification, LiveHudEvent, MediaState, MonitorInfo,
-    NaphIsleSettings, NoteItem, NoteUpsert, PinnedFile, PreviewRequest, PrivacyDotsState,
+    BezellSettings, NoteItem, NoteUpsert, PinnedFile, PreviewRequest, PrivacyDotsState,
     QuickControlsState, SystemVitalsState, VolumeHudEvent, WeatherCityResult, WeatherState,
 };
 use crate::storage::{default_data_dir, now_millis, LocalStore};
@@ -96,7 +96,7 @@ pub struct TrayMenuHandles {
 
 pub struct AppState {
     pub store: Arc<LocalStore>,
-    pub settings: RwLock<NaphIsleSettings>,
+    pub settings: RwLock<BezellSettings>,
     pub clipboard_paused: AtomicBool,
     pub agents: Arc<AgentsManager>,
     pub active_bounds: RwLock<ActiveIslandBounds>,
@@ -123,7 +123,7 @@ pub struct AppState {
 }
 
 impl AppState {
-    fn read_settings(&self) -> NaphIsleSettings {
+    fn read_settings(&self) -> BezellSettings {
         self.settings.read().map(|s| s.clone()).unwrap_or_default()
     }
 
@@ -170,7 +170,7 @@ impl AppState {
 }
 
 #[tauri::command]
-fn get_settings(state: State<'_, AppState>) -> NaphIsleSettings {
+fn get_settings(state: State<'_, AppState>) -> BezellSettings {
     state.read_settings()
 }
 
@@ -179,7 +179,7 @@ fn update_settings(
     app: AppHandle,
     state: State<'_, AppState>,
     patch: serde_json::Value,
-) -> AppResult<NaphIsleSettings> {
+) -> AppResult<BezellSettings> {
     let prev = state.read_settings();
     let next = prev.apply_patch(&patch)?;
 
@@ -201,19 +201,19 @@ fn update_settings(
         if let Ok(guard) = state.hotkey_manager.read() {
             if let Some(mgr) = guard.as_ref() {
                 let status = mgr.apply(&next.global_hotkey);
-                let _ = app.emit("naphisle:hotkey-status", &status);
+                let _ = app.emit("bezell:hotkey-status", &status);
             }
         }
     }
     state.sync_tray_menu();
-    let _ = app.emit("naphisle:settings", &next);
+    let _ = app.emit("bezell:settings", &next);
     Ok(next)
 }
 
 #[tauri::command]
-fn reset_settings(app: AppHandle, state: State<'_, AppState>) -> AppResult<NaphIsleSettings> {
+fn reset_settings(app: AppHandle, state: State<'_, AppState>) -> AppResult<BezellSettings> {
     let prev = state.read_settings();
-    let defaults = NaphIsleSettings::for_reset();
+    let defaults = BezellSettings::for_reset();
     if defaults.start_with_windows != prev.start_with_windows {
         let _ = autostart::set_start_with_windows(defaults.start_with_windows);
     }
@@ -228,11 +228,11 @@ fn reset_settings(app: AppHandle, state: State<'_, AppState>) -> AppResult<NaphI
     if let Ok(guard) = state.hotkey_manager.read() {
         if let Some(mgr) = guard.as_ref() {
             let status = mgr.apply(&defaults.global_hotkey);
-            let _ = app.emit("naphisle:hotkey-status", &status);
+            let _ = app.emit("bezell:hotkey-status", &status);
         }
     }
     state.sync_tray_menu();
-    let _ = app.emit("naphisle:settings", &defaults);
+    let _ = app.emit("bezell:settings", &defaults);
     Ok(defaults)
 }
 
@@ -281,7 +281,7 @@ async fn install_update(app: AppHandle) -> AppResult<()> {
             .filter(|&t| t > 0)
             .map(|t| ((downloaded.saturating_mul(100)) / t).min(100) as u8);
         let _ = app.emit(
-            "naphisle:update-progress",
+            "bezell:update-progress",
             &UpdateInstallProgress {
                 stage: stage.to_string(),
                 downloaded,
@@ -296,20 +296,20 @@ async fn install_update(app: AppHandle) -> AppResult<()> {
 
     let updater = app
         .updater()
-        .map_err(|e| NaphIsleError::Platform(format!("Updater unavailable: {e}")))?;
+        .map_err(|e| BezellError::Platform(format!("Updater unavailable: {e}")))?;
 
     let update = updater.check().await.map_err(|e| {
         let msg = format!(
             "Signed in-app update metadata is not available yet ({e}). Use Download installer manually below."
         );
         emit_progress("error", 0, None, Some(msg.clone()));
-        NaphIsleError::Platform(msg)
+        BezellError::Platform(msg)
     })?;
 
     let Some(update) = update else {
         let msg = "No signed in-app update package was found for this version — use Download installer manually below.".to_string();
         emit_progress("error", 0, None, Some(msg.clone()));
-        return Err(NaphIsleError::Platform(msg));
+        return Err(BezellError::Platform(msg));
     };
 
     let downloaded_bytes = Arc::new(std::sync::atomic::AtomicU64::new(0));
@@ -327,7 +327,7 @@ async fn install_update(app: AppHandle) -> AppResult<()> {
                     .filter(|&t| t > 0)
                     .map(|t| ((total_so_far.saturating_mul(100)) / t).min(100) as u8);
                 let _ = app_for_chunk.emit(
-                    "naphisle:update-progress",
+                    "bezell:update-progress",
                     &UpdateInstallProgress {
                         stage: "downloading".into(),
                         downloaded: total_so_far,
@@ -339,13 +339,13 @@ async fn install_update(app: AppHandle) -> AppResult<()> {
             },
             move || {
                 let _ = app_for_finish.emit(
-                    "naphisle:update-progress",
+                    "bezell:update-progress",
                     &UpdateInstallProgress {
                         stage: "installing".into(),
                         downloaded: 0,
                         total: None,
                         percent: Some(100),
-                        message: Some("Installing update and restarting NaphIsle...".into()),
+                        message: Some("Installing update and restarting Bezell...".into()),
                     },
                 );
             },
@@ -354,7 +354,7 @@ async fn install_update(app: AppHandle) -> AppResult<()> {
         .map_err(|e| {
             let msg = format!("Could not install update: {e}");
             emit_progress("error", 0, None, Some(msg.clone()));
-            NaphIsleError::Platform(msg)
+            BezellError::Platform(msg)
         })?;
 
     app.restart();
@@ -408,7 +408,7 @@ async fn open_settings_window_at_section(
         let _ = win.unminimize();
         let _ = win.set_focus();
         if let Some(sec) = section {
-            let _ = app.emit("naphisle:settings-section", sec);
+            let _ = app.emit("bezell:settings-section", sec);
         }
         return Ok(());
     }
@@ -417,13 +417,13 @@ async fn open_settings_window_at_section(
         _ => "settings.html".to_string(),
     };
     WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App(url.into()))
-        .title("NaphIsle Settings")
+        .title("Bezell Settings")
         .inner_size(760.0, 560.0)
         .min_inner_size(640.0, 480.0)
         .background_color(tauri::window::Color(14, 14, 16, 255))
         .center()
         .build()
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+        .map_err(|e| BezellError::Platform(e.to_string()))?;
     Ok(())
 }
 
@@ -449,13 +449,13 @@ async fn open_preview_window(
 
     let (title, width, height) = match &request {
         PreviewRequest::ClipboardImage { title, .. } => {
-            (format!("{title} — NaphIsle Preview"), 780.0, 560.0)
+            (format!("{title} — Bezell Preview"), 780.0, 560.0)
         }
         PreviewRequest::FileImage { title, .. } => {
-            (format!("{title} — NaphIsle Preview"), 780.0, 560.0)
+            (format!("{title} — Bezell Preview"), 780.0, 560.0)
         }
-        PreviewRequest::ClipboardText { .. } => ("Edit Clipboard Item — NaphIsle".into(), 620.0, 460.0),
-        PreviewRequest::Note { .. } => ("Note Editor — NaphIsle".into(), 660.0, 520.0),
+        PreviewRequest::ClipboardText { .. } => ("Edit Clipboard Item — Bezell".into(), 620.0, 460.0),
+        PreviewRequest::Note { .. } => ("Note Editor — Bezell".into(), 660.0, 520.0),
     };
 
     if let Some(win) = app.get_webview_window("preview") {
@@ -463,7 +463,7 @@ async fn open_preview_window(
         let _ = win.show();
         let _ = win.unminimize();
         let _ = win.set_focus();
-        let _ = app.emit("naphisle:preview", &request);
+        let _ = app.emit("bezell:preview", &request);
         return Ok(());
     }
 
@@ -474,8 +474,8 @@ async fn open_preview_window(
         .background_color(tauri::window::Color(11, 11, 13, 255))
         .center()
         .build()
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
-    let _ = app.emit("naphisle:preview", &request);
+        .map_err(|e| BezellError::Platform(e.to_string()))?;
+    let _ = app.emit("bezell:preview", &request);
     Ok(())
 }
 
@@ -490,7 +490,7 @@ fn close_preview_window(app: AppHandle) {
 fn open_external_url(url: String) -> AppResult<()> {
     let trimmed = url.trim();
     if !(trimmed.starts_with("http://") || trimmed.starts_with("https://")) {
-        return Err(NaphIsleError::InvalidInput(
+        return Err(BezellError::InvalidInput(
             "Only http:// and https:// URLs can be opened".into(),
         ));
     }
@@ -527,14 +527,14 @@ async fn set_zen_overlay(
             "zen-overlay",
             WebviewUrl::App("zen-overlay.html".into()),
         )
-        .title("NaphIsle Zen")
+        .title("Bezell Zen")
         .decorations(false)
         .transparent(true)
         .always_on_top(false)
         .skip_taskbar(true)
         .fullscreen(true)
         .build()
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+        .map_err(|e| BezellError::Platform(e.to_string()))?;
         let _ = created.set_ignore_cursor_events(true);
         created
     };
@@ -544,7 +544,7 @@ async fn set_zen_overlay(
     } else {
         let _ = win.hide();
     }
-    let _ = app.emit("naphisle:zen-overlay", &payload);
+    let _ = app.emit("bezell:zen-overlay", &payload);
     Ok(())
 }
 
@@ -653,7 +653,7 @@ fn ensure_lyrics_fetch_spawned(app: &AppHandle, state: &AppState, media: &MediaS
         }
         if let Ok(mut latest) = tokio::task::spawn_blocking(media::read_smtc_media_state).await {
             attach_cached_lyrics(&st, &mut latest);
-            let _ = app_handle.emit("naphisle:media", &latest);
+            let _ = app_handle.emit("bezell:media", &latest);
         }
     });
 }
@@ -662,7 +662,7 @@ fn ensure_lyrics_fetch_spawned(app: &AppHandle, state: &AppState, media: &MediaS
 async fn get_media_state(
     app: AppHandle,
     state: State<'_, AppState>,
-) -> Result<MediaState, NaphIsleError> {
+) -> Result<MediaState, BezellError> {
     let mut m = tokio::task::spawn_blocking(media::read_smtc_media_state)
         .await
         .unwrap_or_default();
@@ -676,14 +676,14 @@ async fn select_media_session(
     app: AppHandle,
     state: State<'_, AppState>,
     session_id: String,
-) -> Result<MediaState, NaphIsleError> {
+) -> Result<MediaState, BezellError> {
     media::select_media_session(&session_id);
     let mut next = tokio::task::spawn_blocking(media::read_smtc_media_state)
         .await
         .unwrap_or_default();
     ensure_lyrics_fetch_spawned(&app, &state, &next);
     attach_cached_lyrics(&state, &mut next);
-    let _ = app.emit("naphisle:media", &next);
+    let _ = app.emit("bezell:media", &next);
     Ok(next)
 }
 
@@ -691,12 +691,12 @@ async fn select_media_session(
 async fn media_control(app: AppHandle, state: State<'_, AppState>, action: String) -> AppResult<()> {
     tokio::task::spawn_blocking(move || media::send_smtc_command(&action))
         .await
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))??;
+        .map_err(|e| BezellError::Platform(e.to_string()))??;
     let mut next = tokio::task::spawn_blocking(media::read_smtc_media_state)
         .await
         .unwrap_or_default();
     attach_cached_lyrics(&state, &mut next);
-    let _ = app.emit("naphisle:media", &next);
+    let _ = app.emit("bezell:media", &next);
     Ok(())
 }
 
@@ -704,12 +704,12 @@ async fn media_control(app: AppHandle, state: State<'_, AppState>, action: Strin
 async fn media_seek(app: AppHandle, state: State<'_, AppState>, position_sec: f64) -> AppResult<()> {
     tokio::task::spawn_blocking(move || media::seek_smtc(position_sec))
         .await
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))??;
+        .map_err(|e| BezellError::Platform(e.to_string()))??;
     let mut next = tokio::task::spawn_blocking(media::read_smtc_media_state)
         .await
         .unwrap_or_default();
     attach_cached_lyrics(&state, &mut next);
-    let _ = app.emit("naphisle:media", &next);
+    let _ = app.emit("bezell:media", &next);
     Ok(())
 }
 
@@ -725,15 +725,15 @@ async fn set_media_app_volume(
         audio::set_media_app_volume_by_source(&source, volume, muted)
     })
     .await
-    .map_err(|e| NaphIsleError::Platform(e.to_string()))??;
+    .map_err(|e| BezellError::Platform(e.to_string()))??;
 
     // Immediately emit refreshed MediaState & AudioState so sliders stay in sync!
     if let Ok(mut next_media) = tokio::task::spawn_blocking(media::read_smtc_media_state).await {
         attach_cached_lyrics(&state, &mut next_media);
-        let _ = app.emit("naphisle:media", &next_media);
+        let _ = app.emit("bezell:media", &next_media);
     }
     if let Ok(next_audio) = tokio::task::spawn_blocking(audio::read_wasapi_audio_state).await {
-        let _ = app.emit("naphisle:audio", &next_audio);
+        let _ = app.emit("bezell:audio", &next_audio);
     }
     Ok(())
 }
@@ -763,7 +763,7 @@ async fn set_lyrics_offset(
     }
     if let Ok(mut next) = tokio::task::spawn_blocking(media::read_smtc_media_state).await {
         attach_cached_lyrics(&state, &mut next);
-        let _ = app.emit("naphisle:media", &next);
+        let _ = app.emit("bezell:media", &next);
     }
     Ok(())
 }
@@ -779,7 +779,7 @@ async fn retry_lyrics(app: AppHandle, state: State<'_, AppState>) -> AppResult<(
         let _ = state.store.delete_cached_lyrics(&key);
         ensure_lyrics_fetch_spawned(&app, &state, &current);
         attach_cached_lyrics(&state, &mut current);
-        let _ = app.emit("naphisle:media", &current);
+        let _ = app.emit("bezell:media", &current);
     }
     Ok(())
 }
@@ -796,11 +796,11 @@ async fn get_audio_state() -> AudioState {
 async fn set_master_volume(app: AppHandle, volume: u8, muted: Option<bool>) -> AppResult<()> {
     tokio::task::spawn_blocking(move || audio::set_wasapi_master_volume(volume, muted))
         .await
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))??;
+        .map_err(|e| BezellError::Platform(e.to_string()))??;
     let next = tokio::task::spawn_blocking(audio::read_wasapi_audio_state)
         .await
         .unwrap_or_default();
-    let _ = app.emit("naphisle:audio", &next);
+    let _ = app.emit("bezell:audio", &next);
     Ok(())
 }
 
@@ -808,11 +808,11 @@ async fn set_master_volume(app: AppHandle, volume: u8, muted: Option<bool>) -> A
 async fn set_input_volume(app: AppHandle, volume: u8, muted: Option<bool>) -> AppResult<()> {
     tokio::task::spawn_blocking(move || audio::set_wasapi_input_volume(volume, muted))
         .await
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))??;
+        .map_err(|e| BezellError::Platform(e.to_string()))??;
     let next = tokio::task::spawn_blocking(audio::read_wasapi_audio_state)
         .await
         .unwrap_or_default();
-    let _ = app.emit("naphisle:audio", &next);
+    let _ = app.emit("bezell:audio", &next);
     Ok(())
 }
 
@@ -825,11 +825,11 @@ async fn set_app_volume(
 ) -> AppResult<()> {
     tokio::task::spawn_blocking(move || audio::set_wasapi_app_volume(&session_id, volume, muted))
         .await
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))??;
+        .map_err(|e| BezellError::Platform(e.to_string()))??;
     let next = tokio::task::spawn_blocking(audio::read_wasapi_audio_state)
         .await
         .unwrap_or_default();
-    let _ = app.emit("naphisle:audio", &next);
+    let _ = app.emit("bezell:audio", &next);
     Ok(())
 }
 
@@ -837,11 +837,11 @@ async fn set_app_volume(
 async fn set_output_device(app: AppHandle, device_id: String) -> AppResult<()> {
     tokio::task::spawn_blocking(move || audio::set_wasapi_default_output_device(&device_id))
         .await
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))??;
+        .map_err(|e| BezellError::Platform(e.to_string()))??;
     let next = tokio::task::spawn_blocking(audio::read_wasapi_audio_state)
         .await
         .unwrap_or_default();
-    let _ = app.emit("naphisle:audio", &next);
+    let _ = app.emit("bezell:audio", &next);
     Ok(())
 }
 
@@ -859,7 +859,7 @@ fn upsert_note(
 ) -> AppResult<NoteItem> {
     let saved = state.store.upsert_note(note)?;
     if let Ok(all) = state.store.list_notes() {
-        let _ = app.emit("naphisle:notes", &all);
+        let _ = app.emit("bezell:notes", &all);
     }
     Ok(saved)
 }
@@ -868,7 +868,7 @@ fn upsert_note(
 fn delete_note(app: AppHandle, state: State<'_, AppState>, id: String) -> AppResult<()> {
     state.store.delete_note(&id)?;
     if let Ok(all) = state.store.list_notes() {
-        let _ = app.emit("naphisle:notes", &all);
+        let _ = app.emit("bezell:notes", &all);
     }
     Ok(())
 }
@@ -893,7 +893,7 @@ fn dismiss_notification(
 ) -> AppResult<()> {
     state.store.dismiss_notification(&id)?;
     if let Ok(all) = state.store.list_notifications() {
-        let _ = app.emit("naphisle:notifications", &all);
+        let _ = app.emit("bezell:notifications", &all);
     }
     Ok(())
 }
@@ -901,7 +901,7 @@ fn dismiss_notification(
 #[tauri::command]
 fn clear_notifications(app: AppHandle, state: State<'_, AppState>) -> AppResult<()> {
     state.store.clear_notifications()?;
-    let _ = app.emit("naphisle:notifications", Vec::<InboxNotification>::new());
+    let _ = app.emit("bezell:notifications", Vec::<InboxNotification>::new());
     Ok(())
 }
 
@@ -919,7 +919,7 @@ fn open_notification_app(
         .map(|n| n.app_name);
     state.store.mark_notification_read(&id)?;
     if let Ok(all) = state.store.list_notifications() {
-        let _ = app.emit("naphisle:notifications", &all);
+        let _ = app.emit("bezell:notifications", &all);
     }
     if let Some(name) = app_name {
         let _ = window_mgr::focus_window_by_process_hint(&name);
@@ -937,10 +937,10 @@ fn trigger_test_notification(
 ) -> AppResult<()> {
     let item = notifications::record_incoming_notification(&state.store, &app_name, &title, &body)?;
     if let Ok(all) = state.store.list_notifications() {
-        let _ = app.emit("naphisle:notifications", &all);
+        let _ = app.emit("bezell:notifications", &all);
     }
     if !notifications::is_focus_assist_quiet() {
-        let _ = app.emit("naphisle:notification-banner", &item);
+        let _ = app.emit("bezell:notification-banner", &item);
     }
     Ok(())
 }
@@ -986,12 +986,12 @@ fn update_clipboard_item(
 async fn get_clipboard_full_image(
     state: State<'_, AppState>,
     id: String,
-) -> Result<Option<String>, NaphIsleError> {
+) -> Result<Option<String>, BezellError> {
     let item = state.store.get_clipboard_item(&id)?;
     if let Some(path) = item.image_path {
         let loaded = tokio::task::spawn_blocking(move || read_image_file_as_data_url(&path))
             .await
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
         if let Ok(url) = loaded {
             return Ok(Some(url));
         }
@@ -1003,7 +1003,7 @@ async fn get_clipboard_full_image(
 async fn save_clipboard_image_as(
     state: State<'_, AppState>,
     id: String,
-) -> Result<Option<String>, NaphIsleError> {
+) -> Result<Option<String>, BezellError> {
     let item = state.store.get_clipboard_item(&id)?;
     let Some(path) = item.image_path else {
         return Ok(None);
@@ -1011,7 +1011,7 @@ async fn save_clipboard_image_as(
     let name = item.file_name.unwrap_or(item.text);
     tokio::task::spawn_blocking(move || save_image_as_native(&path, &name))
         .await
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?
+        .map_err(|e| BezellError::Platform(e.to_string()))?
 }
 
 #[tauri::command]
@@ -1057,7 +1057,7 @@ fn set_clipboard_paused(app: AppHandle, state: State<'_, AppState>, paused: bool
 fn emit_clipboard(app: &AppHandle, state: &AppState) {
     if let Ok(items) = state.store.list_clipboard() {
         let _ = app.emit(
-            "naphisle:clipboard",
+            "bezell:clipboard",
             ClipboardListResponse {
                 items,
                 paused: state.clipboard_paused.load(Ordering::Relaxed),
@@ -1076,7 +1076,7 @@ fn list_pinned_files(state: State<'_, AppState>) -> AppResult<Vec<PinnedFile>> {
 async fn pick_files_dialog(
     app: AppHandle,
     state: State<'_, AppState>,
-) -> Result<Vec<PinnedFile>, NaphIsleError> {
+) -> Result<Vec<PinnedFile>, BezellError> {
     let chosen = tokio::task::spawn_blocking(pick_files_native)
         .await
         .unwrap_or_default();
@@ -1092,8 +1092,8 @@ async fn pick_files_dialog(
         store.list_pinned_files()
     })
     .await
-    .map_err(|e| NaphIsleError::Platform(e.to_string()))??;
-    let _ = app.emit("naphisle:files", &all);
+    .map_err(|e| BezellError::Platform(e.to_string()))??;
+    let _ = app.emit("bezell:files", &all);
     Ok(all)
 }
 
@@ -1108,7 +1108,7 @@ fn add_pinned_files(
         state.store.add_pinned_file(pf)?;
     }
     let all = state.store.list_pinned_files()?;
-    let _ = app.emit("naphisle:files", &all);
+    let _ = app.emit("bezell:files", &all);
     Ok(all)
 }
 
@@ -1120,7 +1120,7 @@ fn remove_pinned_files(
 ) -> AppResult<()> {
     state.store.remove_pinned_files(&ids)?;
     if let Ok(all) = state.store.list_pinned_files() {
-        let _ = app.emit("naphisle:files", &all);
+        let _ = app.emit("bezell:files", &all);
     }
     Ok(())
 }
@@ -1131,7 +1131,7 @@ fn open_pinned_file(state: State<'_, AppState>, id: String) -> AppResult<()> {
     let file = all
         .into_iter()
         .find(|f| f.id == id)
-        .ok_or_else(|| NaphIsleError::NotFound(format!("pinned file {id}")))?;
+        .ok_or_else(|| BezellError::NotFound(format!("pinned file {id}")))?;
     open_path_with_shell(&file.path)
 }
 
@@ -1141,7 +1141,7 @@ fn reveal_pinned_file(state: State<'_, AppState>, id: String) -> AppResult<()> {
     let file = all
         .into_iter()
         .find(|f| f.id == id)
-        .ok_or_else(|| NaphIsleError::NotFound(format!("pinned file {id}")))?;
+        .ok_or_else(|| BezellError::NotFound(format!("pinned file {id}")))?;
     reveal_in_explorer(&file.path)
 }
 
@@ -1149,16 +1149,16 @@ fn reveal_pinned_file(state: State<'_, AppState>, id: String) -> AppResult<()> {
 async fn get_pinned_file_full_image(
     state: State<'_, AppState>,
     id: String,
-) -> Result<Option<String>, NaphIsleError> {
+) -> Result<Option<String>, BezellError> {
     let all = state.store.list_pinned_files()?;
     let file = all
         .into_iter()
         .find(|f| f.id == id)
-        .ok_or_else(|| NaphIsleError::NotFound(format!("pinned file {id}")))?;
+        .ok_or_else(|| BezellError::NotFound(format!("pinned file {id}")))?;
     let path = file.path.clone();
     let loaded = tokio::task::spawn_blocking(move || read_image_file_as_data_url(&path))
         .await
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+        .map_err(|e| BezellError::Platform(e.to_string()))?;
     if let Ok(url) = loaded {
         return Ok(Some(url));
     }
@@ -1183,7 +1183,7 @@ fn copy_pinned_files(state: State<'_, AppState>, ids: Vec<String>) -> AppResult<
 fn clear_pinned_files(app: AppHandle, state: State<'_, AppState>) -> AppResult<()> {
     state.store.clear_pinned_files()?;
     let empty: Vec<PinnedFile> = Vec::new();
-    let _ = app.emit("naphisle:files", &empty);
+    let _ = app.emit("bezell:files", &empty);
     Ok(())
 }
 
@@ -1223,14 +1223,14 @@ async fn start_native_file_drag(app: AppHandle, ids: Vec<String>) -> AppResult<(
     });
 
     rx.await
-        .map_err(|e| NaphIsleError::Platform(format!("native drag thread cancelled: {e}")))?
+        .map_err(|e| BezellError::Platform(format!("native drag thread cancelled: {e}")))?
 }
 
 // ── Coding Agents ──────────────────────────────────────────────────────────
 #[tauri::command]
 async fn get_coding_agents_state(
     state: State<'_, AppState>,
-) -> Result<CodingAgentsState, NaphIsleError> {
+) -> Result<CodingAgentsState, BezellError> {
     Ok(state.agents.snapshot().await)
 }
 
@@ -1252,7 +1252,7 @@ async fn respond_to_agent_prompt(
             },
         )
         .await?;
-    let _ = app.emit("naphisle:agents", &updated);
+    let _ = app.emit("bezell:agents", &updated);
     Ok(())
 }
 
@@ -1278,7 +1278,7 @@ async fn focus_agent_window(state: State<'_, AppState>, session_id: String) -> A
 
 // ── Privacy Dots ───────────────────────────────────────────────────────────
 #[tauri::command]
-async fn get_privacy_dots(state: State<'_, AppState>) -> Result<PrivacyDotsState, NaphIsleError> {
+async fn get_privacy_dots(state: State<'_, AppState>) -> Result<PrivacyDotsState, BezellError> {
     let ignored = state.read_settings().ignored_privacy_apps;
     Ok(
         tokio::task::spawn_blocking(move || privacy_dots::poll_privacy_dots(&ignored))
@@ -1348,7 +1348,7 @@ fn set_keep_awake(
         QuickControlsState::default()
     };
     state.sync_tray_menu();
-    let _ = app.emit("naphisle:quick-controls", &next);
+    let _ = app.emit("bezell:quick-controls", &next);
     next
 }
 
@@ -1369,10 +1369,10 @@ async fn set_brightness(app: AppHandle, level: u8) -> AppResult<QuickControlsSta
             } else {
                 QuickControlsState::default()
             };
-            let _ = app_clone.emit("naphisle:quick-controls", &next);
+            let _ = app_clone.emit("bezell:quick-controls", &next);
             if state.read_settings().live_huds.brightness {
                 let _ = app_clone.emit(
-                    "naphisle:live-hud",
+                    "bezell:live-hud",
                     LiveHudEvent::Brightness {
                         level: val,
                         timestamp: now_millis(),
@@ -1387,12 +1387,12 @@ async fn set_brightness(app: AppHandle, level: u8) -> AppResult<QuickControlsSta
             } else {
                 QuickControlsState::default()
             };
-            let _ = app_clone.emit("naphisle:quick-controls", &next);
+            let _ = app_clone.emit("bezell:quick-controls", &next);
             Ok(next)
         }
     })
     .await
-    .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+    .map_err(|e| BezellError::Platform(e.to_string()))?;
     res
 }
 
@@ -1407,18 +1407,18 @@ async fn set_radio_enabled(
         controls::set_radio_enabled(&kind, enabled)?;
         let state = app_clone.state::<AppState>();
         let next = build_quick_controls_snapshot(&state);
-        let _ = app_clone.emit("naphisle:quick-controls", &next);
+        let _ = app_clone.emit("bezell:quick-controls", &next);
         Ok(next)
     })
     .await
-    .map_err(|e| NaphIsleError::Platform(e.to_string()))?
+    .map_err(|e| BezellError::Platform(e.to_string()))?
 }
 
 #[tauri::command]
 async fn run_system_action(action: String) -> AppResult<()> {
     tokio::task::spawn_blocking(move || controls::run_system_action(&action))
         .await
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?
+        .map_err(|e| BezellError::Platform(e.to_string()))?
 }
 
 #[tauri::command]
@@ -1438,7 +1438,7 @@ async fn start_color_eyedropper(app: AppHandle) -> AppResult<()> {
     if let Ok(mut guard) = state.controls_cache.write() {
         guard.eyedropper_active = true;
         guard.eyedropper_hex = None;
-        let _ = app.emit("naphisle:quick-controls", &*guard);
+        let _ = app.emit("bezell:quick-controls", &*guard);
     }
 
     let app_clone = app.clone();
@@ -1451,7 +1451,7 @@ async fn start_color_eyedropper(app: AppHandle) -> AppResult<()> {
             if let Ok(mut guard) = st.controls_cache.write() {
                 guard.eyedropper_active = true;
                 guard.eyedropper_hex = Some(hex.to_string());
-                let _ = hover_app.emit("naphisle:quick-controls", &*guard);
+                let _ = hover_app.emit("bezell:quick-controls", &*guard);
             };
         });
 
@@ -1467,10 +1467,10 @@ async fn start_color_eyedropper(app: AppHandle) -> AppResult<()> {
                 guard.eyedropper_active = false;
                 guard.eyedropper_hex = None;
                 guard.last_picked_hex = Some(hex.clone());
-                let _ = app_clone.emit("naphisle:quick-controls", &*guard);
+                let _ = app_clone.emit("bezell:quick-controls", &*guard);
             }
             let _ = app_clone.emit(
-                "naphisle:live-hud",
+                "bezell:live-hud",
                 LiveHudEvent::ColorPicked {
                     hex,
                     rgb,
@@ -1480,7 +1480,7 @@ async fn start_color_eyedropper(app: AppHandle) -> AppResult<()> {
         } else if let Ok(mut guard) = st.controls_cache.write() {
             guard.eyedropper_active = false;
             guard.eyedropper_hex = None;
-            let _ = app_clone.emit("naphisle:quick-controls", &*guard);
+            let _ = app_clone.emit("bezell:quick-controls", &*guard);
         }
     });
 
@@ -1493,7 +1493,7 @@ fn cancel_color_eyedropper(app: AppHandle, state: State<'_, AppState>) {
     if let Ok(mut guard) = state.controls_cache.write() {
         guard.eyedropper_active = false;
         guard.eyedropper_hex = None;
-        let _ = app.emit("naphisle:quick-controls", &*guard);
+        let _ = app.emit("bezell:quick-controls", &*guard);
     }
 }
 
@@ -1564,7 +1564,7 @@ async fn get_weather_state(app: AppHandle, force_refresh: Option<bool>) -> Weath
     tokio::task::spawn_blocking(move || {
         let state = app_clone.state::<AppState>();
         let next = resolve_weather_blocking(&state, force);
-        let _ = app_clone.emit("naphisle:weather", &next);
+        let _ = app_clone.emit("bezell:weather", &next);
         next
     })
     .await
@@ -1604,13 +1604,13 @@ async fn set_weather_location(
         if let Ok(mut guard) = state.settings.write() {
             *guard = settings.clone();
         }
-        let _ = app_clone.emit("naphisle:settings", &settings);
+        let _ = app_clone.emit("bezell:settings", &settings);
         let next = resolve_weather_blocking(&state, true);
-        let _ = app_clone.emit("naphisle:weather", &next);
+        let _ = app_clone.emit("bezell:weather", &next);
         Ok(next)
     })
     .await
-    .map_err(|e| NaphIsleError::Platform(e.to_string()))?
+    .map_err(|e| BezellError::Platform(e.to_string()))?
 }
 
 // ── System Vitals (On-demand 2s polling, safe 2-step End Task) ─────────────
@@ -1642,12 +1642,12 @@ async fn terminate_process(app: AppHandle, pid: u32) -> AppResult<()> {
         let state = app_clone.state::<AppState>();
         if let Ok(mut sampler) = state.vitals_sampler.lock() {
             let next = sampler.sample();
-            let _ = app_clone.emit("naphisle:vitals", &next);
+            let _ = app_clone.emit("bezell:vitals", &next);
         }
         Ok(())
     })
     .await
-    .map_err(|e| NaphIsleError::Platform(e.to_string()))?
+    .map_err(|e| BezellError::Platform(e.to_string()))?
 }
 
 fn spawn_background_services(app: AppHandle) {
@@ -1664,7 +1664,7 @@ fn spawn_background_services(app: AppHandle) {
                 mgr,
                 data_dir,
                 move |snapshot| {
-                    let _ = emitter_agents.emit("naphisle:agents", &snapshot);
+                    let _ = emitter_agents.emit("bezell:agents", &snapshot);
                 },
                 move |notif| {
                     let st = emitter_notify.state::<AppState>();
@@ -1676,10 +1676,10 @@ fn spawn_background_services(app: AppHandle) {
                         &notif.body,
                     ) {
                         if let Ok(all) = st.store.list_notifications() {
-                            let _ = emitter_notify.emit("naphisle:notifications", &all);
+                            let _ = emitter_notify.emit("bezell:notifications", &all);
                         }
                         if !notifications::is_focus_assist_quiet() {
-                            let _ = emitter_notify.emit("naphisle:notification-banner", &item);
+                            let _ = emitter_notify.emit("bezell:notification-banner", &item);
                         }
                     }
                 },
@@ -1734,7 +1734,7 @@ fn spawn_background_services(app: AppHandle) {
                     is_os_drag_over = false;
                     state.os_file_drag_over.store(false, Ordering::Relaxed);
                     let _ = app_clone.emit(
-                        "naphisle:file-drag",
+                        "bezell:file-drag",
                         FileDragOverlayEvent {
                             active: false,
                             count: 0,
@@ -1791,7 +1791,7 @@ fn spawn_background_services(app: AppHandle) {
                             if left_at.elapsed() >= Duration::from_millis(delay_ms) {
                                 edge_leave_start = None;
                                 state.edge_revealed.store(false, Ordering::Relaxed);
-                                let _ = app_clone.emit("naphisle:edge-revealed", false);
+                                let _ = app_clone.emit("bezell:edge-revealed", false);
                             }
                             true
                         }
@@ -1802,7 +1802,7 @@ fn spawn_background_services(app: AppHandle) {
                         let started = edge_dwell_start.get_or_insert_with(Instant::now);
                         if started.elapsed() >= Duration::from_millis(180) {
                             state.edge_revealed.store(true, Ordering::Relaxed);
-                            let _ = app_clone.emit("naphisle:edge-revealed", true);
+                            let _ = app_clone.emit("bezell:edge-revealed", true);
                             false
                         } else {
                             true
@@ -1984,9 +1984,9 @@ fn spawn_background_services(app: AppHandle) {
                             if next_hide.mode == AutoHideMode::Visible {
                                 state.edge_revealed.store(false, Ordering::Relaxed);
                             }
-                            let _ = app_clone.emit("naphisle:hide-state", &next_hide);
+                            let _ = app_clone.emit("bezell:hide-state", &next_hide);
                             let _ = app_clone.emit(
-                                "naphisle:fullscreen-hidden",
+                                "bezell:fullscreen-hidden",
                                 next_hide.mode != AutoHideMode::Visible,
                             );
                         }
@@ -2033,7 +2033,7 @@ fn spawn_background_services(app: AppHandle) {
                         };
                         if last_media_sig.as_ref() != Some(&sig) {
                             last_media_sig = Some(sig);
-                            let _ = app_clone.emit("naphisle:media", &m);
+                            let _ = app_clone.emit("bezell:media", &m);
                         }
                     }
                 }
@@ -2047,7 +2047,7 @@ fn spawn_background_services(app: AppHandle) {
                         if let Some(prev) = last_vol {
                             if prev != cur {
                                 let _ = app_clone.emit(
-                                    "naphisle:volume-hud",
+                                    "bezell:volume-hud",
                                     VolumeHudEvent {
                                         volume: a.master_volume,
                                         muted: a.master_muted,
@@ -2063,7 +2063,7 @@ fn spawn_background_services(app: AppHandle) {
                         };
                         if changed {
                             last_audio = Some(a.clone());
-                            let _ = app_clone.emit("naphisle:audio", &a);
+                            let _ = app_clone.emit("bezell:audio", &a);
                         }
                     }
                 }
@@ -2079,7 +2079,7 @@ fn spawn_background_services(app: AppHandle) {
                         {
                             if last_privacy.as_ref() != Some(&dots) {
                                 last_privacy = Some(dots.clone());
-                                let _ = app_clone.emit("naphisle:privacy", &dots);
+                                let _ = app_clone.emit("bezell:privacy", &dots);
                             }
                         }
                     }
@@ -2114,11 +2114,11 @@ fn spawn_background_services(app: AppHandle) {
                             .await;
                             if let Ok((added, all)) = recorded {
                                 if let Some(list) = all {
-                                    let _ = app_clone.emit("naphisle:notifications", &list);
+                                    let _ = app_clone.emit("bezell:notifications", &list);
                                 }
                                 if !quiet {
                                     if let Some(latest) = added.last() {
-                                        let _ = app_clone.emit("naphisle:notification-banner", latest);
+                                        let _ = app_clone.emit("bezell:notification-banner", latest);
                                     }
                                 }
                             }
@@ -2132,7 +2132,7 @@ fn spawn_background_services(app: AppHandle) {
                         tokio::task::spawn_blocking(scan_running_coding_agents).await
                     {
                         if let Some(updated) = state.agents.refresh_live_processes(running).await {
-                            let _ = app_clone.emit("naphisle:agents", &updated);
+                            let _ = app_clone.emit("bezell:agents", &updated);
                         }
                     }
                 }
@@ -2144,7 +2144,7 @@ fn spawn_background_services(app: AppHandle) {
                             guard.keep_awake_active = expired.active;
                             guard.keep_awake_until_ms = expired.until_ms;
                             guard.keep_awake_duration_min = expired.duration_min;
-                            let _ = app_clone.emit("naphisle:quick-controls", &*guard);
+                            let _ = app_clone.emit("bezell:quick-controls", &*guard);
                         }
                         state.sync_tray_menu();
                     }
@@ -2156,7 +2156,7 @@ fn spawn_background_services(app: AppHandle) {
                     let locks = live_huds::read_lock_keys_snapshot();
                     if let Ok(mut tracker) = state.live_hud_tracker.lock() {
                         for evt in tracker.diff_lock_keys(locks, &hud_cfg, now_millis()) {
-                            let _ = app_clone.emit("naphisle:live-hud", &evt);
+                            let _ = app_clone.emit("bezell:live-hud", &evt);
                         }
                     }
 
@@ -2178,10 +2178,10 @@ fn spawn_background_services(app: AppHandle) {
                             let now = now_millis();
                             if let Ok(mut t) = tracker.lock() {
                                 if let Some(evt) = t.diff_power(power, &hud_cfg_p, now) {
-                                    let _ = app_p.emit("naphisle:live-hud", &evt);
+                                    let _ = app_p.emit("bezell:live-hud", &evt);
                                 }
                                 if let Some(evt) = t.diff_brightness(br, &hud_cfg_p, now) {
-                                    let _ = app_p.emit("naphisle:live-hud", &evt);
+                                    let _ = app_p.emit("bezell:live-hud", &evt);
                                 }
                             }
                             (power.has_battery, power.percent, power.charging)
@@ -2201,7 +2201,7 @@ fn spawn_background_services(app: AppHandle) {
                                     timestamp: now_millis(),
                                     ..SystemVitalsState::default()
                                 };
-                                let _ = app_clone.emit("naphisle:vitals", &snap);
+                                let _ = app_clone.emit("bezell:vitals", &snap);
                             } else if !want_idle_battery {
                                 last_idle_battery = None;
                             }
@@ -2217,7 +2217,7 @@ fn spawn_background_services(app: AppHandle) {
                             let now = now_millis();
                             if let Ok(mut t) = tracker.lock() {
                                 for evt in t.diff_bluetooth(bt_devs, &hud_cfg_bt, now) {
-                                    let _ = app_bt.emit("naphisle:live-hud", &evt);
+                                    let _ = app_bt.emit("bezell:live-hud", &evt);
                                 }
                             }
                         })
@@ -2236,7 +2236,7 @@ fn spawn_background_services(app: AppHandle) {
                     let _ = tokio::task::spawn_blocking(move || {
                         if let Ok(mut s) = sampler.lock() {
                             let snap = s.sample();
-                            let _ = app_v.emit("naphisle:vitals", &snap);
+                            let _ = app_v.emit("bezell:vitals", &snap);
                         }
                     })
                     .await;
@@ -2249,7 +2249,7 @@ fn spawn_background_services(app: AppHandle) {
                     let _ = tokio::task::spawn_blocking(move || {
                         if let Ok(mut s) = sampler.lock() {
                             let snap = s.sample_compact();
-                            let _ = app_v.emit("naphisle:vitals", &snap);
+                            let _ = app_v.emit("bezell:vitals", &snap);
                         }
                     })
                     .await;
@@ -2265,7 +2265,7 @@ fn spawn_background_services(app: AppHandle) {
                         let _ = tokio::task::spawn_blocking(move || {
                             let st = app_w.state::<AppState>();
                             let next = resolve_weather_blocking(&st, false);
-                            let _ = app_w.emit("naphisle:weather", &next);
+                            let _ = app_w.emit("bezell:weather", &next);
                         })
                         .await;
                     });
@@ -2341,7 +2341,7 @@ pub fn run() {
                                 if !st.native_drag_out_active.load(Ordering::Relaxed) {
                                     st.os_file_drag_over.store(true, Ordering::Relaxed);
                                     let _ = drag_app.emit(
-                                        "naphisle:file-drag",
+                                        "bezell:file-drag",
                                         FileDragOverlayEvent {
                                             active: true,
                                             count: paths.len(),
@@ -2353,7 +2353,7 @@ pub fn run() {
                             tauri::DragDropEvent::Leave | tauri::DragDropEvent::Drop { .. } => {
                                 st.os_file_drag_over.store(false, Ordering::Relaxed);
                                 let _ = drag_app.emit(
-                                    "naphisle:file-drag",
+                                    "bezell:file-drag",
                                     FileDragOverlayEvent {
                                         active: false,
                                         count: 0,
@@ -2503,7 +2503,7 @@ pub fn run() {
             let settings_item =
                 MenuItem::with_id(app, "settings", "Settings...", true, None::<&str>)?;
             let sep3 = PredefinedMenuItem::separator(app)?;
-            let quit_item = MenuItem::with_id(app, "quit", "Quit NaphIsle", true, None::<&str>)?;
+            let quit_item = MenuItem::with_id(app, "quit", "Quit Bezell", true, None::<&str>)?;
 
             if let Ok(mut guard) = app.state::<AppState>().tray_handles.write() {
                 *guard = Some(TrayMenuHandles {
@@ -2542,7 +2542,7 @@ pub fn run() {
             if let Some(icon) = app.default_window_icon().cloned() {
                 let _ = TrayIconBuilder::new()
                     .icon(icon)
-                    .tooltip("NaphIsle — Liquid Island for Windows")
+                    .tooltip("Bezell — Liquid Island for Windows")
                     .menu(&menu)
                     .show_menu_on_left_click(false)
                     .on_tray_icon_event(|tray, event| {
@@ -2558,7 +2558,7 @@ pub fn run() {
                                     let _ = win.show();
                                 }
                             }
-                            let _ = app.emit("naphisle:toggle-expand-hotkey", ());
+                            let _ = app.emit("bezell:toggle-expand-hotkey", ());
                         }
                     })
                     .on_menu_event(|app, event| {
@@ -2573,7 +2573,7 @@ pub fn run() {
                                         let _ = win.show();
                                     }
                                 }
-                                let _ = app.emit("naphisle:toggle-expand-hotkey", ());
+                                let _ = app.emit("bezell:toggle-expand-hotkey", ());
                             }
                             "toggle" => {
                                 if let Some(win) = app.get_webview_window("island") {
@@ -2594,7 +2594,7 @@ pub fn run() {
                                     guard.keep_awake_active = ka.active;
                                     guard.keep_awake_until_ms = ka.until_ms;
                                     guard.keep_awake_duration_min = ka.duration_min;
-                                    let _ = app.emit("naphisle:quick-controls", &*guard);
+                                    let _ = app.emit("bezell:quick-controls", &*guard);
                                 }
                                 st.sync_tray_menu();
                             }
@@ -2654,13 +2654,13 @@ pub fn run() {
                                             (
                                                 "Update available".to_string(),
                                                 format!(
-                                                    "NaphIsle v{} is ready — confirm install in Settings.",
+                                                    "Bezell v{} is ready — confirm install in Settings.",
                                                     res.latest_version.as_deref().unwrap_or("latest")
                                                 ),
                                             )
                                         }
                                         "up-to-date" => (
-                                            "NaphIsle is up to date".to_string(),
+                                            "Bezell is up to date".to_string(),
                                             format!("You are running v{}.", res.current_version),
                                         ),
                                         _ => (
@@ -2672,15 +2672,15 @@ pub fn run() {
                                     };
                                     let banner = InboxNotification {
                                         id: format!("update-check-{}", now_millis()),
-                                        app_name: "NaphIsle".into(),
-                                        app_key: "naphisle".into(),
+                                        app_name: "Bezell".into(),
+                                        app_key: "bezell".into(),
                                         title,
                                         body,
                                         timestamp: now_millis(),
                                         read: true,
                                         icon_data_url: None,
                                     };
-                                    let _ = app_u.emit("naphisle:notification-banner", &banner);
+                                    let _ = app_u.emit("bezell:notification-banner", &banner);
                                 });
                             }
                             "settings" => {
@@ -2705,14 +2705,14 @@ pub fn run() {
                             let _ = win.show();
                         }
                     }
-                    let _ = hotkey_app.emit("naphisle:toggle-expand-hotkey", ());
+                    let _ = hotkey_app.emit("bezell:toggle-expand-hotkey", ());
                 },
             ));
             let initial_hk_status = hk_mgr.status();
             if let Ok(mut guard) = app.state::<AppState>().hotkey_manager.write() {
                 *guard = Some(hk_mgr);
             }
-            let _ = app.emit("naphisle:hotkey-status", &initial_hk_status);
+            let _ = app.emit("bezell:hotkey-status", &initial_hk_status);
 
             spawn_background_services(app.handle().clone());
             Ok(())

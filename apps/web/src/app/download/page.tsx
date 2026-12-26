@@ -22,7 +22,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Download",
   description:
-    "Download NaphIsle for Windows 10 & 11 or compile locally from the public Rust & Tauri v2 repository. Free for personal use and source-available.",
+    "Download Bezell for Windows 10 & 11 or compile locally from the public Rust & Tauri v2 repository. Free for personal use and source-available.",
   alternates: {
     canonical: "/download",
   },
@@ -63,7 +63,7 @@ export default async function DownloadPage() {
     <div className="mx-auto max-w-[880px] px-4 py-16 sm:px-8">
       <p className="text-[13.5px] font-medium text-muted">Download</p>
       <h1 className="mt-2 text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[52px]">
-        Download NaphIsle for Windows.
+        Download Bezell for Windows.
       </h1>
       <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-2">
         100% free for personal use, source-available, and built in Rust with
@@ -94,7 +94,7 @@ export default async function DownloadPage() {
                 className="ni-press inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-obsidian px-5 text-[14px] font-semibold text-white hover:bg-[#22242b]"
               >
                 <Download className="h-4 w-4" />
-                <span>Download NaphIsle {release.tag} (.exe)</span>
+                <span>Download Bezell {release.tag} (.exe)</span>
               </a>
               <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-1 text-[12.5px] font-medium text-muted">
                 <a
@@ -149,7 +149,7 @@ export default async function DownloadPage() {
                 className="ni-press inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-obsidian px-5 text-[14px] font-semibold text-white hover:bg-[#22242b]"
               >
                 <Download className="h-4 w-4" />
-                Build NaphIsle (.exe)
+                Build Bezell (.exe)
               </a>
               <a
                 href={GITHUB_RELEASES_URL}
@@ -180,7 +180,7 @@ export default async function DownloadPage() {
           </div>
           <div className="mt-6">
             <code className="block rounded-xl bg-[#0a0a0a] px-4 py-3 text-[12.5px] text-[#f5f5f5]">
-              pnpm --filter @naphisle/desktop tauri build
+              pnpm --filter @bezell/desktop tauri build
             </code>
           </div>
         </div>
@@ -208,7 +208,7 @@ export default async function DownloadPage() {
             </a>
           </div>
           <p className="mt-2.5 text-[14px] leading-relaxed text-ink-2">
-            NaphIsle community releases are currently unsigned (no paid
+            Bezell community releases are currently unsigned (no paid
             Authenticode certificate yet). Windows Defender SmartScreen may show
             an unrecognized-app warning on first run — click{" "}
             <strong className="font-semibold text-ink">More info</strong> →{" "}
@@ -237,7 +237,7 @@ export default async function DownloadPage() {
             { label: "Operating System", value: "Windows 10 (1809+) or Windows 11 (recommended)" },
             { label: "Architecture", value: "x64 and ARM64" },
             { label: "Runtime", value: "Microsoft Edge WebView2 (preinstalled on Windows 11)" },
-            { label: "Storage", value: "Local SQLite in %LOCALAPPDATA%\\NaphIsle" },
+            { label: "Storage", value: "Local SQLite in %LOCALAPPDATA%\\Bezell" },
           ].map((row) => (
             <div
               key={row.label}
@@ -270,10 +270,10 @@ export default async function DownloadPage() {
         </div>
         <pre className="mt-3 overflow-x-auto rounded-xl bg-obsidian p-4 font-mono text-[13px] leading-relaxed text-[#f5f5f5]">
 {`git clone ${GITHUB_REPO_URL}.git
-cd NaphIsle
+cd Bezell
 pnpm install
-pnpm dev:desktop   # Launch live NaphIsle desktop island
-pnpm build:desktop # Build release NaphIsle.exe + installer`}
+pnpm dev:desktop   # Launch live Bezell desktop island
+pnpm build:desktop # Build release Bezell.exe + installer`}
         </pre>
         <p className="mt-3 text-[13.5px] text-muted">
           Personal, non-commercial builds are permitted under our{" "}

@@ -1,9 +1,9 @@
 # 05 — Local SQLite Storage, Settings Schema & Privacy Boundaries
 
 ## 1. Storage Locations (`apps/desktop/src-tauri/src/storage.rs`)
-All runtime state lives strictly inside `%LOCALAPPDATA%\NaphIsle` (no cloud database, no remote sync):
-- `naphisle.db` — Bundled SQLite (`rusqlite`, `journal_mode = WAL`).
-- `settings.json` — Pretty-printed JSON mirror of `NaphIsleSettings`.
+All runtime state lives strictly inside `%LOCALAPPDATA%\Bezell` (no cloud database, no remote sync):
+- `bezell.db` — Bundled SQLite (`rusqlite`, `journal_mode = WAL`).
+- `settings.json` — Pretty-printed JSON mirror of `BezellSettings`.
 - `clipboard-images/` — Saved full-resolution PNG screenshots referenced by `clipboard_items.image_path`.
 - `bridge-port.txt` — Ephemeral local loopback port file for coding agent hooks.
 
@@ -20,15 +20,15 @@ All runtime state lives strictly inside `%LOCALAPPDATA%\NaphIsle` (no cloud data
 
 - **Idempotent Migrations:** `init_schema` runs safe `ALTER TABLE ... ADD COLUMN` migrations for pre-existing databases (`clipboard_items.image_path`, `notifications.icon_data_url`).
 
-## 3. `NaphIsleSettings` Persistence & Upgrade Contract
+## 3. `BezellSettings` Persistence & Upgrade Contract
 - Defined symmetrically in `packages/island-core/src/types.ts` and `apps/desktop/src-tauri/src/models.rs` (`#[serde(rename_all = "camelCase", default)]`).
 - **Nested Deep-Merge Keys:** `update_settings` in `lib.rs`, `SettingsApp.tsx`, and `MockIslandAdapter` MUST deep-merge `focus`, `liveHuds`, `weather`, `idlePill`, and `globalHotkey` so partial updates never overwrite sibling fields.
 - **Upgrade Rules:**
-  - `NaphIsleSettings::normalize_widget_lists()` appends newly introduced widgets to `widgetOrder` and `enabledWidgets` without re-enabling widgets the user previously disabled.
+  - `BezellSettings::normalize_widget_lists()` appends newly introduced widgets to `widgetOrder` and `enabledWidgets` without re-enabling widgets the user previously disabled.
   - Pre-existing `settings.json` files missing newer keys cleanly deserialize defaults (`peekOnEventsWhileHidden: true`, `idlePill: { enabled: true, leftSlot: "clock", rightSlot: "weather", timeFormat: "auto" }`, `globalHotkey: { enabled: true, shortcut: "Alt+Shift+N" }`).
-  - `hasCompletedFirstLaunch`: `false` on fresh install (missing `settings.json`), treated as `true` when loading a legacy `settings.json` missing the key (so upgraded users are never spammed), and preserved as `true` by `NaphIsleSettings::for_reset()` on Settings reset.
-  - `reset_settings` restores `NaphIsleSettings::for_reset()`, syncs autostart Registry, re-anchors monitor, reapplies default hotkey, syncs tray checkmarks, and broadcasts `naphisle:settings` + `naphisle:hotkey-status`.
-  - **Uninstall Cleanup:** `hooks.nsh` preserves `%LOCALAPPDATA%\NaphIsle` during upgrades (`$UpdateMode = 1`) and silent/default uninstalls; only when `$UpdateMode <> 1` and `$DeleteAppDataCheckboxState = 1` does it delete known data files (`naphisle.db*`, `settings.json*`, `bridge-port.txt`, `clipboard-images/`) and non-recursive `RMDir "$LOCALAPPDATA\NaphIsle"`.
+  - `hasCompletedFirstLaunch`: `false` on fresh install (missing `settings.json`), treated as `true` when loading a legacy `settings.json` missing the key (so upgraded users are never spammed), and preserved as `true` by `BezellSettings::for_reset()` on Settings reset.
+  - `reset_settings` restores `BezellSettings::for_reset()`, syncs autostart Registry, re-anchors monitor, reapplies default hotkey, syncs tray checkmarks, and broadcasts `bezell:settings` + `bezell:hotkey-status`.
+  - **Uninstall Cleanup:** `hooks.nsh` preserves `%LOCALAPPDATA%\Bezell` during upgrades (`$UpdateMode = 1`) and silent/default uninstalls; only when `$UpdateMode <> 1` and `$DeleteAppDataCheckboxState = 1` does it delete known data files (`bezell.db*`, `settings.json*`, `bridge-port.txt`, `clipboard-images/`) and non-recursive `RMDir "$LOCALAPPDATA\Bezell"`.
 
 ## 4. Network & Privacy Boundaries
 - **Zero Telemetry / Zero Auth:** No analytics, crash reporting, hardware IDs, or license servers.

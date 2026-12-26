@@ -1,10 +1,10 @@
 # 00 — System Architecture & Context Manifest
 
 ## 1. Project Profile
-- **Product:** NaphIsle — Free, source-available Dynamic Island utility for Windows 10 & 11 plus companion marketing website with interactive simulator.
+- **Product:** Bezell — Free, source-available Dynamic Island utility for Windows 10 & 11 plus companion marketing website with interactive simulator.
 - **Archetype:** Full-Stack Desktop + Web Monorepo (Tauri v2 / Rust Win32-WinRT-WASAPI-SQLite backend + shared React/TypeScript UI packages + Next.js 15 App Router web app). *(Note: `scan_manifest.py` classifies the JS/TS workspaces as `FRONTEND-ONLY APPLICATION / SPA` across 122 active source files; `apps/desktop/src-tauri/` adds the native Rust + SQLite backend.)*
 - **Lifecycle Phase:** `MATURE / BROWNFIELD` (branded Windows NSIS/MSI installer, first-launch welcome peek, on-demand update checker, GitHub Actions CI & draft release pipeline, 12 widgets, live HUDs, directional motion, native hotkey, live-synced tray, and local SQLite persistence implemented and test-verified).
-- **License:** `LICENSE` — NaphIsle Source-Available Personal Use License (Copyright 2026 Naphier Awalie; free personal use & PRs allowed, re-hosting/cloning/redistribution prohibited).
+- **License:** `LICENSE` — Bezell Source-Available Personal Use License (Copyright 2026 Naphier Awalie; free personal use & PRs allowed, re-hosting/cloning/redistribution prohibited).
 
 ## 2. Relative Directory Layout
 ```text
@@ -15,7 +15,7 @@
 ├── apps/
 │   ├── desktop/
 │   │   ├── src/                # main.tsx, tauri-adapter.ts, settings/, preview/, zen/, styles.css
-│   │   ├── public/             # naphisle-logo.png
+│   │   ├── public/             # bezell-logo.png
 │   │   └── src-tauri/          # tauri.conf.json, icons/ (app + NSIS/WiX BMPs), nsis/hooks.nsh, src/ (lib.rs + 19 Rust modules)
 │   └── web/
 │       ├── src/app/            # layout.tsx, page.tsx, download/, whats-new/, support/, privacy/, favicons
@@ -31,7 +31,7 @@
 
 ## 3. Core Architectural Invariants
 1. **Single Shared UI, Swappable Adapter:** `packages/island-ui` renders identically in desktop (`TauriIslandAdapter`) and web simulator (`MockIslandAdapter`) via `IslandBackendAdapter`.
-2. **Strictly Local-First:** Zero accounts, zero telemetry, zero API keys. User data stays in `%LOCALAPPDATA%\NaphIsle` (`naphisle.db` + `settings.json`).
+2. **Strictly Local-First:** Zero accounts, zero telemetry, zero API keys. User data stays in `%LOCALAPPDATA%\Bezell` (`bezell.db` + `settings.json`).
 3. **Zero Idle CPU & Crisp Fractional DPI:** On-demand telemetry polling, cached monitor geometry in the 30ms hit-test loop, paused off-screen animations (`data-hidden="true"`), and `crispTransformTemplate` resetting settled transforms to `none`.
 4. **Windows-Native Precision:** Direct Win32/WinRT/WASAPI/COM/OLE integration in Rust with zero Electron bloat and dedicated threads for blocking OS loops (`SetThreadExecutionState`, `DoDragDrop` STA, `RegisterHotKey`).
 

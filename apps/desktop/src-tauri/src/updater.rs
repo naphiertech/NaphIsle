@@ -2,9 +2,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::lyrics::winhttp_get_https;
 
-pub const DEFAULT_RELEASES_URL: &str = "https://github.com/naphiertech/NaphIsle/releases";
+pub const DEFAULT_RELEASES_URL: &str = "https://github.com/naphiertech/Bezell/releases";
 const RELEASES_API_HOST: &str = "api.github.com";
-const RELEASES_API_PATH: &str = "/repos/naphiertech/NaphIsle/releases/latest";
+const RELEASES_API_PATH: &str = "/repos/naphiertech/Bezell/releases/latest";
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -116,7 +116,7 @@ pub fn parse_github_release_response(current: &str, body: &str) -> UpdateCheckRe
 
     let safe_url = parsed
         .html_url
-        .filter(|u| u.starts_with("https://github.com/naphiertech/NaphIsle/"))
+        .filter(|u| u.starts_with("https://github.com/naphiertech/Bezell/"))
         .unwrap_or_else(|| DEFAULT_RELEASES_URL.into());
 
     let notes = summarize_release_notes(parsed.body.as_deref());
@@ -203,20 +203,20 @@ mod tests {
     fn parses_github_release_payload_and_rejects_unsafe_urls() {
         let newer_json = r#"{
             "tag_name": "v1.1.0",
-            "html_url": "https://github.com/naphiertech/NaphIsle/releases/tag/v1.1.0"
+            "html_url": "https://github.com/naphiertech/Bezell/releases/tag/v1.1.0"
         }"#;
         let res = parse_github_release_response("1.0.0", newer_json);
         assert_eq!(res.status, "update-available");
         assert_eq!(res.latest_version.as_deref(), Some("1.1.0"));
         assert_eq!(
             res.release_url.as_deref(),
-            Some("https://github.com/naphiertech/NaphIsle/releases/tag/v1.1.0")
+            Some("https://github.com/naphiertech/Bezell/releases/tag/v1.1.0")
         );
         assert_eq!(res.release_notes, None);
 
         let same_json = r#"{
             "tag_name": "v1.0.0",
-            "html_url": "https://github.com/naphiertech/NaphIsle/releases/tag/v1.0.0"
+            "html_url": "https://github.com/naphiertech/Bezell/releases/tag/v1.0.0"
         }"#;
         let up_to_date = parse_github_release_response("1.0.0", same_json);
         assert_eq!(up_to_date.status, "up-to-date");
@@ -230,17 +230,17 @@ mod tests {
         assert_eq!(safe.status, "update-available");
         assert_eq!(
             safe.release_url.as_deref(),
-            Some("https://github.com/naphiertech/NaphIsle/releases")
+            Some("https://github.com/naphiertech/Bezell/releases")
         );
 
         let spoofed_url_json = r#"{
             "tag_name": "v2.0.0",
-            "html_url": "https://github.com/naphiertech/NaphIsleEvil/releases/tag/v2.0.0"
+            "html_url": "https://github.com/naphiertech/BezellEvil/releases/tag/v2.0.0"
         }"#;
         let spoofed = parse_github_release_response("1.0.0", spoofed_url_json);
         assert_eq!(
             spoofed.release_url.as_deref(),
-            Some("https://github.com/naphiertech/NaphIsle/releases")
+            Some("https://github.com/naphiertech/Bezell/releases")
         );
 
         let missing_tag = parse_github_release_response("1.0.0", r#"{"tag_name": "   "}"#);
@@ -260,7 +260,7 @@ mod tests {
     fn extracts_and_safely_truncates_release_notes_summary() {
         let concise = r#"{
             "tag_name": "v1.1.0",
-            "html_url": "https://github.com/naphiertech/NaphIsle/releases/tag/v1.1.0",
+            "html_url": "https://github.com/naphiertech/Bezell/releases/tag/v1.1.0",
             "body": "\n  ## Highlights  \n\n- Faster wake animation\n- Fixed tray menu focus\n"
         }"#;
         let res = parse_github_release_response("1.0.0", concise);
@@ -293,7 +293,7 @@ mod tests {
 
         let long_unicode = format!(
             r#"{{"tag_name": "v1.1.0", "body": "{}"}}"#,
-            "🚀 NaphIsle ".repeat(40)
+            "🚀 Bezell ".repeat(40)
         );
         let res_long = parse_github_release_response("1.0.0", &long_unicode);
         let notes = res_long.release_notes.expect("truncated notes present");
@@ -303,7 +303,7 @@ mod tests {
 
     #[test]
     fn http_user_agent_includes_package_version() {
-        let expected_prefix = concat!("NaphIsle/", env!("CARGO_PKG_VERSION"));
+        let expected_prefix = concat!("Bezell/", env!("CARGO_PKG_VERSION"));
         assert!(
             crate::lyrics::APP_USER_AGENT.starts_with(expected_prefix),
             "User-Agent '{}' should start with '{}'",

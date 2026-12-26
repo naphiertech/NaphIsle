@@ -39,7 +39,7 @@ export function Navbar() {
           className="ni-press flex items-center gap-2.5 rounded-lg text-[18px] font-bold tracking-[-0.025em] text-ink"
         >
           <BrandMark size={28} />
-          <span>NaphIsle</span>
+          <span>Bezell</span>
         </Link>
 
         <nav
@@ -69,7 +69,7 @@ export function Navbar() {
             className="ni-press inline-flex h-10 items-center gap-2 rounded-full bg-obsidian px-4 text-[13.5px] font-semibold text-white shadow-[var(--shadow-xs)] transition-[transform,background-color] duration-150 ease-out hover:bg-[#22242b]"
           >
             <WindowsIcon className="h-3.5 w-3.5 shrink-0" />
-            <span>Get NaphIsle</span>
+            <span>Get Bezell</span>
           </Link>
 
           <button

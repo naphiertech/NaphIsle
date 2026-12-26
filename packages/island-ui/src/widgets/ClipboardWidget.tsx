@@ -16,7 +16,7 @@ import {
   SettingsIcon as Settings,
   TrashBinTrashIcon as Trash2,
 } from "@solar-icons/react/bold-duotone";
-import type { ClipboardItem } from "@naphisle/island-core";
+import type { ClipboardItem } from "@bezell/island-core";
 import { formatRelativeTime } from "../time";
 import { Tooltip } from "../Tooltip";
 

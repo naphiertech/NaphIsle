@@ -128,8 +128,8 @@ pub fn poll_windows_action_center(seen_ids: &mut HashSet<u32>) -> Vec<ExternalTo
             .filter(|s| !s.trim().is_empty())
             .unwrap_or_else(|| "Windows".into());
 
-        // Skip NaphIsle's own notifications
-        if app_name.to_lowercase().contains("naphisle") {
+        // Skip Bezell's own notifications
+        if app_name.to_lowercase().contains("bezell") {
             continue;
         }
 

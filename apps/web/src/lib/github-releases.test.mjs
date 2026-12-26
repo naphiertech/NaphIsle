@@ -9,11 +9,11 @@ test("extractHighlightsFromReleaseBody pulls clean highlights and skips SmartScr
   const body = `## Highlights
 
 - Branded Windows **installer** with \`currentUser\` mode.
-- Added [in-app updater](https://naphisle.vercel.app) with <script>alert(1)</script> zero telemetry.
+- Added [in-app updater](https://bezell.vercel.app) with <script>alert(1)</script> zero telemetry.
 
 ## Install Instructions
 
-1. Download and run NaphIsle_1.0.0_x64-setup.exe.
+1. Download and run Bezell_1.0.0_x64-setup.exe.
 
 ## Windows SmartScreen & Integrity Verification
 
@@ -23,7 +23,7 @@ test("extractHighlightsFromReleaseBody pulls clean highlights and skips SmartScr
 
 | File | SHA-256 |
 | --- | --- |
-| NaphIsle_1.0.0_x64-setup.exe | abc123 |
+| Bezell_1.0.0_x64-setup.exe | abc123 |
 `;
 
   const highlights = extractHighlightsFromReleaseBody(body);
@@ -53,24 +53,24 @@ test("parseGitHubReleasesPayload skips drafts/prereleases, picks actual assets, 
       tag_name: "v1.0.0",
       draft: false,
       prerelease: false,
-      name: "NaphIsle v1.0.0",
+      name: "Bezell v1.0.0",
       published_at: "2026-12-26T02:30:00Z",
-      html_url: "https://github.com/naphiertech/NaphIsle/releases/tag/v1.0.0",
+      html_url: "https://github.com/naphiertech/Bezell/releases/tag/v1.0.0",
       body: "## Highlights\n- First public Windows installer.",
       assets: [
         {
-          name: "NaphIsle_1.0.0_x64-setup.exe",
+          name: "Bezell_1.0.0_x64-setup.exe",
           browser_download_url:
-            "https://github.com/naphiertech/NaphIsle/releases/download/v1.0.0/NaphIsle_1.0.0_x64-setup.exe",
+            "https://github.com/naphiertech/Bezell/releases/download/v1.0.0/Bezell_1.0.0_x64-setup.exe",
         },
         {
-          name: "NaphIsle_1.0.0_x64_en-US.msi",
+          name: "Bezell_1.0.0_x64_en-US.msi",
           browser_download_url: "https://evil.example/fake.msi",
         },
         {
           name: "SHA256SUMS.txt",
           browser_download_url:
-            "https://github.com/naphiertech/NaphIsle/releases/download/v1.0.0/SHA256SUMS.txt",
+            "https://github.com/naphiertech/Bezell/releases/download/v1.0.0/SHA256SUMS.txt",
         },
       ],
     },
@@ -86,15 +86,15 @@ test("parseGitHubReleasesPayload skips drafts/prereleases, picks actual assets, 
   ]);
   assert.equal(
     releases[0]?.exeUrl,
-    "https://github.com/naphiertech/NaphIsle/releases/download/v1.0.0/NaphIsle_1.0.0_x64-setup.exe",
+    "https://github.com/naphiertech/Bezell/releases/download/v1.0.0/Bezell_1.0.0_x64-setup.exe",
   );
   // Spoofed MSI URL must be rejected and fall back to safe GitHub URL
   assert.equal(
     releases[0]?.msiUrl,
-    "https://github.com/naphiertech/NaphIsle/releases/download/v1.0.0/NaphIsle_1.0.0_x64_en-US.msi",
+    "https://github.com/naphiertech/Bezell/releases/download/v1.0.0/Bezell_1.0.0_x64_en-US.msi",
   );
   assert.equal(
     releases[0]?.verifyCommand,
-    "Get-FileHash .\\NaphIsle_1.0.0_x64-setup.exe -Algorithm SHA256",
+    "Get-FileHash .\\Bezell_1.0.0_x64-setup.exe -Algorithm SHA256",
   );
 });

@@ -8,10 +8,10 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use crate::clipboard::is_single_line_url;
-use crate::error::{AppResult, NaphIsleError};
+use crate::error::{AppResult, BezellError};
 use crate::lyrics::CachedLyrics;
 use crate::models::{
-    ClipboardItem, InboxNotification, LyricLine, NaphIsleSettings, NoteItem, NoteUpsert,
+    ClipboardItem, InboxNotification, LyricLine, BezellSettings, NoteItem, NoteUpsert,
     PinnedFile, WeatherState,
 };
 
@@ -25,7 +25,7 @@ pub fn now_millis() -> i64 {
 pub fn default_data_dir() -> PathBuf {
     dirs::data_local_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("NaphIsle")
+        .join("Bezell")
 }
 
 pub struct LocalStore {
@@ -36,7 +36,7 @@ pub struct LocalStore {
 impl LocalStore {
     pub fn open(data_dir: PathBuf) -> AppResult<Self> {
         fs::create_dir_all(&data_dir)?;
-        let db_path = data_dir.join("naphisle.db");
+        let db_path = data_dir.join("bezell.db");
         let conn = Connection::open(db_path)?;
         conn.pragma_update(None, "journal_mode", "WAL")?;
         Self::init_schema(&conn)?;
@@ -50,7 +50,7 @@ impl LocalStore {
         let conn = Connection::open_in_memory()?;
         Self::init_schema(&conn)?;
         Ok(Self {
-            data_dir: std::env::temp_dir().join(format!("naphisle-test-{}", Uuid::new_v4())),
+            data_dir: std::env::temp_dir().join(format!("bezell-test-{}", Uuid::new_v4())),
             conn: Mutex::new(conn),
         })
     }
@@ -140,7 +140,7 @@ impl LocalStore {
     fn lock_conn(&self) -> AppResult<std::sync::MutexGuard<'_, Connection>> {
         self.conn
             .lock()
-            .map_err(|_| NaphIsleError::Platform("database mutex poisoned".into()))
+            .map_err(|_| BezellError::Platform("database mutex poisoned".into()))
     }
 
     fn has_existing_user_data(&self) -> bool {
@@ -160,23 +160,23 @@ impl LocalStore {
         .unwrap_or(false)
     }
 
-    pub fn load_settings(&self) -> AppResult<NaphIsleSettings> {
+    pub fn load_settings(&self) -> AppResult<BezellSettings> {
         let path = self.data_dir.join("settings.json");
         if !path.exists() {
-            return Ok(NaphIsleSettings {
+            return Ok(BezellSettings {
                 has_completed_first_launch: self.has_existing_user_data(),
-                ..NaphIsleSettings::default()
+                ..BezellSettings::default()
             });
         }
         let raw = fs::read_to_string(path)?;
-        let mut parsed: NaphIsleSettings =
-            serde_json::from_str(&raw).unwrap_or_else(|_| NaphIsleSettings::for_reset());
+        let mut parsed: BezellSettings =
+            serde_json::from_str(&raw).unwrap_or_else(|_| BezellSettings::for_reset());
         parsed.normalize_widget_lists();
         parsed.sanitize();
         Ok(parsed)
     }
 
-    pub fn save_settings(&self, settings: &NaphIsleSettings) -> AppResult<()> {
+    pub fn save_settings(&self, settings: &BezellSettings) -> AppResult<()> {
         fs::create_dir_all(&self.data_dir)?;
         let path = self.data_dir.join("settings.json");
         let tmp_path = self.data_dir.join("settings.json.tmp");
@@ -386,7 +386,7 @@ impl LocalStore {
     pub fn update_clipboard_item_text(&self, id: &str, new_text: &str) -> AppResult<ClipboardItem> {
         let trimmed = new_text.trim_end();
         if trimmed.trim().is_empty() {
-            return Err(NaphIsleError::InvalidInput(
+            return Err(BezellError::InvalidInput(
                 "Clipboard text cannot be empty".into(),
             ));
         }
@@ -410,7 +410,7 @@ impl LocalStore {
                     })
                 },
             )
-            .map_err(|_| NaphIsleError::NotFound(format!("clipboard item {id}")))?;
+            .map_err(|_| BezellError::NotFound(format!("clipboard item {id}")))?;
 
         let next_kind = if existing.kind == "text" || existing.kind == "link" {
             if is_single_line_url(trimmed.trim()) {
@@ -494,7 +494,7 @@ impl LocalStore {
                 })
             },
         )
-        .map_err(|_| NaphIsleError::NotFound(format!("clipboard item {id}")))
+        .map_err(|_| BezellError::NotFound(format!("clipboard item {id}")))
     }
 
     pub fn toggle_pin_clipboard(&self, id: &str) -> AppResult<()> {
@@ -853,10 +853,10 @@ mod tests {
     fn clipboard_deduplicates_edits_and_preserves_distinct_screenshots() {
         let store = LocalStore::open_in_memory().expect("in-memory db");
         let c1 = store
-            .record_clipboard_item("link", "https://naphisle.dev", None, None, None, None)
+            .record_clipboard_item("link", "https://bezell.dev", None, None, None, None)
             .expect("c1");
         let c1_dup = store
-            .record_clipboard_item("link", "https://naphisle.dev", None, None, None, None)
+            .record_clipboard_item("link", "https://bezell.dev", None, None, None, None)
             .expect("c1_dup");
         assert_eq!(c1.id, c1_dup.id);
 
@@ -1017,7 +1017,7 @@ mod tests {
             "enabledWidgets": ["clock", "now-playing", "notes"],
             "widgetOrder": ["clock", "now-playing", "focus-timer", "notes", "inbox", "clipboard", "volume-mixer", "coding-agents", "files"]
         }"#;
-        let mut parsed: NaphIsleSettings = serde_json::from_str(legacy_json).expect("parse legacy");
+        let mut parsed: BezellSettings = serde_json::from_str(legacy_json).expect("parse legacy");
         parsed.normalize_widget_lists();
 
         assert_eq!(parsed.shape, "floating");
@@ -1045,7 +1045,7 @@ mod tests {
 
     #[test]
     fn settings_patch_deep_merges_clamps_and_rejects_empty_widgets() {
-        let base = NaphIsleSettings::default();
+        let base = BezellSettings::default();
         let next = base
             .apply_patch(&serde_json::json!({
                 "shape": "triangle",
@@ -1079,10 +1079,10 @@ mod tests {
 
     #[test]
     fn settings_atomic_save_and_corrupt_json_recovery() {
-        let dir = std::env::temp_dir().join(format!("naphisle-settings-test-{}", Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("bezell-settings-test-{}", Uuid::new_v4()));
         let store = LocalStore::open(dir.clone()).expect("open temp store");
 
-        let custom = NaphIsleSettings {
+        let custom = BezellSettings {
             edge: "bottom".into(),
             auto_hide_delay_ms: 2200,
             ..Default::default()
@@ -1109,7 +1109,7 @@ mod tests {
     #[test]
     fn first_launch_flag_fresh_install_vs_legacy_upgrade_and_roundtrip() {
         let dir =
-            std::env::temp_dir().join(format!("naphisle-first-launch-test-{}", Uuid::new_v4()));
+            std::env::temp_dir().join(format!("bezell-first-launch-test-{}", Uuid::new_v4()));
         let store = LocalStore::open(dir.clone()).expect("open temp store");
 
         // (a) Brand-new install: no settings.json and no user data -> false
@@ -1124,7 +1124,7 @@ mod tests {
             .upsert_note(NoteUpsert {
                 id: None,
                 title: "Existing note".into(),
-                body: "Already using NaphIsle".into(),
+                body: "Already using Bezell".into(),
                 pinned: None,
             })
             .expect("insert existing note");
@@ -1147,7 +1147,7 @@ mod tests {
         );
 
         // (c) Explicit false and true values round-trip verbatim
-        let explicit_false = NaphIsleSettings {
+        let explicit_false = BezellSettings {
             has_completed_first_launch: false,
             ..Default::default()
         };
@@ -1175,7 +1175,7 @@ mod tests {
         assert!(reloaded_true.has_completed_first_launch);
 
         // (e) Reset settings keeps has_completed_first_launch = true
-        let reset = NaphIsleSettings::for_reset();
+        let reset = BezellSettings::for_reset();
         assert!(
             reset.has_completed_first_launch,
             "resetting settings must never re-trigger first-launch peek"

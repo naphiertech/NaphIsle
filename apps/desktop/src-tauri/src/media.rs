@@ -3,7 +3,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use crate::audio::read_media_app_volume_by_source;
-use crate::error::{AppResult, NaphIsleError};
+use crate::error::{AppResult, BezellError};
 use crate::icons::resolve_app_icon_data_url;
 use crate::models::{MediaSessionSummary, MediaState};
 
@@ -810,11 +810,11 @@ pub fn send_smtc_command(action: &str) -> AppResult<()> {
 
     let _com = SmtcComGuard::init();
     let manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?
+        .map_err(|e| BezellError::Platform(e.to_string()))?
         .get()
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+        .map_err(|e| BezellError::Platform(e.to_string()))?;
     let (_, session) = resolve_target_smtc_session(&manager)
-        .ok_or_else(|| NaphIsleError::NotFound("No active media session".into()))?;
+        .ok_or_else(|| BezellError::NotFound("No active media session".into()))?;
 
     match action {
         "play" => {
@@ -861,7 +861,7 @@ pub fn send_smtc_command(action: &str) -> AppResult<()> {
                 .TryChangeAutoRepeatModeAsync(next)
                 .and_then(|op| op.get());
         }
-        _ => return Err(NaphIsleError::InvalidInput(format!("unknown action {action}"))),
+        _ => return Err(BezellError::InvalidInput(format!("unknown action {action}"))),
     }
     Ok(())
 }
@@ -877,11 +877,11 @@ pub fn seek_smtc(position_sec: f64) -> AppResult<()> {
 
     let _com = SmtcComGuard::init();
     let manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?
+        .map_err(|e| BezellError::Platform(e.to_string()))?
         .get()
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+        .map_err(|e| BezellError::Platform(e.to_string()))?;
     let (_, session) = resolve_target_smtc_session(&manager)
-        .ok_or_else(|| NaphIsleError::NotFound("No active media session".into()))?;
+        .ok_or_else(|| BezellError::NotFound("No active media session".into()))?;
     let ticks = (position_sec.max(0.0) * 10_000_000.0).round() as i64;
     let _ = session
         .TryChangePlaybackPositionAsync(ticks)

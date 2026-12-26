@@ -69,7 +69,7 @@ export function Footer() {
               className="inline-flex items-center gap-2.5 rounded-lg text-[18px] font-bold tracking-[-0.025em] text-ink"
             >
               <BrandMark size={26} />
-              <span>NaphIsle</span>
+              <span>Bezell</span>
             </Link>
             <p className="mt-4 max-w-[300px] text-[13.5px] leading-[1.65] text-muted">
               A calm, always-within-reach liquid island at the edge of your
@@ -195,7 +195,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col justify-between gap-2 border-t border-rule pt-6 text-[12.5px] text-muted sm:flex-row sm:items-center">
           <span>
-            © 2026 NaphIsle · All Rights Reserved ·{" "}
+            © 2026 Bezell · All Rights Reserved ·{" "}
             <Link
               href="/terms"
               className="underline decoration-black/20 underline-offset-4 transition-colors hover:text-ink hover:decoration-black"

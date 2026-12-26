@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use crate::error::{AppResult, NaphIsleError};
+use crate::error::{AppResult, BezellError};
 
 static LAST_SELF_WRITE_SEQ: AtomicU32 = AtomicU32::new(0);
 
@@ -49,7 +49,7 @@ pub fn read_image_file_as_data_url(path_str: &str) -> AppResult<String> {
     let path = Path::new(path_str);
     let meta = std::fs::metadata(path)?;
     if meta.len() > 25 * 1024 * 1024 {
-        return Err(NaphIsleError::InvalidInput(
+        return Err(BezellError::InvalidInput(
             "Image exceeds 25 MB preview limit".into(),
         ));
     }
@@ -245,19 +245,19 @@ pub fn write_text_to_windows_clipboard(text: &str) -> AppResult<()> {
 
     unsafe {
         OpenClipboard(None)
-            .map_err(|e| NaphIsleError::Platform(format!("OpenClipboard failed: {e}")))?;
+            .map_err(|e| BezellError::Platform(format!("OpenClipboard failed: {e}")))?;
         let _ = EmptyClipboard();
 
         let hmem = GlobalAlloc(GMEM_MOVEABLE, byte_len).map_err(|e| {
             let _ = CloseClipboard();
-            NaphIsleError::Platform(format!("GlobalAlloc failed: {e}"))
+            BezellError::Platform(format!("GlobalAlloc failed: {e}"))
         })?;
 
         let dst = GlobalLock(hmem) as *mut u16;
         if dst.is_null() {
             let _ = GlobalFree(hmem);
             let _ = CloseClipboard();
-            return Err(NaphIsleError::Platform("GlobalLock returned null".into()));
+            return Err(BezellError::Platform("GlobalLock returned null".into()));
         }
         std::ptr::copy_nonoverlapping(wide.as_ptr(), dst, wide.len());
         let _ = GlobalUnlock(hmem);
@@ -265,7 +265,7 @@ pub fn write_text_to_windows_clipboard(text: &str) -> AppResult<()> {
         if SetClipboardData(CF_UNICODETEXT.0 as u32, HANDLE(hmem.0)).is_err() {
             let _ = GlobalFree(hmem);
             let _ = CloseClipboard();
-            return Err(NaphIsleError::Platform("SetClipboardData failed".into()));
+            return Err(BezellError::Platform("SetClipboardData failed".into()));
         }
         let _ = CloseClipboard();
         LAST_SELF_WRITE_SEQ.store(GetClipboardSequenceNumber(), Ordering::Relaxed);
@@ -293,11 +293,11 @@ pub fn write_image_file_to_windows_clipboard(png_path: &str) -> AppResult<()> {
 
     let bytes = std::fs::read(png_path)?;
     let img = image::load_from_memory_with_format(&bytes, ImageFormat::Png)
-        .map_err(|e| NaphIsleError::Platform(format!("PNG decode failed: {e}")))?
+        .map_err(|e| BezellError::Platform(format!("PNG decode failed: {e}")))?
         .to_rgba8();
     let (w, h) = img.dimensions();
     if w == 0 || h == 0 {
-        return Err(NaphIsleError::InvalidInput("Empty image".into()));
+        return Err(BezellError::InvalidInput("Empty image".into()));
     }
 
     let header_size = std::mem::size_of::<BITMAPINFOHEADER>();
@@ -317,19 +317,19 @@ pub fn write_image_file_to_windows_clipboard(png_path: &str) -> AppResult<()> {
 
     unsafe {
         OpenClipboard(None)
-            .map_err(|e| NaphIsleError::Platform(format!("OpenClipboard failed: {e}")))?;
+            .map_err(|e| BezellError::Platform(format!("OpenClipboard failed: {e}")))?;
         let _ = EmptyClipboard();
 
         let hmem = GlobalAlloc(GMEM_MOVEABLE, total_bytes).map_err(|e| {
             let _ = CloseClipboard();
-            NaphIsleError::Platform(format!("GlobalAlloc failed: {e}"))
+            BezellError::Platform(format!("GlobalAlloc failed: {e}"))
         })?;
 
         let ptr = GlobalLock(hmem) as *mut u8;
         if ptr.is_null() {
             let _ = GlobalFree(hmem);
             let _ = CloseClipboard();
-            return Err(NaphIsleError::Platform("GlobalLock returned null".into()));
+            return Err(BezellError::Platform("GlobalLock returned null".into()));
         }
 
         std::ptr::write(ptr as *mut BITMAPINFOHEADER, header);
@@ -353,7 +353,7 @@ pub fn write_image_file_to_windows_clipboard(png_path: &str) -> AppResult<()> {
         if SetClipboardData(CF_DIB.0 as u32, HANDLE(hmem.0)).is_err() {
             let _ = GlobalFree(hmem);
             let _ = CloseClipboard();
-            return Err(NaphIsleError::Platform("SetClipboardData CF_DIB failed".into()));
+            return Err(BezellError::Platform("SetClipboardData CF_DIB failed".into()));
         }
         let _ = CloseClipboard();
         LAST_SELF_WRITE_SEQ.store(GetClipboardSequenceNumber(), Ordering::Relaxed);
@@ -461,19 +461,19 @@ pub fn write_files_to_windows_clipboard(paths: &[String]) -> AppResult<()> {
 
     unsafe {
         OpenClipboard(None)
-            .map_err(|e| NaphIsleError::Platform(format!("OpenClipboard failed: {e}")))?;
+            .map_err(|e| BezellError::Platform(format!("OpenClipboard failed: {e}")))?;
         let _ = EmptyClipboard();
 
         let hmem = GlobalAlloc(GMEM_MOVEABLE, total_bytes).map_err(|e| {
             let _ = CloseClipboard();
-            NaphIsleError::Platform(format!("GlobalAlloc failed: {e}"))
+            BezellError::Platform(format!("GlobalAlloc failed: {e}"))
         })?;
 
         let ptr = GlobalLock(hmem) as *mut u8;
         if ptr.is_null() {
             let _ = GlobalFree(hmem);
             let _ = CloseClipboard();
-            return Err(NaphIsleError::Platform("GlobalLock returned null".into()));
+            return Err(BezellError::Platform("GlobalLock returned null".into()));
         }
         let header = DROPFILES {
             pFiles: header_size as u32,
@@ -491,7 +491,7 @@ pub fn write_files_to_windows_clipboard(paths: &[String]) -> AppResult<()> {
         if SetClipboardData(CF_HDROP.0 as u32, HANDLE(hmem.0)).is_err() {
             let _ = GlobalFree(hmem);
             let _ = CloseClipboard();
-            return Err(NaphIsleError::Platform("SetClipboardData CF_HDROP failed".into()));
+            return Err(BezellError::Platform("SetClipboardData CF_HDROP failed".into()));
         }
         let _ = CloseClipboard();
         LAST_SELF_WRITE_SEQ.store(GetClipboardSequenceNumber(), Ordering::Relaxed);

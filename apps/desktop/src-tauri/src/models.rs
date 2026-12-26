@@ -154,7 +154,7 @@ pub const DEFAULT_WIDGET_IDS: &[&str] = &[
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
-pub struct NaphIsleSettings {
+pub struct BezellSettings {
     pub shape: String,
     pub edge: String,
     pub size: String,
@@ -184,7 +184,7 @@ pub struct NaphIsleSettings {
     pub has_completed_first_launch: bool,
 }
 
-impl NaphIsleSettings {
+impl BezellSettings {
     /// Ensures newly introduced widgets are discovered by existing settings files
     /// without re-enabling widgets the user already explicitly disabled.
     pub fn normalize_widget_lists(&mut self) {
@@ -265,7 +265,7 @@ impl NaphIsleSettings {
     }
 }
 
-impl Default for NaphIsleSettings {
+impl Default for BezellSettings {
     fn default() -> Self {
         let widgets = DEFAULT_WIDGET_IDS
             .iter()

@@ -8,7 +8,7 @@ import {
   CpuIcon as Cpu,
   CloseIcon as X,
 } from "@solar-icons/react/bold-duotone";
-import type { SystemVitalsState } from "@naphisle/island-core";
+import type { SystemVitalsState } from "@bezell/island-core";
 
 export interface SystemVitalsWidgetProps {
   vitals: SystemVitalsState;

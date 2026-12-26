@@ -6,7 +6,7 @@ import type {
   SystemVitalsState,
   WeatherState,
   WidgetId,
-} from "@naphisle/island-core";
+} from "@bezell/island-core";
 
 export interface ResolvedIdleSlot {
   kind: Exclude<IdlePillSlotKind, "none">;

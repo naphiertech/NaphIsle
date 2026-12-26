@@ -9,7 +9,7 @@ import type {
   LiveHudEvent,
   MediaState,
   MonitorInfo,
-  NaphIsleSettings,
+  BezellSettings,
   NoteItem,
   NoteUpsert,
   PinnedFile,
@@ -25,9 +25,9 @@ import type {
 export interface IslandBackendAdapter {
   readonly mode: "desktop" | "simulator";
 
-  getSettings(): Promise<NaphIsleSettings>;
-  updateSettings(patch: Partial<NaphIsleSettings>): Promise<NaphIsleSettings>;
-  resetSettings?(): Promise<NaphIsleSettings>;
+  getSettings(): Promise<BezellSettings>;
+  updateSettings(patch: Partial<BezellSettings>): Promise<BezellSettings>;
+  resetSettings?(): Promise<BezellSettings>;
   getHotkeyStatus?(): Promise<HotkeyStatus>;
   getAppVersion?(): Promise<string>;
   checkForUpdates?(): Promise<UpdateCheckResult>;

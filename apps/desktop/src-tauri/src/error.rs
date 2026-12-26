@@ -2,7 +2,7 @@ use serde::Serialize;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
-pub enum NaphIsleError {
+pub enum BezellError {
     #[error("storage error: {0}")]
     Storage(#[from] rusqlite::Error),
 
@@ -22,7 +22,7 @@ pub enum NaphIsleError {
     NotFound(String),
 }
 
-impl Serialize for NaphIsleError {
+impl Serialize for BezellError {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: serde::Serializer,
@@ -31,4 +31,4 @@ impl Serialize for NaphIsleError {
     }
 }
 
-pub type AppResult<T> = Result<T, NaphIsleError>;
+pub type AppResult<T> = Result<T, BezellError>;

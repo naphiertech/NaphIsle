@@ -10,7 +10,7 @@ import {
   VolumeLoudIcon as Volume2,
   VolumeCrossIcon as VolumeX,
 } from "@solar-icons/react/bold-duotone";
-import type { AudioAppSession, AudioState } from "@naphisle/island-core";
+import type { AudioAppSession, AudioState } from "@bezell/island-core";
 import { Tooltip } from "../Tooltip";
 
 export interface VolumeMixerWidgetProps {

@@ -8,7 +8,7 @@ import { SettingsApp } from "./SettingsApp";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <MotionConfig reducedMotion="user">
-      <WindowErrorBoundary title="NaphIsle Settings">
+      <WindowErrorBoundary title="Bezell Settings">
         <SettingsApp />
       </WindowErrorBoundary>
     </MotionConfig>

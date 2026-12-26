@@ -20,7 +20,7 @@ export function ZenOverlayApp() {
     invoke<ZenOverlayPayload>("get_zen_overlay_state")
       .then(setPayload)
       .catch(() => {});
-    const p = listen<ZenOverlayPayload>("naphisle:zen-overlay", (e) => {
+    const p = listen<ZenOverlayPayload>("bezell:zen-overlay", (e) => {
       setPayload(e.payload);
     });
     return () => {

@@ -11,7 +11,7 @@ import {
   AddIcon as Plus,
   TrashBinTrashIcon as Trash2,
 } from "@solar-icons/react/bold-duotone";
-import type { PinnedFile } from "@naphisle/island-core";
+import type { PinnedFile } from "@bezell/island-core";
 import { formatFileSize } from "../time";
 import { Tooltip } from "../Tooltip";
 

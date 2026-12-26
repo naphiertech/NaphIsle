@@ -8,7 +8,7 @@ use tokio::net::TcpListener;
 use tokio::sync::{oneshot, Mutex};
 use uuid::Uuid;
 
-use crate::error::{AppResult, NaphIsleError};
+use crate::error::{AppResult, BezellError};
 use crate::models::{AgentPrompt, AgentPromptOption, AgentSession, CodingAgentsState};
 use crate::storage::now_millis;
 
@@ -458,10 +458,10 @@ where
 {
     let listener = TcpListener::bind("127.0.0.1:0")
         .await
-        .map_err(|e| NaphIsleError::Platform(format!("failed to bind agent bridge: {e}")))?;
+        .map_err(|e| BezellError::Platform(format!("failed to bind agent bridge: {e}")))?;
     let port = listener
         .local_addr()
-        .map_err(|e| NaphIsleError::Platform(e.to_string()))?
+        .map_err(|e| BezellError::Platform(e.to_string()))?
         .port();
 
     let snap = manager.set_bridge_port(port, &data_dir).await;
@@ -521,7 +521,7 @@ where
                         Err(e) => serde_json::json!({ "error": e.to_string() }).to_string(),
                     }
                 } else {
-                    serde_json::json!({ "status": "ok", "service": "naphisle-bridge" }).to_string()
+                    serde_json::json!({ "status": "ok", "service": "bezell-bridge" }).to_string()
                 };
 
                 let http = format!(
@@ -547,7 +547,7 @@ mod tests {
         assert!(mgr.snapshot().await.sessions.is_empty());
         assert!(mgr.snapshot().await.usage.is_empty());
 
-        let tmp = std::env::temp_dir().join(format!("naphisle-bridge-{}", Uuid::new_v4()));
+        let tmp = std::env::temp_dir().join(format!("bezell-bridge-{}", Uuid::new_v4()));
         std::fs::create_dir_all(&tmp).expect("tmp dir");
         let port = start_hook_bridge(Arc::clone(&mgr), tmp.clone(), |_| {}, |_| {})
             .await

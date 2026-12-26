@@ -944,7 +944,7 @@ pub fn fetch_lyrics_for_track(
 // ── WinHTTP HTTPS Client (GET + POST JSON, 2 MB cap, 8s receive timeout) ────
 
 pub(crate) const APP_USER_AGENT: &str =
-    concat!("NaphIsle/", env!("CARGO_PKG_VERSION"), " (https://naphisle.dev)");
+    concat!("Bezell/", env!("CARGO_PKG_VERSION"), " (https://bezell.dev)");
 
 pub(crate) fn winhttp_get_https(host: &str, path: &str) -> Option<(u32, String)> {
     winhttp_request_https("GET", host, path, None, None)

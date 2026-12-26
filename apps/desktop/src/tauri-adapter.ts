@@ -14,7 +14,7 @@ import type {
   LiveHudEvent,
   MediaState,
   MonitorInfo,
-  NaphIsleSettings,
+  BezellSettings,
   NoteItem,
   NoteUpsert,
   PinnedFile,
@@ -27,21 +27,21 @@ import type {
   VolumeHudEvent,
   WeatherCityResult,
   WeatherState,
-} from "@naphisle/island-core";
+} from "@bezell/island-core";
 
 export class TauriIslandAdapter implements IslandBackendAdapter {
   readonly mode = "desktop" as const;
 
-  getSettings(): Promise<NaphIsleSettings> {
-    return invoke<NaphIsleSettings>("get_settings");
+  getSettings(): Promise<BezellSettings> {
+    return invoke<BezellSettings>("get_settings");
   }
 
-  updateSettings(patch: Partial<NaphIsleSettings>): Promise<NaphIsleSettings> {
-    return invoke<NaphIsleSettings>("update_settings", { patch });
+  updateSettings(patch: Partial<BezellSettings>): Promise<BezellSettings> {
+    return invoke<BezellSettings>("update_settings", { patch });
   }
 
-  resetSettings(): Promise<NaphIsleSettings> {
-    return invoke<NaphIsleSettings>("reset_settings");
+  resetSettings(): Promise<BezellSettings> {
+    return invoke<BezellSettings>("reset_settings");
   }
 
   getHotkeyStatus(): Promise<HotkeyStatus> {
@@ -189,9 +189,9 @@ export class TauriIslandAdapter implements IslandBackendAdapter {
     notification?: Partial<InboxNotification>
   ): Promise<void> {
     return invoke("trigger_test_notification", {
-      title: notification?.title ?? "NaphIsle",
-      body: notification?.body ?? "Live notification test from NaphIsle",
-      appName: notification?.appName ?? "NaphIsle",
+      title: notification?.title ?? "Bezell",
+      body: notification?.body ?? "Live notification test from Bezell",
+      appName: notification?.appName ?? "Bezell",
     });
   }
 
@@ -367,71 +367,71 @@ export class TauriIslandAdapter implements IslandBackendAdapter {
 
   subscribe(listener: (event: IslandEvent) => void): () => void {
     const unsubs: Promise<UnlistenFn>[] = [
-      listen<NaphIsleSettings>("naphisle:settings", (e) =>
+      listen<BezellSettings>("bezell:settings", (e) =>
         listener({ type: "settings", payload: e.payload })
       ),
-      listen<MediaState>("naphisle:media", (e) =>
+      listen<MediaState>("bezell:media", (e) =>
         listener({ type: "media", payload: e.payload })
       ),
-      listen<AudioState>("naphisle:audio", (e) =>
+      listen<AudioState>("bezell:audio", (e) =>
         listener({ type: "audio", payload: e.payload })
       ),
-      listen<NoteItem[]>("naphisle:notes", (e) =>
+      listen<NoteItem[]>("bezell:notes", (e) =>
         listener({ type: "notes", payload: e.payload })
       ),
-      listen<InboxNotification[]>("naphisle:notifications", (e) =>
+      listen<InboxNotification[]>("bezell:notifications", (e) =>
         listener({ type: "notifications", payload: e.payload })
       ),
-      listen<InboxNotification>("naphisle:notification-banner", (e) =>
+      listen<InboxNotification>("bezell:notification-banner", (e) =>
         listener({ type: "notification-banner", payload: e.payload })
       ),
       listen<{ items: ClipboardItem[]; paused: boolean }>(
-        "naphisle:clipboard",
+        "bezell:clipboard",
         (e) => listener({ type: "clipboard", payload: e.payload })
       ),
-      listen<PinnedFile[]>("naphisle:files", (e) =>
+      listen<PinnedFile[]>("bezell:files", (e) =>
         listener({ type: "files", payload: e.payload })
       ),
-      listen<CodingAgentsState>("naphisle:agents", (e) =>
+      listen<CodingAgentsState>("bezell:agents", (e) =>
         listener({ type: "agents", payload: e.payload })
       ),
-      listen<PrivacyDotsState>("naphisle:privacy", (e) =>
+      listen<PrivacyDotsState>("bezell:privacy", (e) =>
         listener({ type: "privacy", payload: e.payload })
       ),
-      listen<VolumeHudEvent>("naphisle:volume-hud", (e) =>
+      listen<VolumeHudEvent>("bezell:volume-hud", (e) =>
         listener({ type: "volume-hud", payload: e.payload })
       ),
-      listen<LiveHudEvent>("naphisle:live-hud", (e) =>
+      listen<LiveHudEvent>("bezell:live-hud", (e) =>
         listener({ type: "live-hud", payload: e.payload })
       ),
-      listen<QuickControlsState>("naphisle:quick-controls", (e) =>
+      listen<QuickControlsState>("bezell:quick-controls", (e) =>
         listener({ type: "quick-controls", payload: e.payload })
       ),
-      listen<WeatherState>("naphisle:weather", (e) =>
+      listen<WeatherState>("bezell:weather", (e) =>
         listener({ type: "weather", payload: e.payload })
       ),
-      listen<SystemVitalsState>("naphisle:vitals", (e) =>
+      listen<SystemVitalsState>("bezell:vitals", (e) =>
         listener({ type: "vitals", payload: e.payload })
       ),
-      listen<AutoHideState>("naphisle:hide-state", (e) =>
+      listen<AutoHideState>("bezell:hide-state", (e) =>
         listener({ type: "hide-state", payload: e.payload })
       ),
-      listen<FileDragOverlayEvent>("naphisle:file-drag", (e) =>
+      listen<FileDragOverlayEvent>("bezell:file-drag", (e) =>
         listener({ type: "file-drag", payload: e.payload })
       ),
-      listen<boolean>("naphisle:fullscreen-hidden", (e) =>
+      listen<boolean>("bezell:fullscreen-hidden", (e) =>
         listener({ type: "fullscreen-hidden", payload: e.payload })
       ),
-      listen<void>("naphisle:toggle-expand-hotkey", () =>
+      listen<void>("bezell:toggle-expand-hotkey", () =>
         listener({ type: "toggle-expand-hotkey" })
       ),
-      listen<HotkeyStatus>("naphisle:hotkey-status", (e) =>
+      listen<HotkeyStatus>("bezell:hotkey-status", (e) =>
         listener({ type: "hotkey-status", payload: e.payload })
       ),
-      listen<UpdateInstallProgress>("naphisle:update-progress", (e) =>
+      listen<UpdateInstallProgress>("bezell:update-progress", (e) =>
         listener({ type: "update-progress", payload: e.payload })
       ),
-      listen<string>("naphisle:settings-section", (e) =>
+      listen<string>("bezell:settings-section", (e) =>
         listener({ type: "settings-section", payload: e.payload })
       ),
     ];

@@ -51,7 +51,7 @@ if ($hasPfx) {
     "http://timestamp.digicert.com"
   }
 
-  $pfxPath = Join-Path $tempRoot ("naphisle-signing-" + [Guid]::NewGuid().ToString("N") + ".pfx")
+  $pfxPath = Join-Path $tempRoot ("bezell-signing-" + [Guid]::NewGuid().ToString("N") + ".pfx")
   try {
     $certBytes = [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_BASE64.Trim())
     [System.IO.File]::WriteAllBytes($pfxPath, $certBytes)
@@ -83,7 +83,7 @@ if ($hasAzure) {
     "http://timestamp.acs.microsoft.com"
   }
 
-  $metadataPath = Join-Path $tempRoot ("naphisle-azure-signing-" + [Guid]::NewGuid().ToString("N") + ".json")
+  $metadataPath = Join-Path $tempRoot ("bezell-azure-signing-" + [Guid]::NewGuid().ToString("N") + ".json")
   try {
     $metadata = @{
       Endpoint               = $env:AZURE_TRUSTED_SIGNING_ENDPOINT.Trim()

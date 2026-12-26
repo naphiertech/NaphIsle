@@ -1,4 +1,4 @@
-NaphIsle Source-Available Personal Use License
+Bezell Source-Available Personal Use License
 
 Copyright (c) 2026 Naphier Awalie (https://github.com/naphiertech)
 All Rights Reserved.
@@ -10,12 +10,12 @@ contributions, subject to the following terms:
 
 1. Permitted Use
    You are granted a non-exclusive, revocable, non-transferable license to:
-   (a) Download and use official releases of NaphIsle free of charge for
+   (a) Download and use official releases of Bezell free of charge for
        personal, non-commercial use.
    (b) View, read, and audit the source code.
    (c) Clone and compile the Software locally solely for your own personal,
        non-commercial use.
-   (d) Fork the official repository (https://github.com/naphiertech/NaphIsle)
+   (d) Fork the official repository (https://github.com/naphiertech/Bezell)
        solely for the purpose of submitting Pull Requests or contributing
        bug fixes and improvements back to the official repository.
 
@@ -32,14 +32,14 @@ contributions, subject to the following terms:
        commercial distribution or competing products.
 
 3. Trademarks & Brand Assets
-   All rights, title, and interest in the "NaphIsle" name, logo, icons,
+   All rights, title, and interest in the "Bezell" name, logo, icons,
    screenshots, and brand identity remain the exclusive property of the
    copyright holder. Nothing in this license grants permission to use these
    marks.
 
 4. Contributions
    By submitting a Pull Request or contribution to the official repository,
-   you agree that your contribution may be incorporated into NaphIsle under
+   you agree that your contribution may be incorporated into Bezell under
    this license.
 
 5. Disclaimer of Warranty & Limitation of Liability

@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-  Optional helper to register a local Windows Sparse Package identity for NaphIsle
+  Optional helper to register a local Windows Sparse Package identity for Bezell
   so Windows allows WinRT UserNotificationListener to mirror real system toasts
-  (Discord, Outlook, Teams, Phone Link, Chrome, etc.) into the NaphIsle Inbox.
+  (Discord, Outlook, Teams, Phone Link, Chrome, etc.) into the Bezell Inbox.
 
 .DESCRIPTION
   Windows restricts UserNotificationListener to apps with Package Identity.
   Run this script once from an elevated PowerShell prompt if you want real
-  Action Center mirroring on an unpackaged local build of naphisle.exe.
+  Action Center mirroring on an unpackaged local build of bezell.exe.
 #>
 param(
   [string]$ExeDir = (Resolve-Path (Join-Path $PSScriptRoot "..\src-tauri\target\release")).Path
@@ -15,7 +15,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$pkgDir = Join-Path $env:LOCALAPPDATA "NaphIsle\sparse-pkg"
+$pkgDir = Join-Path $env:LOCALAPPDATA "Bezell\sparse-pkg"
 New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
 
 $manifest = @"
@@ -26,10 +26,10 @@ $manifest = @"
   xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap uap10 rescap">
-  <Identity Name="NaphIsle.Desktop" Publisher="CN=NaphIsleLocalDev" Version="1.0.0.0" />
+  <Identity Name="Bezell.Desktop" Publisher="CN=BezellLocalDev" Version="1.0.0.0" />
   <Properties>
-    <DisplayName>NaphIsle</DisplayName>
-    <PublisherDisplayName>NaphIsle</PublisherDisplayName>
+    <DisplayName>Bezell</DisplayName>
+    <PublisherDisplayName>Bezell</PublisherDisplayName>
     <Logo>icon.png</Logo>
     <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
   </Properties>
@@ -44,8 +44,8 @@ $manifest = @"
     <uap:Capability Name="userNotificationListener" />
   </Capabilities>
   <Applications>
-    <Application Id="NaphIsle" Executable="naphisle.exe" uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="win32App">
-      <uap:VisualElements DisplayName="NaphIsle" Description="Liquid Dynamic Island utility for Windows" Square150x150Logo="icon.png" Square44x44Logo="icon.png" BackgroundColor="#0a0a0a" />
+    <Application Id="Bezell" Executable="bezell.exe" uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="win32App">
+      <uap:VisualElements DisplayName="Bezell" Description="Liquid Dynamic Island utility for Windows" Square150x150Logo="icon.png" Square44x44Logo="icon.png" BackgroundColor="#0a0a0a" />
     </Application>
   </Applications>
 </Package>
@@ -59,6 +59,6 @@ if (Test-Path $iconSrc) {
 $manifestPath = Join-Path $pkgDir "AppxManifest.xml"
 Set-Content -Path $manifestPath -Value $manifest -Encoding UTF8
 
-Write-Host "Registering NaphIsle Sparse Package pointing to: $ExeDir"
+Write-Host "Registering Bezell Sparse Package pointing to: $ExeDir"
 Add-AppxPackage -Register $manifestPath -ExternalLocation $ExeDir
-Write-Host "Done! Relaunch naphisle.exe from Start Menu or $ExeDir to enable Windows Action Center toast mirroring."
+Write-Host "Done! Relaunch bezell.exe from Start Menu or $ExeDir to enable Windows Action Center toast mirroring."

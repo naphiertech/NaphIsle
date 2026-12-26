@@ -12,7 +12,7 @@ import {
   RestartIcon as RotateCcw,
   SettingsIcon as Settings,
 } from "@solar-icons/react/bold-duotone";
-import type { FocusSettings, FocusTimerState } from "@naphisle/island-core";
+import type { FocusSettings, FocusTimerState } from "@bezell/island-core";
 import { formatDuration, formatStopwatch } from "../time";
 import { islandAudio } from "../sound";
 import { LIQUID_PILL_SPRING } from "../motion";

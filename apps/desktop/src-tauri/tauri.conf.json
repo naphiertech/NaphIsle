@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "NaphIsle",
+  "productName": "Bezell",
   "version": "1.0.0",
-  "identifier": "dev.naphisle.desktop",
+  "identifier": "dev.bezell.desktop",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "island",
-        "title": "NaphIsle",
+        "title": "Bezell",
         "url": "index.html",
         "width": 640,
         "height": 340,
@@ -56,7 +56,7 @@
         "installerHooks": "nsis/hooks.nsh"
       },
       "wix": {
-        "upgradeCode": "c4cbc743-144e-56a9-a4ae-d18a55ad402f",
+        "upgradeCode": "472d8624-ca49-5ddb-9300-49d4716fd8ce",
         "bannerPath": "icons/wix-banner.bmp",
         "dialogImagePath": "icons/wix-dialog.bmp"
       }
@@ -66,7 +66,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM1NDE1RkM3MzRDQUY3NjEKUldSaDk4bzB4MTlCeGZRRG56T3lLVlN4NjZXRVJBVlBLOVNNUVNXcDVLN1VsbERsYkdhREFUejgK",
       "endpoints": [
-        "https://github.com/naphiertech/NaphIsle/releases/latest/download/latest.json"
+        "https://github.com/naphiertech/Bezell/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

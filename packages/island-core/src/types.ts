@@ -106,7 +106,7 @@ export interface WeatherSettings {
   showInClosedPill: boolean;
 }
 
-export interface NaphIsleSettings {
+export interface BezellSettings {
   shape: IslandShape;
   edge: IslandEdge;
   size: IslandSize;
@@ -512,7 +512,7 @@ export interface FocusTimerState {
 }
 
 export type IslandEvent =
-  | { type: "settings"; payload: NaphIsleSettings }
+  | { type: "settings"; payload: BezellSettings }
   | { type: "media"; payload: MediaState }
   | { type: "audio"; payload: AudioState }
   | { type: "notes"; payload: NoteItem[] }

@@ -15,7 +15,7 @@ test("returns unpublished state for null, undefined, and blank version strings",
     assert.equal(assets.msiUrl, null);
     assert.equal(assets.checksumsUrl, null);
     assert.equal(assets.verifyCommand, null);
-    assert.equal(assets.releaseUrl, "https://github.com/naphiertech/NaphIsle/releases");
+    assert.equal(assets.releaseUrl, "https://github.com/naphiertech/Bezell/releases");
   }
 });
 
@@ -25,28 +25,28 @@ test("returns exact Tauri v2 Windows filenames, GitHub release URLs, and PowerSh
   assert.equal(assets.published, true);
   assert.equal(assets.version, "1.0.0");
   assert.equal(assets.tag, "v1.0.0");
-  assert.equal(assets.exeFilename, "NaphIsle_1.0.0_x64-setup.exe");
-  assert.equal(assets.msiFilename, "NaphIsle_1.0.0_x64_en-US.msi");
+  assert.equal(assets.exeFilename, "Bezell_1.0.0_x64-setup.exe");
+  assert.equal(assets.msiFilename, "Bezell_1.0.0_x64_en-US.msi");
   assert.equal(assets.checksumsFilename, "SHA256SUMS.txt");
   assert.equal(
     assets.exeUrl,
-    "https://github.com/naphiertech/NaphIsle/releases/download/v1.0.0/NaphIsle_1.0.0_x64-setup.exe",
+    "https://github.com/naphiertech/Bezell/releases/download/v1.0.0/Bezell_1.0.0_x64-setup.exe",
   );
   assert.equal(
     assets.msiUrl,
-    "https://github.com/naphiertech/NaphIsle/releases/download/v1.0.0/NaphIsle_1.0.0_x64_en-US.msi",
+    "https://github.com/naphiertech/Bezell/releases/download/v1.0.0/Bezell_1.0.0_x64_en-US.msi",
   );
   assert.equal(
     assets.checksumsUrl,
-    "https://github.com/naphiertech/NaphIsle/releases/download/v1.0.0/SHA256SUMS.txt",
+    "https://github.com/naphiertech/Bezell/releases/download/v1.0.0/SHA256SUMS.txt",
   );
   assert.equal(
     assets.releaseUrl,
-    "https://github.com/naphiertech/NaphIsle/releases/tag/v1.0.0",
+    "https://github.com/naphiertech/Bezell/releases/tag/v1.0.0",
   );
   assert.equal(
     assets.verifyCommand,
-    "Get-FileHash .\\NaphIsle_1.0.0_x64-setup.exe -Algorithm SHA256",
+    "Get-FileHash .\\Bezell_1.0.0_x64-setup.exe -Algorithm SHA256",
   );
 });
 
@@ -82,26 +82,26 @@ test("rejects invalid, partial, or unsafe version strings as unpublished", () =>
 });
 
 test("uses custom repoUrl and strips trailing slashes cleanly", () => {
-  const published = getReleaseAssets("v2.3.4", "https://github.com/example/NaphIsle///");
+  const published = getReleaseAssets("v2.3.4", "https://github.com/example/Bezell///");
   assert.equal(published.published, true);
   assert.equal(
     published.exeUrl,
-    "https://github.com/example/NaphIsle/releases/download/v2.3.4/NaphIsle_2.3.4_x64-setup.exe",
+    "https://github.com/example/Bezell/releases/download/v2.3.4/Bezell_2.3.4_x64-setup.exe",
   );
   assert.equal(
     published.msiUrl,
-    "https://github.com/example/NaphIsle/releases/download/v2.3.4/NaphIsle_2.3.4_x64_en-US.msi",
+    "https://github.com/example/Bezell/releases/download/v2.3.4/Bezell_2.3.4_x64_en-US.msi",
   );
   assert.equal(
     published.checksumsUrl,
-    "https://github.com/example/NaphIsle/releases/download/v2.3.4/SHA256SUMS.txt",
+    "https://github.com/example/Bezell/releases/download/v2.3.4/SHA256SUMS.txt",
   );
   assert.equal(
     published.releaseUrl,
-    "https://github.com/example/NaphIsle/releases/tag/v2.3.4",
+    "https://github.com/example/Bezell/releases/tag/v2.3.4",
   );
 
-  const unpublished = getReleaseAssets(null, "https://github.com/example/NaphIsle/");
+  const unpublished = getReleaseAssets(null, "https://github.com/example/Bezell/");
   assert.equal(unpublished.published, false);
-  assert.equal(unpublished.releaseUrl, "https://github.com/example/NaphIsle/releases");
+  assert.equal(unpublished.releaseUrl, "https://github.com/example/Bezell/releases");
 });

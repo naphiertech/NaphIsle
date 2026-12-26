@@ -3,13 +3,13 @@ import ReactDOM from "react-dom/client";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { MotionConfig, motion } from "framer-motion";
-import type { AutoHideState, NaphIsleSettings, WidgetId } from "@naphisle/island-core";
-import { DEFAULT_SETTINGS } from "@naphisle/island-core";
+import type { AutoHideState, BezellSettings, WidgetId } from "@bezell/island-core";
+import { DEFAULT_SETTINGS } from "@bezell/island-core";
 import {
   IslandShell,
   LIQUID_ISLAND_SPRING,
   crispTransformTemplate,
-} from "@naphisle/island-ui";
+} from "@bezell/island-ui";
 import { TauriIslandAdapter } from "./tauri-adapter";
 import "./styles.css";
 
@@ -17,7 +17,7 @@ function DesktopIslandApp() {
   const adapter = useMemo(() => new TauriIslandAdapter(), []);
   const [expanded, setExpanded] = useState(false);
   const [activeWidget, setActiveWidget] = useState<WidgetId>("clock");
-  const [settings, setSettings] = useState<NaphIsleSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<BezellSettings>(DEFAULT_SETTINGS);
   const [hideState, setHideState] = useState<AutoHideState>({
     mode: "visible",
     focusAssistQuiet: false,
@@ -68,7 +68,7 @@ function DesktopIslandApp() {
       }
     });
 
-    const unlistenEdge = listen<boolean>("naphisle:edge-revealed", (e) => {
+    const unlistenEdge = listen<boolean>("bezell:edge-revealed", (e) => {
       setEdgeRevealed(e.payload);
     });
 
@@ -219,7 +219,7 @@ function DesktopIslandApp() {
             }}
             className="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[#ff7b72] hover:bg-white/10"
           >
-            Quit NaphIsle
+            Quit Bezell
           </button>
         </div>
       )}

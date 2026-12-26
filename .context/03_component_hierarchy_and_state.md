@@ -8,7 +8,7 @@ Central stateful shell shared by desktop and web simulator.
   2. `banner` (incoming Inbox notification peek) → dynamic 1/2/3-line width (`328–468px`)
   3. `controls.eyedropperActive` → live `#HEX` swatch pill (`228×36`)
   4. `liveHud` (Volume, Brightness, Power, Bluetooth, Lock Key, Focus Complete, Privacy sentence, Color Picked)
-  5. `welcomePeek` (one-time calm first-launch desktop welcome pill: `"NaphIsle is ready · <hotkey> or hover"`, auto-clears after ~5.5s or on hover/click/expand, never triggers in web simulator or upgraded installs)
+  5. `welcomePeek` (one-time calm first-launch desktop welcome pill: `"Bezell is ready · <hotkey> or hover"`, auto-clears after ~5.5s or on hover/click/expand, never triggers in web simulator or upgraded installs)
   6. Active `media.isPlaying || focusTimer.running` → track marquee/EQ or live countdown
   7. Idle customizable slots (`resolveIdlePillSlots`) → balanced pair, snug centered single, or minimal blank pill
 - **Expanded Mode:**

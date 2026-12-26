@@ -1,6 +1,6 @@
-const DEFAULT_GITHUB_REPO_URL = "https://github.com/naphiertech/NaphIsle";
+const DEFAULT_GITHUB_REPO_URL = "https://github.com/naphiertech/Bezell";
 const DEFAULT_GITHUB_OWNER = "naphiertech";
-const DEFAULT_GITHUB_REPO = "NaphIsle";
+const DEFAULT_GITHUB_REPO = "Bezell";
 const CHECKSUMS_FILENAME = "SHA256SUMS.txt" as const;
 
 const SEMVER_PATTERN =
@@ -154,8 +154,8 @@ export function parseGitHubReleasesPayload(
 
     const tag = `v${version}`;
     const downloadBase = `${normalizedRepo}/releases/download/${tag}`;
-    const defaultExeName = `NaphIsle_${version}_x64-setup.exe`;
-    const defaultMsiName = `NaphIsle_${version}_x64_en-US.msi`;
+    const defaultExeName = `Bezell_${version}_x64-setup.exe`;
+    const defaultMsiName = `Bezell_${version}_x64_en-US.msi`;
 
     const assets = Array.isArray(rel.assets) ? (rel.assets as RawGitHubAsset[]) : [];
     const exeAsset = assets.find(
@@ -201,7 +201,7 @@ export function parseGitHubReleasesPayload(
     const rawHeadline =
       typeof rel.name === "string" && rel.name.trim().length > 0
         ? stripInlineMarkdownAndHtml(rel.name)
-        : `NaphIsle ${tag}`;
+        : `Bezell ${tag}`;
 
     const highlights = extractHighlightsFromReleaseBody(
       typeof rel.body === "string" ? rel.body : "",
@@ -244,7 +244,7 @@ export async function fetchPublishedGitHubReleases({
       {
         headers: {
           Accept: "application/vnd.github+json",
-          "User-Agent": "NaphIsle-Web/1.0",
+          "User-Agent": "Bezell-Web/1.0",
           "X-GitHub-Api-Version": "2022-11-28",
         },
         next: { revalidate: revalidateSeconds },

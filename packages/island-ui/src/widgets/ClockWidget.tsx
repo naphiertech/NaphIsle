@@ -7,7 +7,7 @@ import {
   SettingsIcon as Settings,
   SunIcon as Sun,
 } from "@solar-icons/react/bold-duotone";
-import type { ClockTimeFormat, WorldClockCity } from "@naphisle/island-core";
+import type { ClockTimeFormat, WorldClockCity } from "@bezell/island-core";
 import { resolveUse24Hour } from "../idle-pill";
 import {
   CLOCK_CITY_VARIANTS,

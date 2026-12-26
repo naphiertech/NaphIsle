@@ -10,7 +10,7 @@ import {
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How NaphIsle handles your data on Windows and on the web — 100% local SQLite storage, zero accounts, zero telemetry, and transparent optional network lookups.",
+    "How Bezell handles your data on Windows and on the web — 100% local SQLite storage, zero accounts, zero telemetry, and transparent optional network lookups.",
   alternates: {
     canonical: "/privacy",
   },
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
         Your PC stays yours.
       </h1>
       <p className="mt-4 text-[17px] leading-relaxed text-ink-2">
-        NaphIsle is built local-first in Rust with no accounts, no analytics,
+        Bezell is built local-first in Rust with no accounts, no analytics,
         and no cloud database. Every claim below can be verified directly in the{" "}
         <a
           href={GITHUB_REPO_URL}
@@ -91,7 +91,7 @@ export default function PrivacyPage() {
           },
           {
             title: "Local SQLite only",
-            body: "Notes, clipboard, inbox, and settings stay inside %LOCALAPPDATA%\\NaphIsle.",
+            body: "Notes, clipboard, inbox, and settings stay inside %LOCALAPPDATA%\\Bezell.",
           },
         ].map((card) => (
           <div
@@ -114,14 +114,14 @@ export default function PrivacyPage() {
           1. Desktop app — what stays 100% local
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">
-          All personal data generated or displayed by NaphIsle is saved solely
+          All personal data generated or displayed by Bezell is saved solely
           inside your Windows user profile folder at{" "}
           <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[13px] text-ink">
-            %LOCALAPPDATA%\NaphIsle
+            %LOCALAPPDATA%\Bezell
           </code>{" "}
           (specifically{" "}
           <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[13px] text-ink">
-            naphisle.db
+            bezell.db
           </code>{" "}
           and{" "}
           <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[13px] text-ink">
@@ -149,8 +149,8 @@ export default function PrivacyPage() {
           2. Desktop app — optional keyless network requests
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">
-          NaphIsle runs with zero background telemetry or license checks. The
-          only outbound network calls NaphIsle makes are explicit, optional,
+          Bezell runs with zero background telemetry or license checks. The
+          only outbound network calls Bezell makes are explicit, optional,
           keyless lookups for three opt-in features:
         </p>
         <div className="space-y-3">
@@ -160,7 +160,7 @@ export default function PrivacyPage() {
             </h3>
             <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">
               When you configure a city in Weather or enable the Weather idle
-              slot, NaphIsle queries the keyless Open-Meteo API for current
+              slot, Bezell queries the keyless Open-Meteo API for current
               conditions and a 5-hour forecast (cached locally for 15 minutes).
               An IP-based approximate city lookup is triggered{" "}
               <strong className="font-semibold text-ink">only</strong> when you
@@ -174,7 +174,7 @@ export default function PrivacyPage() {
             </h3>
             <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">
               When Now Playing detects an active media track and lyrics aren&apos;t
-              cached yet, NaphIsle sends only the track title, artist, and
+              cached yet, Bezell sends only the track title, artist, and
               duration to public keyless lyrics providers and caches the result
               in your local SQLite database.
             </p>
@@ -186,7 +186,7 @@ export default function PrivacyPage() {
             </h3>
             <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">
               Only when you explicitly click <em>Check for Updates</em> in the
-              system tray or <em>Settings → Privacy &amp; Data</em>, NaphIsle
+              system tray or <em>Settings → Privacy &amp; Data</em>, Bezell
               performs a single read-only request to GitHub&apos;s public
               Releases API to compare the latest version tag. No automatic
               background update checks run on startup or timers.
@@ -216,7 +216,7 @@ export default function PrivacyPage() {
           3. Windows permissions &amp; OS signals
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">
-          Here is every Windows subsystem NaphIsle reads locally — and the hard
+          Here is every Windows subsystem Bezell reads locally — and the hard
           boundaries it never crosses:
         </p>
 
@@ -266,7 +266,7 @@ export default function PrivacyPage() {
             validates your report and submits only the fields you enter through
             our server route to create a public GitHub Issue on{" "}
             <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[13px] text-ink">
-              naphiertech/NaphIsle
+              naphiertech/Bezell
             </code>{" "}
             (governed by GitHub&apos;s Privacy Statement). Your IP address is
             used transiently in memory only for spam rate-limiting (3
@@ -287,10 +287,10 @@ export default function PrivacyPage() {
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">
           You can clear clipboard items, notifications, notes, pinned files, or
-          reset settings directly inside NaphIsle (<em>Settings → Privacy &amp;
+          reset settings directly inside Bezell (<em>Settings → Privacy &amp;
           Data</em>), or delete{" "}
           <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[13px] text-ink">
-            %LOCALAPPDATA%\NaphIsle
+            %LOCALAPPDATA%\Bezell
           </code>{" "}
           at any time to permanently erase all local data.
         </p>

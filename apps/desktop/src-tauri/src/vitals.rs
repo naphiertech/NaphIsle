@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::time::Instant;
 
-use crate::error::{AppResult, NaphIsleError};
+use crate::error::{AppResult, BezellError};
 use crate::live_huds::read_power_snapshot;
 use crate::models::{SystemVitalsState, VitalsProcess};
 use crate::storage::now_millis;
@@ -23,7 +23,7 @@ const PROTECTED_PROCESS_NAMES: &[&str] = &[
     "svchost.exe",
     "fontdrvhost.exe",
     "memory compression",
-    "naphisle.exe",
+    "bezell.exe",
 ];
 
 pub fn is_terminatable_pid(pid: u32, own_pid: u32, process_name: &str) -> bool {
@@ -476,8 +476,8 @@ pub fn terminate_process_safe(pid: u32) -> AppResult<()> {
 
     let own_pid = std::process::id();
     if pid <= 4 || pid == own_pid {
-        return Err(NaphIsleError::InvalidInput(
-            "Cannot terminate protected system or NaphIsle process".into(),
+        return Err(BezellError::InvalidInput(
+            "Cannot terminate protected system or Bezell process".into(),
         ));
     }
 
@@ -502,17 +502,17 @@ pub fn terminate_process_safe(pid: u32) -> AppResult<()> {
             };
             let _ = CloseHandle(query_h);
             if !name.is_empty() && !is_terminatable_pid(pid, own_pid, &name) {
-                return Err(NaphIsleError::InvalidInput(format!(
+                return Err(BezellError::InvalidInput(format!(
                     "{name} is a protected system process"
                 )));
             }
         }
 
         let handle = OpenProcess(PROCESS_TERMINATE, false, pid)
-            .map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+            .map_err(|e| BezellError::Platform(e.to_string()))?;
         let res = TerminateProcess(handle, 1);
         let _ = CloseHandle(handle);
-        res.map_err(|e| NaphIsleError::Platform(e.to_string()))?;
+        res.map_err(|e| BezellError::Platform(e.to_string()))?;
     }
     Ok(())
 }
@@ -549,7 +549,7 @@ mod tests {
     fn protected_pid_guard_blocks_system_and_self() {
         assert!(!is_terminatable_pid(0, 9999, "System Idle Process"));
         assert!(!is_terminatable_pid(4, 9999, "System"));
-        assert!(!is_terminatable_pid(9999, 9999, "naphisle.exe"));
+        assert!(!is_terminatable_pid(9999, 9999, "bezell.exe"));
         assert!(!is_terminatable_pid(512, 9999, "csrss.exe"));
         assert!(!is_terminatable_pid(800, 9999, "Explorer.EXE"));
         assert!(is_terminatable_pid(4242, 9999, "chrome.exe"));

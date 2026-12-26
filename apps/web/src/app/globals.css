@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@naphisle/island-ui/tokens.css";
+@import "@bezell/island-ui/tokens.css";
 @source "../../../../packages/island-ui/src/**/*.{ts,tsx}";
 
 @theme {

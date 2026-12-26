@@ -6,7 +6,7 @@ pub struct InstanceGuard {
 #[cfg(not(windows))]
 pub struct InstanceGuard;
 
-pub const APP_INSTANCE_LOCK_NAME: &str = "Local\\NaphIsle.SingleInstance";
+pub const APP_INSTANCE_LOCK_NAME: &str = "Local\\Bezell.SingleInstance";
 
 impl InstanceGuard {
     #[cfg(windows)]
@@ -58,7 +58,7 @@ mod tests {
 
     #[test]
     fn acquires_once_blocks_duplicate_and_releases_on_drop() {
-        let name = format!("Local\\NaphIsle.Test.{}", Uuid::new_v4());
+        let name = format!("Local\\Bezell.Test.{}", Uuid::new_v4());
 
         let first = InstanceGuard::try_acquire(&name);
         assert!(first.is_some(), "first instance must acquire lock");

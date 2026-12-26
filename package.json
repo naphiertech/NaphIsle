@@ -1,13 +1,13 @@
 {
-  "name": "naphisle",
+  "name": "bezell",
   "private": true,
   "version": "1.0.0",
   "packageManager": "pnpm@11.1.3",
   "scripts": {
-    "dev:web": "pnpm --filter @naphisle/web dev",
-    "dev:desktop": "pnpm --filter @naphisle/desktop tauri dev",
-    "build:web": "pnpm --filter @naphisle/web build",
-    "build:desktop": "pnpm --filter @naphisle/desktop tauri build",
+    "dev:web": "pnpm --filter @bezell/web dev",
+    "dev:desktop": "pnpm --filter @bezell/desktop tauri dev",
+    "build:web": "pnpm --filter @bezell/web build",
+    "build:desktop": "pnpm --filter @bezell/desktop tauri build",
     "typecheck": "pnpm -r typecheck",
     "test:node": "node --test packages/island-ui/peek-policy.test.mjs apps/web/src/lib/feedback-validation.test.mjs apps/web/src/lib/feedback-rate-limit.test.mjs apps/web/src/lib/release.test.mjs apps/web/src/lib/github-releases.test.mjs scripts/verify-installer-assets.test.mjs scripts/verify-release-version.test.mjs scripts/verify-workflows.test.mjs scripts/bump-version.test.mjs",
     "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",

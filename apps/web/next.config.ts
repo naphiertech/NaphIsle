@@ -13,7 +13,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  transpilePackages: ["@naphisle/island-core", "@naphisle/island-ui"],
+  transpilePackages: ["@bezell/island-core", "@bezell/island-ui"],
   outputFileTracingRoot: path.join(__dirname, "../.."),
   async headers() {
     return [

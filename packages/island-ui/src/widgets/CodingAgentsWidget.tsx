@@ -6,7 +6,7 @@ import {
   SquareArrowRightUpIcon as ExternalLink,
   SendSquareIcon as Send,
 } from "@solar-icons/react/bold-duotone";
-import type { AgentPromptResponse, CodingAgentsState } from "@naphisle/island-core";
+import type { AgentPromptResponse, CodingAgentsState } from "@bezell/island-core";
 import { formatDuration } from "../time";
 import { LIQUID_PILL_SPRING } from "../motion";
 

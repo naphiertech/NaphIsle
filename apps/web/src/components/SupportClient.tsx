@@ -54,22 +54,22 @@ const FAQ_CATEGORIES: readonly FaqCategory[] = [
 const FAQS: readonly FaqItem[] = [
   {
     category: "Getting Started",
-    q: "What is NaphIsle?",
-    a: "NaphIsle is a free, source-available Dynamic Island–style utility for Windows 10 and 11 built natively in Rust (Tauri v2). It anchors quietly to any screen edge and expands with 360Hz+ liquid spring physics to give you 12 local-first widgets — Clock, Now Playing with synced lyrics & Cross-Source Media Switching, Focus Timer, Notes, Inbox, Clipboard, Volume Mixer, Quick Controls & Color Eyedropper, Keyless Weather, System Vitals, Coding Agents, and a drag-and-drop Files shelf — plus closed-pill Windows Live HUDs.",
+    q: "What is Bezell?",
+    a: "Bezell is a free, source-available Dynamic Island–style utility for Windows 10 and 11 built natively in Rust (Tauri v2). It anchors quietly to any screen edge and expands with 360Hz+ liquid spring physics to give you 12 local-first widgets — Clock, Now Playing with synced lyrics & Cross-Source Media Switching, Focus Timer, Notes, Inbox, Clipboard, Volume Mixer, Quick Controls & Color Eyedropper, Keyless Weather, System Vitals, Coding Agents, and a drag-and-drop Files shelf — plus closed-pill Windows Live HUDs.",
   },
   {
     category: "Privacy & License",
-    q: "Is NaphIsle really free with no subscription or account?",
+    q: "Is Bezell really free with no subscription or account?",
     a: (
       <>
-        Yes. NaphIsle is 100% free forever for personal use with no trial timer,
+        Yes. Bezell is 100% free forever for personal use with no trial timer,
         no account system, no analytics, and no paywall. Every line of source
         code is publicly readable on GitHub under the{" "}
         <Link
           href="/terms"
           className="font-medium text-ink underline decoration-black/25 underline-offset-4 hover:decoration-black"
         >
-          NaphIsle Source-Available Personal Use License
+          Bezell Source-Available Personal Use License
         </Link>
         .
       </>
@@ -83,27 +83,27 @@ const FAQS: readonly FaqItem[] = [
   {
     category: "Features & HUDs",
     q: "How does auto-hide behave over maximized windows and fullscreen games?",
-    a: "NaphIsle uses tiered Win32 DWM & notification-state detection. Over maximized windows, it collapses quietly into a thin edge sensor and peeks down smoothly whenever an alert arrives (Caps/Num Lock, Bluetooth battery, power, media switches, notifications, or camera/mic activity) without stealing window focus. Over fullscreen games, videos, or Windows Focus Assist, it stays tucked away whenever the cursor is hidden. You can adjust the hide delay in Settings → Behavior & Hotkey.",
+    a: "Bezell uses tiered Win32 DWM & notification-state detection. Over maximized windows, it collapses quietly into a thin edge sensor and peeks down smoothly whenever an alert arrives (Caps/Num Lock, Bluetooth battery, power, media switches, notifications, or camera/mic activity) without stealing window focus. Over fullscreen games, videos, or Windows Focus Assist, it stays tucked away whenever the cursor is hidden. You can adjust the hide delay in Settings → Behavior & Hotkey.",
   },
   {
     category: "Getting Started",
-    q: "Can I move NaphIsle to another edge, use a floating pill, or toggle it with a shortcut?",
+    q: "Can I move Bezell to another edge, use a floating pill, or toggle it with a shortcut?",
     a: "Yes. In Settings → Appearance & Idle you can switch between Notch and Floating shapes, dock to Top, Bottom, Left, or Right edges, choose Standard, Wide, or Tall sizes, pick any connected monitor, and customize colors. Press Alt+Shift+N (rebindable in Settings → Behavior & Hotkey) or left-click the system tray icon to expand or collapse from anywhere. Right-click the tray icon for Keep Awake, Pause Clipboard, Start with Windows, Position & Shape, and Re-anchor Island.",
   },
   {
     category: "Features & HUDs",
     q: "How do Cross-Source Media Switching and synced lyrics work?",
-    a: "NaphIsle monitors every active Windows SMTC media session at once. When multiple desktop or browser players (such as Spotify, YouTube Music, Chrome, Edge, or VLC) are active, clickable source pills appear at the top of Now Playing so you can switch playback controls without leaving your window. Synced lyrics resolve automatically via LRCLIB, YouTube Music timed lyrics, and lyrics.ovh with zero API keys and cache locally in SQLite.",
+    a: "Bezell monitors every active Windows SMTC media session at once. When multiple desktop or browser players (such as Spotify, YouTube Music, Chrome, Edge, or VLC) are active, clickable source pills appear at the top of Now Playing so you can switch playback controls without leaving your window. Synced lyrics resolve automatically via LRCLIB, YouTube Music timed lyrics, and lyrics.ovh with zero API keys and cache locally in SQLite.",
   },
   {
     category: "Privacy & License",
     q: "How do Camera & Microphone privacy alerts work?",
-    a: "NaphIsle reads Windows' local CapabilityAccessManager registry state only — it never opens, captures, or records your microphone or camera. When an app or browser meeting tab (such as Google Meet, Zoom, or Discord) activates your mic or webcam, the island identifies the active app and displays a live privacy indicator. You can silence trusted apps anytime under Settings → Privacy & Data.",
+    a: "Bezell reads Windows' local CapabilityAccessManager registry state only — it never opens, captures, or records your microphone or camera. When an app or browser meeting tab (such as Google Meet, Zoom, or Discord) activates your mic or webcam, the island identifies the active app and displays a live privacy indicator. You can silence trusted apps anytime under Settings → Privacy & Data.",
   },
   {
     category: "Features & HUDs",
     q: "How does the drag-and-drop Files shelf work?",
-    a: "Drag any file toward the screen edge where NaphIsle is docked to wake the island with a drop prompt and pin it as a lightweight local path reference (files are never copied or uploaded). You can also drag pinned files back out of the island directly into browsers, chat apps, or File Explorer using native Windows OLE drag-and-drop.",
+    a: "Drag any file toward the screen edge where Bezell is docked to wake the island with a drop prompt and pin it as a lightweight local path reference (files are never copied or uploaded). You can also drag pinned files back out of the island directly into browsers, chat apps, or File Explorer using native Windows OLE drag-and-drop.",
   },
   {
     category: "Getting Started",
@@ -112,13 +112,13 @@ const FAQS: readonly FaqItem[] = [
   },
   {
     category: "Privacy & License",
-    q: "Where is my data saved, and does NaphIsle make any network requests?",
+    q: "Where is my data saved, and does Bezell make any network requests?",
     a: (
       <>
         All notes, clipboard history, notifications, pinned file paths, and
         settings are stored exclusively in{" "}
         <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[12.5px] text-ink">
-          %LOCALAPPDATA%\NaphIsle
+          %LOCALAPPDATA%\Bezell
         </code>{" "}
         (SQLite + JSON). The only outbound network calls are optional, keyless
         lookups when you use Weather (Open-Meteo) or Now Playing synced lyrics —
@@ -135,10 +135,10 @@ const FAQS: readonly FaqItem[] = [
   },
   {
     category: "Privacy & License",
-    q: "Can I fork, re-host, or redistribute NaphIsle?",
+    q: "Can I fork, re-host, or redistribute Bezell?",
     a: (
       <>
-        You are welcome to inspect the source code, build NaphIsle locally for
+        You are welcome to inspect the source code, build Bezell locally for
         your own personal use, and submit Pull Requests to the official GitHub
         repository. Re-hosting the website or simulator, cloning/rebranding the
         app, redistributing binaries, or commercial use is not permitted without
@@ -465,7 +465,7 @@ export function SupportClient() {
         Questions &amp; feedback.
       </h1>
       <p className="mt-4 max-w-[640px] text-[16.5px] leading-relaxed text-ink-2">
-        Answers about NaphIsle&apos;s widgets, privacy, and license — or prepare
+        Answers about Bezell&apos;s widgets, privacy, and license — or prepare
         a validated bug report, feature request, idea, or question directly for
         GitHub Issues.
       </p>

@@ -3,9 +3,9 @@ import type {
   GlobalHotkeySettings,
   IslandBackendAdapter,
   LiveHudEvent,
-  NaphIsleSettings,
+  BezellSettings,
   WidgetId,
-} from "@naphisle/island-core";
+} from "@bezell/island-core";
 
 export const DEFAULT_WELCOME_HOTKEY = "Alt+Shift+N";
 
@@ -13,13 +13,13 @@ export function formatFirstLaunchWelcomeMessage(
   hotkey?: Pick<GlobalHotkeySettings, "enabled" | "shortcut">
 ): string {
   if (!hotkey) {
-    return `NaphIsle is ready · ${DEFAULT_WELCOME_HOTKEY} or hover`;
+    return `Bezell is ready · ${DEFAULT_WELCOME_HOTKEY} or hover`;
   }
   const shortcut = hotkey.shortcut.trim();
   if (hotkey.enabled && shortcut.length > 0) {
-    return `NaphIsle is ready · ${shortcut} or hover`;
+    return `Bezell is ready · ${shortcut} or hover`;
   }
-  return "NaphIsle is ready · Hover to open";
+  return "Bezell is ready · Hover to open";
 }
 
 export function shouldTriggerFirstLaunchPeek(
@@ -92,7 +92,7 @@ export function evaluateActiveEventPeek(input: {
   expanded: boolean;
   hideState: AutoHideState;
   settings: Pick<
-    NaphIsleSettings,
+    BezellSettings,
     "hideOnMaximized" | "hideOnFullscreen" | "peekOnEventsWhileHidden"
   >;
   bannerActive: boolean;

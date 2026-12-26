@@ -19,7 +19,7 @@
 | `notifications.rs` | Focus Assist (`SHQueryUserNotificationState` excluding `QUNS_APP`) + optional WinRT toast poller | `SHQueryUserNotificationState`, WinRT `UserNotificationListener` |
 | `agents.rs` | Running dev-tool process scanner + local loopback HTTP bridge (`/hook/claude`, `/notify`) | `tokio::net::TcpListener` (`127.0.0.1:0`) |
 | `single_instance.rs` | Named mutex single-instance guard preventing duplicate tray/overlay processes | Win32 `CreateMutexW` |
-| `storage.rs` / `autostart.rs` / `icons.rs` / `models.rs` / `error.rs` | SQLite WAL store, `HKCU\...\Run` autostart, `.exe` icon extraction, serde models, `NaphIsleError` | `rusqlite` (bundled), Registry, `SHGetFileInfoW` |
+| `storage.rs` / `autostart.rs` / `icons.rs` / `models.rs` / `error.rs` | SQLite WAL store, `HKCU\...\Run` autostart, `.exe` icon extraction, serde models, `BezellError` | `rusqlite` (bundled), Registry, `SHGetFileInfoW` |
 
 ## 2. Background Service Cadences (`lib.rs::spawn_background_services`)
 1. **Loopback Bridge:** Event-driven `127.0.0.1` HTTP server (coding agent hooks + `/notify`).
@@ -39,4 +39,4 @@
 - **Async Window Creation (`wry#583`):** Secondary Tauri windows (`open_settings_window`, `open_preview_window`, `set_zen_overlay`) MUST be `async` commands.
 - **Bidirectional Tray Sync:** `AppState::sync_tray_menu()` updates all `CheckMenuItem` handles whenever settings, Keep-Awake, or clipboard pause state changes from any window or tray action; left-click toggles expand (`show_menu_on_left_click(false)`).
 - **On-Demand Update IPC:** `get_app_version` returns `env!("CARGO_PKG_VERSION")`; `check_for_updates` runs `updater::check_for_updates_blocking` inside `spawn_blocking` strictly when clicked in Settings or the system tray (zero background timers).
-- **NSIS Installer Hooks (`apps/desktop/src-tauri/nsis/hooks.nsh`):** Shared `NaphIsleStopRunningApp` macro runs in both `NSIS_HOOK_PREINSTALL` and `NSIS_HOOK_PREUNINSTALL` before `CheckIfAppIsRunning`; `NSIS_HOOK_POSTUNINSTALL` guards cleanup with `$UpdateMode <> 1`, removes `HKCU\...\Run\NaphIsle`, and deletes known `%LOCALAPPDATA%\NaphIsle` user-data files only when Tauri's default-unchecked `$DeleteAppDataCheckboxState = 1` (no blocking `MessageBox`).
+- **NSIS Installer Hooks (`apps/desktop/src-tauri/nsis/hooks.nsh`):** Shared `BezellStopRunningApp` macro runs in both `NSIS_HOOK_PREINSTALL` and `NSIS_HOOK_PREUNINSTALL` before `CheckIfAppIsRunning`; `NSIS_HOOK_POSTUNINSTALL` guards cleanup with `$UpdateMode <> 1`, removes `HKCU\...\Run\Bezell`, and deletes known `%LOCALAPPDATA%\Bezell` user-data files only when Tauri's default-unchecked `$DeleteAppDataCheckboxState = 1` (no blocking `MessageBox`).

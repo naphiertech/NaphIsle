@@ -13,7 +13,7 @@ import {
   PlayIcon as Play,
   StarsIcon as Sparkles,
 } from "@solar-icons/react/bold-duotone";
-import { LIQUID_ISLAND_SPRING, LIQUID_PILL_SPRING } from "@naphisle/island-ui";
+import { LIQUID_ISLAND_SPRING, LIQUID_PILL_SPRING } from "@bezell/island-ui";
 
 function ScenePauseButton({
   paused,

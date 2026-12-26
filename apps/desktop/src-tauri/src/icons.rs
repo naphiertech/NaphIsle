@@ -41,7 +41,7 @@ pub fn extract_exe_icon_data_url(_exe_path: &str) -> Option<String> {
 }
 
 /// Resolve the real native Windows `.exe` icon for a notifying app name (e.g. "Discord",
-/// "Google Chrome", "Microsoft Teams", "Outlook", "Phone Link", "Spotify", "NaphIsle")
+/// "Google Chrome", "Microsoft Teams", "Outlook", "Phone Link", "Spotify", "Bezell")
 /// by checking the current executable, running processes, and Windows `App Paths` registry keys.
 #[cfg(windows)]
 pub fn resolve_app_icon_data_url(app_name: &str) -> Option<String> {
@@ -126,7 +126,7 @@ fn candidate_exe_stems(app_name: &str) -> Vec<String> {
 #[cfg(windows)]
 fn resolve_exe_for_app_name(app_name: &str) -> Option<String> {
     let lower = app_name.trim().to_lowercase();
-    if lower.contains("naphisle") {
+    if lower.contains("bezell") {
         if let Ok(cur) = std::env::current_exe() {
             return Some(cur.to_string_lossy().to_string());
         }

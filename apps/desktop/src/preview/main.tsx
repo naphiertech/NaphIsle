@@ -6,7 +6,7 @@ import { PreviewApp } from "./PreviewApp";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <WindowErrorBoundary title="NaphIsle Preview">
+    <WindowErrorBoundary title="Bezell Preview">
       <PreviewApp />
     </WindowErrorBoundary>
   </React.StrictMode>

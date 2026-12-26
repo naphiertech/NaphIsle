@@ -6,7 +6,7 @@ use image::imageops::FilterType;
 use image::ImageFormat;
 use uuid::Uuid;
 
-use crate::error::{AppResult, NaphIsleError};
+use crate::error::{AppResult, BezellError};
 use crate::models::PinnedFile;
 use crate::storage::now_millis;
 
@@ -102,7 +102,7 @@ pub fn encode_dropfiles_wide_list(paths: &[String]) -> Vec<u16> {
 }
 
 /// Launches a real native Windows OLE drag-out operation (`CF_HDROP` via `DoDragDrop`)
-/// on a dedicated STA thread so users can drag held files/folders from NaphIsle straight
+/// on a dedicated STA thread so users can drag held files/folders from Bezell straight
 /// into Discord, Chrome, Slack, or File Explorer.
 #[cfg(windows)]
 pub fn run_native_file_drag_blocking(paths: &[String]) -> AppResult<()> {
@@ -130,7 +130,7 @@ pub fn run_native_file_drag_blocking(paths: &[String]) -> AppResult<()> {
         .cloned()
         .collect();
     if existing.is_empty() {
-        return Err(NaphIsleError::NotFound(
+        return Err(BezellError::NotFound(
             "Selected files no longer exist on disk".into(),
         ));
     }
@@ -327,7 +327,7 @@ pub fn pick_files_native() -> Vec<String> {
     };
 
     let filter: Vec<u16> = "All Files (*.*)\0*.*\0\0".encode_utf16().collect();
-    let title: Vec<u16> = "Pin files to NaphIsle\0".encode_utf16().collect();
+    let title: Vec<u16> = "Pin files to Bezell\0".encode_utf16().collect();
     let mut buffer = vec![0u16; 32_768];
 
     let mut ofn = OPENFILENAMEW {
@@ -403,7 +403,7 @@ pub fn open_path_with_shell(path: &str) -> AppResult<()> {
     };
 
     if (res.0 as isize) <= 32 {
-        return Err(NaphIsleError::Platform(format!(
+        return Err(BezellError::Platform(format!(
             "ShellExecuteW failed for {path}"
         )));
     }
@@ -450,7 +450,7 @@ pub fn reveal_in_explorer(path: &str) -> AppResult<()> {
     };
 
     if (res.0 as isize) <= 32 {
-        return Err(NaphIsleError::Platform(format!(
+        return Err(BezellError::Platform(format!(
             "Explorer reveal failed for {path}"
         )));
     }

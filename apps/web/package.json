@@ -1,5 +1,5 @@
 {
-  "name": "@naphisle/web",
+  "name": "@bezell/web",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@naphisle/island-core": "workspace:*",
-    "@naphisle/island-ui": "workspace:*",
+    "@bezell/island-core": "workspace:*",
+    "@bezell/island-ui": "workspace:*",
     "@solar-icons/react": "^2.8.0",
     "framer-motion": "^12.6.2",
     "next": "^15.3.1",

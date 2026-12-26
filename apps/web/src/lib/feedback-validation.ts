@@ -1,5 +1,5 @@
 const DEFAULT_GITHUB_ISSUES_NEW_URL =
-  "https://github.com/naphiertech/NaphIsle/issues/new";
+  "https://github.com/naphiertech/Bezell/issues/new";
 
 export type FeedbackCategoryId = "bug" | "feature" | "idea" | "question";
 
@@ -47,7 +47,7 @@ export const FEEDBACK_CATEGORIES: readonly FeedbackCategoryMeta[] = [
     subjectPlaceholder: "e.g. Add per-widget keyboard shortcuts in Settings",
     messageLabel: "Problem to solve & desired behavior",
     messagePlaceholder:
-      "Explain the workflow you want to improve and how NaphIsle should behave...",
+      "Explain the workflow you want to improve and how Bezell should behave...",
   },
   {
     id: "idea",
@@ -60,7 +60,7 @@ export const FEEDBACK_CATEGORIES: readonly FeedbackCategoryMeta[] = [
     subjectPlaceholder: "e.g. Subtle waveform tint matching current album art",
     messageLabel: "Describe your idea",
     messagePlaceholder:
-      "Share the concept, when it would appear, and why it fits NaphIsle...",
+      "Share the concept, when it would appear, and why it fits Bezell...",
   },
   {
     id: "question",
@@ -300,7 +300,7 @@ const TECH_ALLOWLIST = new Set([
   "rs",
   "toml",
   "md",
-  "naphisle",
+  "bezell",
   "naphier",
   "naphiertech",
   "oled",
@@ -925,7 +925,7 @@ export function buildFeedbackPayload(
 
   lines.push("");
   lines.push("---");
-  lines.push("_Prepared via the NaphIsle website support form._");
+  lines.push("_Prepared via the Bezell website support form._");
 
   const markdown = lines.join("\n");
   const params = new URLSearchParams({

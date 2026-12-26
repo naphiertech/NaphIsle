@@ -177,7 +177,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const issueBody = `${payload.markdown}\n\n---\n_Submitted directly via naphisle.vercel.app/support_`;
+  const issueBody = `${payload.markdown}\n\n---\n_Submitted directly via bezell.vercel.app/support_`;
 
   try {
     const ghRes = await fetch(
@@ -188,7 +188,7 @@ export async function POST(req: NextRequest) {
           Authorization: `Bearer ${token}`,
           Accept: "application/vnd.github+json",
           "Content-Type": "application/json",
-          "User-Agent": "NaphIsle-Web-Feedback/1.0",
+          "User-Agent": "Bezell-Web-Feedback/1.0",
           "X-GitHub-Api-Version": "2022-11-28",
         },
         body: JSON.stringify({

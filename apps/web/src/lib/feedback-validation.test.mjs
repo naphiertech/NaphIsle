@@ -54,14 +54,14 @@ test("accepts real English words, single-row valid words, technical terms, and n
     "WASAPI",
     "SMTC",
     "SQLite",
-    "%LOCALAPPDATA%\\NaphIsle",
+    "%LOCALAPPDATA%\\Bezell",
     "Alt+Shift+N",
     "127.0.0.1",
     "x64",
     "ARM64",
     "360Hz",
-    "naphisle.exe",
-    "https://github.com/naphiertech/NaphIsle",
+    "bezell.exe",
+    "https://github.com/naphiertech/Bezell",
     "Spotify",
     "YouTube",
     "strengths",
@@ -91,7 +91,7 @@ test("accepts real English words, single-row valid words, technical terms, and n
 
 test("enforces 500-word ceiling and minimum word counts", () => {
   const realisticSentences =
-    "When I dock NaphIsle to the top edge of my primary monitor on Windows 11 and open Chrome in maximized mode, the notch collapses cleanly into the edge sensor. If a Spotify track starts playing or a notification arrives from Discord, the island peeks down smoothly without stealing window focus. However, after switching my display scaling from 100% to 125% in Windows Settings, the concave ears sit one pixel lower until I click Re-anchor Island from the tray menu. ";
+    "When I dock Bezell to the top edge of my primary monitor on Windows 11 and open Chrome in maximized mode, the notch collapses cleanly into the edge sensor. If a Spotify track starts playing or a notification arrives from Discord, the island peeks down smoothly without stealing window focus. However, after switching my display scaling from 100% to 125% in Windows Settings, the concave ears sit one pixel lower until I click Re-anchor Island from the tray menu. ";
   // Build a realistic 500-word report
   const baseWords = realisticSentences.trim().split(/\s+/);
   const words500 = [];
@@ -183,7 +183,7 @@ test("validates all 4 category drafts and builds GitHub issue payload", () => {
   assert.match(payload.markdown, /### Expected behavior/);
   assert.match(
     payload.githubIssueUrl,
-    /^https:\/\/github\.com\/naphiertech\/NaphIsle\/issues\/new\?/,
+    /^https:\/\/github\.com\/naphiertech\/Bezell\/issues\/new\?/,
   );
 
   drafts.question.subject = "How do I wire Claude Code hooks?";

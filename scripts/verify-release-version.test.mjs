@@ -21,24 +21,24 @@ function createFixtureRepo({
   cargoVersion = "1.0.0",
   cargoTomlContent = null,
 } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "naphisle-ver-test-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bezell-ver-test-"));
   const tauriDir = path.join(dir, "apps", "desktop", "src-tauri");
   fs.mkdirSync(tauriDir, { recursive: true });
 
   fs.writeFileSync(
     path.join(dir, "package.json"),
-    JSON.stringify({ name: "naphisle", version: rootPkgVersion }, null, 2),
+    JSON.stringify({ name: "bezell", version: rootPkgVersion }, null, 2),
     "utf8"
   );
   fs.writeFileSync(
     path.join(tauriDir, "tauri.conf.json"),
-    JSON.stringify({ productName: "NaphIsle", version: tauriVersion }, null, 2),
+    JSON.stringify({ productName: "Bezell", version: tauriVersion }, null, 2),
     "utf8"
   );
   fs.writeFileSync(
     path.join(tauriDir, "Cargo.toml"),
     cargoTomlContent ??
-      `[package]\nname = "naphisle"\nversion = "${cargoVersion}"\nedition = "2021"\n\n[dependencies]\nserde = { version = "1" }\n`,
+      `[package]\nname = "bezell"\nversion = "${cargoVersion}"\nedition = "2021"\n\n[dependencies]\nserde = { version = "1" }\n`,
     "utf8"
   );
 
@@ -207,7 +207,7 @@ version = "8.8.8"
 
 [package]
 # version = "7.7.7"
-name = "naphisle"
+name = "bezell"
 version = "1.2.3" # inline comment
 
 [package.metadata]
@@ -220,7 +220,7 @@ serde = { version = "1.0.0" }
 
   const withoutPkgVersion = `
 [package]
-name = "naphisle"
+name = "bezell"
 
 [dependencies]
 version = "1.0.0"

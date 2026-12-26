@@ -108,7 +108,7 @@ function runCli() {
 
   try {
     const result = bumpReleaseVersion(arg);
-    console.log(`Bumped NaphIsle to ${result.version} across:`);
+    console.log(`Bumped Bezell to ${result.version} across:`);
     for (const f of result.files) {
       console.log(`  - ${f}`);
     }

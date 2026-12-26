@@ -17,7 +17,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "What's new",
   description:
-    "Release history and Windows installer highlights for NaphIsle.",
+    "Release history and Windows installer highlights for Bezell.",
   alternates: {
     canonical: "/whats-new",
   },
@@ -58,7 +58,7 @@ export default async function WhatsNewPage() {
           date: rel.publishedDate,
           headline:
             rel.tag === "v1.0.0"
-              ? "NaphIsle — Liquid Dynamic Island for Windows"
+              ? "Bezell — Liquid Dynamic Island for Windows"
               : rel.headline,
           highlights:
             rel.highlights.length > 0 ? rel.highlights : LAUNCH_HIGHLIGHTS,
@@ -72,7 +72,7 @@ export default async function WhatsNewPage() {
             date: fallbackRelease.published
               ? PUBLISHED_RELEASE_DATE
               : "Windows 10 & 11",
-            headline: "NaphIsle — Liquid Dynamic Island for Windows",
+            headline: "Bezell — Liquid Dynamic Island for Windows",
             highlights: LAUNCH_HIGHLIGHTS,
             releaseUrl: fallbackRelease.published
               ? fallbackRelease.releaseUrl
@@ -90,8 +90,8 @@ export default async function WhatsNewPage() {
       </h1>
       <p className="mt-4 text-[17px] text-ink-2">
         {hasPublished
-          ? "Official Windows release history for NaphIsle, synced automatically from GitHub — "
-          : "Release history for NaphIsle on Windows. Official versioned builds will start with the first Windows installer release — "}
+          ? "Official Windows release history for Bezell, synced automatically from GitHub — "
+          : "Release history for Bezell on Windows. Official versioned builds will start with the first Windows installer release — "}
         <a
           href={GITHUB_RELEASES_URL}
           target="_blank"

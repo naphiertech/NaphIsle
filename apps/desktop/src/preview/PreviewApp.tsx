@@ -15,7 +15,7 @@ import {
   MagnifierZoomInIcon as ZoomIn,
   MagnifierZoomOutIcon as ZoomOut,
 } from "@solar-icons/react/bold-duotone";
-import type { ClipboardItem, NoteItem, PreviewRequest } from "@naphisle/island-core";
+import type { ClipboardItem, NoteItem, PreviewRequest } from "@bezell/island-core";
 import { TauriIslandAdapter } from "../tauri-adapter";
 
 export function PreviewApp() {
@@ -96,7 +96,7 @@ export function PreviewApp() {
       .then((initial) => void loadForRequest(initial))
       .catch(() => {});
 
-    const unsubPromise = listen<PreviewRequest>("naphisle:preview", (e) => {
+    const unsubPromise = listen<PreviewRequest>("bezell:preview", (e) => {
       void loadForRequest(e.payload);
     });
     return () => {

@@ -13,7 +13,7 @@ import {
   SunIcon as Sun,
   WiFiIcon as Wifi,
 } from "@solar-icons/react/bold-duotone";
-import type { QuickControlsState } from "@naphisle/island-core";
+import type { QuickControlsState } from "@bezell/island-core";
 import { Tooltip } from "../Tooltip";
 
 export interface QuickControlsWidgetProps {

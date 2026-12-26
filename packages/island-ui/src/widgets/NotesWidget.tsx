@@ -12,7 +12,7 @@ import {
   MagnifierIcon as Search,
   TrashBinTrashIcon as Trash2,
 } from "@solar-icons/react/bold-duotone";
-import type { NoteItem, NoteUpsert } from "@naphisle/island-core";
+import type { NoteItem, NoteUpsert } from "@bezell/island-core";
 import { formatRelativeTime } from "../time";
 import { Tooltip } from "../Tooltip";
 

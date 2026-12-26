@@ -82,7 +82,7 @@ fn is_ignored_app(raw: &str, friendly: &str, ignored: &[String]) -> bool {
 
 fn push_unique_app(raw: &str, ignored: &[String], out: &mut Vec<String>) {
     let friendly = prettify_privacy_app_name(raw);
-    if friendly.eq_ignore_ascii_case("naphisle") {
+    if friendly.eq_ignore_ascii_case("bezell") {
         return;
     }
     if is_ignored_app(raw, &friendly, ignored) {

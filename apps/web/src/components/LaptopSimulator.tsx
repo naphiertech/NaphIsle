@@ -23,8 +23,8 @@ import {
   MockIslandAdapter,
   WIDGET_META,
   type WidgetId,
-} from "@naphisle/island-core";
-import { IslandShell, LIQUID_PILL_SPRING } from "@naphisle/island-ui";
+} from "@bezell/island-core";
+import { IslandShell, LIQUID_PILL_SPRING } from "@bezell/island-ui";
 import { BrandMark, WindowsIcon } from "./BrandMark";
 
 const FEATURED_WIDGETS: WidgetId[] = [
@@ -274,7 +274,7 @@ export function LaptopSimulator() {
               </button>
             )}
 
-            {/* Idle prompt overlay ("This is NaphIsle · click it") */}
+            {/* Idle prompt overlay ("This is Bezell · click it") */}
             {!expanded && (
               <motion.div
                 initial={{ opacity: 0, y: 6 }}
@@ -284,7 +284,7 @@ export function LaptopSimulator() {
               >
                 <ArrowUp className="h-4 w-4 text-muted sm:h-5 sm:w-5" />
                 <p className="whitespace-nowrap text-[12.5px] font-medium text-ink-2 sm:text-[13.5px]">
-                  This is NaphIsle · click it
+                  This is Bezell · click it
                 </p>
                 {!isFullscreenOverlay && (
                   <button
@@ -324,7 +324,7 @@ export function LaptopSimulator() {
                 <button
                   type="button"
                   onClick={() => setExpanded((prev) => !prev)}
-                  title="Toggle NaphIsle"
+                  title="Toggle Bezell"
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-ink transition-colors hover:bg-black/[0.06] active:scale-[0.95]"
                 >
                   <WindowsIcon className="h-3.5 w-3.5" />
@@ -381,7 +381,7 @@ export function LaptopSimulator() {
                       key={id}
                       type="button"
                       onClick={() => handleSelectWidget(id)}
-                      title={`Open ${label} in NaphIsle`}
+                      title={`Open ${label} in Bezell`}
                       className={`group relative flex h-8 w-8 items-center justify-center rounded-lg transition-all active:scale-[0.94] ${
                         isActive
                           ? "bg-black/[0.08] text-ink shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]"
@@ -406,12 +406,12 @@ export function LaptopSimulator() {
                 })}
               </div>
 
-              {/* Right: System tray (NaphIsle icon, quick-settings pill, stacked time & date) */}
+              {/* Right: System tray (Bezell icon, quick-settings pill, stacked time & date) */}
               <div className="flex items-center gap-1 text-ink-2">
                 <button
                   type="button"
                   onClick={() => setExpanded((prev) => !prev)}
-                  title="NaphIsle tray icon"
+                  title="Bezell tray icon"
                   className="hidden h-7 items-center gap-1 rounded-md px-1.5 transition-colors hover:bg-black/[0.05] sm:flex"
                 >
                   <ChevronUp className="h-3 w-3 text-muted" />

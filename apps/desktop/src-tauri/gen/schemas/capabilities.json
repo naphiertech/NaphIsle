@@ -1,1 +1,1 @@
-{"default":{"identifier":"default","description":"Capabilities for NaphIsle island, settings, preview, and Zen overlay windows","local":true,"windows":["island","settings","preview","zen-overlay"],"permissions":["core:default","core:event:default","core:window:default"]}}
+{"default":{"identifier":"default","description":"Capabilities for Bezell island, settings, preview, and Zen overlay windows","local":true,"windows":["island","settings","preview","zen-overlay"],"permissions":["core:default","core:event:default","core:window:default"]}}

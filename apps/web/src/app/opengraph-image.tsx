@@ -6,7 +6,7 @@ export const size = {
 };
 
 export const contentType = "image/png";
-export const alt = "NaphIsle — The liquid island for Windows";
+export const alt = "Bezell — The liquid island for Windows";
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -63,7 +63,7 @@ export default function OpenGraphImage() {
                 letterSpacing: "-0.03em",
               }}
             >
-              NaphIsle
+              Bezell
             </span>
           </div>
 
@@ -126,7 +126,7 @@ export default function OpenGraphImage() {
         >
           <span>Free for personal use · Source-Available · Windows 10 &amp; 11</span>
           <span style={{ color: "#111216", fontWeight: 600 }}>
-            naphisle.vercel.app
+            bezell.vercel.app
           </span>
         </div>
       </div>

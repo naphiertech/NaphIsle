@@ -1,13 +1,13 @@
 [package]
-name = "naphisle"
+name = "bezell"
 version = "1.0.0"
-description = "NaphIsle — Liquid Dynamic Island utility for Windows"
+description = "Bezell — Liquid Dynamic Island utility for Windows"
 authors = ["Naphier Awalie"]
 license-file = "../../../LICENSE"
 edition = "2021"
 
 [lib]
-name = "naphisle_lib"
+name = "bezell_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

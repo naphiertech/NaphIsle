@@ -1,14 +1,14 @@
 const rawSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://naphisle.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://bezell.vercel.app";
 
 export const SITE_URL = rawSiteUrl.replace(/\/+$/, "");
-export const SITE_NAME = "NaphIsle";
+export const SITE_NAME = "Bezell";
 export const SITE_TAGLINE = "The liquid island for Windows";
 export const SITE_DESCRIPTION =
   "Synced lyrics, Windows hardware HUDs, quick controls, keyless weather, system vitals, clipboard history, volume mixer, notes, and coding agents — 100% free for personal use, source-available, local-first, and built in Rust.";
 
 export const GITHUB_OWNER = "naphiertech";
-export const GITHUB_REPO = "NaphIsle";
+export const GITHUB_REPO = "Bezell";
 export const GITHUB_REPO_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`;
 export const GITHUB_ISSUES_URL = `${GITHUB_REPO_URL}/issues`;
 export const GITHUB_ISSUES_NEW_URL = `${GITHUB_REPO_URL}/issues/new`;

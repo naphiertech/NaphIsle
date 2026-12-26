@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="apps/desktop/public/naphisle-logo.png" alt="NaphIsle" width="72" height="72" />
-  <h1>NaphIsle</h1>
+  <img src="apps/desktop/public/bezell-logo.png" alt="Bezell" width="72" height="72" />
+  <h1>Bezell</h1>
   <p><strong>Free, source-available Dynamic Island for Windows 10 &amp; 11.</strong></p>
   <p>
     Built natively in <strong>Rust (Tauri v2, Win32, WinRT, WASAPI, SQLite)</strong> with a shared <strong>React + TypeScript</strong> island UI and an interactive <strong>Next.js</strong> companion simulator.
@@ -17,7 +17,7 @@
 ## Highlights
 
 - **Customizable Idle Pill & Direct Deep-Linking** — Configure independent Left and Right closed-pill slots (`Clock`, `Date`, `Weather`, `Battery`, `Pinned Files`, `Unread Inbox`, `CPU / RAM`, or `None`) or turn idle slots off for a blank stealth notch. Click any idle slot to jump straight into its matching widget.
-- **12 Local-First Widgets** — Reorderable and individually toggleable inside NaphIsle Settings:
+- **12 Local-First Widgets** — Reorderable and individually toggleable inside Bezell Settings:
   - **Clock** — Local time (`Auto` / `12h` / `24h`) and saved world-clock cities.
   - **Now Playing** — Windows SMTC controls, **Cross-Source Media Switching** across open players, scrubbing, per-app WASAPI volume, and synced lyrics with local SQLite caching.
   - **Focus Timer** — Pomodoro, Zen mode (ambient white/pink/brown noise + optional screen dim/tint overlay), Quick Timer, Stopwatch, and completion chimes.
@@ -31,16 +31,16 @@
   - **Coding Agents** — Live detection of active local dev tools (Claude Code, Cursor, Codex, Copilot, Windsurf, etc.) and local loopback hook bridge for interactive prompts.
   - **Files Shelf** — Bidirectional drag-and-drop for files and folders: drag in from Explorer/Desktop to hold, and drag directly back out via native Windows OLE (`CF_HDROP`) into Discord, Chrome, Slack, or Explorer.
 - **Tiered Auto-Hide & Live Event Peeking** — Distinguishes `Visible`, `Maximized`, and `Fullscreen` windows per monitor, respects Windows Focus Assist / Do Not Disturb, pauses auto-retraction on hover, and pops down live hardware HUDs (Volume, Brightness, Bluetooth connect & headset battery, AC Power / Low Battery, Caps & Num Lock) plus natural camera/microphone privacy alerts with browser call-site detection (`Google Meet`, `Zoom`, `Microsoft Teams`, `Discord`, `Messenger`, `Slack`, etc.).
-- **Global Toggle Shortcut** — Native Win32 `RegisterHotKey` shortcut (default `Alt+Shift+N`) expands or collapses NaphIsle from any window, even while auto-hidden, with a live key recorder and conflict status badge in Settings.
+- **Global Toggle Shortcut** — Native Win32 `RegisterHotKey` shortcut (default `Alt+Shift+N`) expands or collapses Bezell from any window, even while auto-hidden, with a live key recorder and conflict status badge in Settings.
 - **360Hz+ Fluid Motion, Crisp Fractional DPI & 0% Idle CPU** — Tuned VSync springs, settled sub-pixel transform demotion (`transform: none`) for sharp 125%–200% DirectWrite rendering, live DPI/resolution re-anchoring, paused off-screen CSS animations, and strictly on-demand telemetry polling.
-- **100% Local-First & Private** — No accounts, no cloud sync, no API keys, no telemetry. All settings and SQLite data stay locally in `%LOCALAPPDATA%\NaphIsle`.
+- **100% Local-First & Private** — No accounts, no cloud sync, no API keys, no telemetry. All settings and SQLite data stay locally in `%LOCALAPPDATA%\Bezell`.
 
 ---
 
 ## Monorepo Structure
 
 ```text
-NaphIsle/
+Bezell/
 ├── packages/
 │   ├── island-core/        # Shared TypeScript types, settings defaults, IslandBackendAdapter & MockIslandAdapter
 │   └── island-ui/          # Shared liquid-spring IslandShell, idle-pill/peek policies, and all 12 widgets
@@ -101,7 +101,7 @@ pnpm build:web
 
 ## Local Loopback Bridge (Coding Agents & `/notify`)
 
-When running, NaphIsle exposes a localhost-only HTTP bridge (`127.0.0.1:<port>`, shown inside **Settings → Coding Agents**) so local tools and scripts can push prompts or notifications without cloud services:
+When running, Bezell exposes a localhost-only HTTP bridge (`127.0.0.1:<port>`, shown inside **Settings → Coding Agents**) so local tools and scripts can push prompts or notifications without cloud services:
 
 - `POST /hook/claude` — Forward Claude Code notification/permission hooks to the island.
 - `POST /notify` — Send local Inbox notifications (`{ "appName": "...", "title": "...", "body": "..." }`).
@@ -110,7 +110,7 @@ When running, NaphIsle exposes a localhost-only HTTP bridge (`127.0.0.1:<port>`,
 
 ## License & Author
 
-Copyright (c) 2026 **Naphier Awalie** · Released under the [NaphIsle Source-Available Personal Use License](LICENSE).
+Copyright (c) 2026 **Naphier Awalie** · Released under the [Bezell Source-Available Personal Use License](LICENSE).
 
 - **Allowed:** Free personal use, inspecting/auditing the code, building locally for personal use, and submitting Pull Requests to this repository.
 - **Not allowed without written permission:** Copying and re-hosting the app or website, mirroring/redistributing binaries, rebranding, or commercial redistribution.

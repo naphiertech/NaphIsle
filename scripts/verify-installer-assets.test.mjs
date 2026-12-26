@@ -72,26 +72,26 @@ test("NSIS installer hooks define safe pre-install/pre-uninstall close and post-
 
   const content = fs.readFileSync(hooksPath, "utf8");
 
-  // Shared helper macro closes running naphisle.exe cleanly (graceful, brief wait, then force fallback)
+  // Shared helper macro closes running bezell.exe cleanly (graceful, brief wait, then force fallback)
   const stopHelperMatch = content.match(
-    /!macro\s+NaphIsleStopRunningApp\b([\s\S]*?)!macroend/
+    /!macro\s+BezellStopRunningApp\b([\s\S]*?)!macroend/
   );
-  assert.ok(stopHelperMatch, "Missing !macro NaphIsleStopRunningApp");
+  assert.ok(stopHelperMatch, "Missing !macro BezellStopRunningApp");
   const stopHelperBody = stopHelperMatch[1];
   assert.match(
     stopHelperBody,
-    /taskkill\s+\/IM\s+naphisle\.exe\s+\/T/i,
-    "NaphIsleStopRunningApp must gracefully terminate naphisle.exe"
+    /taskkill\s+\/IM\s+bezell\.exe\s+\/T/i,
+    "BezellStopRunningApp must gracefully terminate bezell.exe"
   );
   assert.match(
     stopHelperBody,
     /\bSleep\s+350\b/,
-    "NaphIsleStopRunningApp must pause briefly between graceful and forced termination"
+    "BezellStopRunningApp must pause briefly between graceful and forced termination"
   );
   assert.match(
     stopHelperBody,
-    /taskkill\s+\/F\s+\/IM\s+naphisle\.exe\s+\/T/i,
-    "NaphIsleStopRunningApp must include a forced taskkill /F fallback for naphisle.exe"
+    /taskkill\s+\/F\s+\/IM\s+bezell\.exe\s+\/T/i,
+    "BezellStopRunningApp must include a forced taskkill /F fallback for bezell.exe"
   );
 
   // Both pre-install and pre-uninstall invoke the shared stop macro before CheckIfAppIsRunning
@@ -101,8 +101,8 @@ test("NSIS installer hooks define safe pre-install/pre-uninstall close and post-
   assert.ok(preInstallMatch, "Missing !macro NSIS_HOOK_PREINSTALL");
   assert.match(
     preInstallMatch[1],
-    /!insertmacro\s+NaphIsleStopRunningApp\b/,
-    "NSIS_HOOK_PREINSTALL must call !insertmacro NaphIsleStopRunningApp"
+    /!insertmacro\s+BezellStopRunningApp\b/,
+    "NSIS_HOOK_PREINSTALL must call !insertmacro BezellStopRunningApp"
   );
 
   const preUninstallMatch = content.match(
@@ -111,13 +111,13 @@ test("NSIS installer hooks define safe pre-install/pre-uninstall close and post-
   assert.ok(preUninstallMatch, "Missing !macro NSIS_HOOK_PREUNINSTALL");
   assert.match(
     preUninstallMatch[1],
-    /!insertmacro\s+NaphIsleStopRunningApp\b/,
-    "NSIS_HOOK_PREUNINSTALL must call !insertmacro NaphIsleStopRunningApp"
+    /!insertmacro\s+BezellStopRunningApp\b/,
+    "NSIS_HOOK_PREUNINSTALL must call !insertmacro BezellStopRunningApp"
   );
 
   // Post-uninstall hook guards against upgrades, removes autostart registry value,
   // honors Tauri's default-unchecked DeleteAppDataCheckboxState, deletes only known
-  // NaphIsle data files, and never blocks on a duplicate MessageBox
+  // Bezell data files, and never blocks on a duplicate MessageBox
   const postUninstallMatch = content.match(
     /!macro\s+NSIS_HOOK_POSTUNINSTALL\b([\s\S]*?)!macroend/
   );
@@ -130,8 +130,8 @@ test("NSIS installer hooks define safe pre-install/pre-uninstall close and post-
   );
   assert.match(
     postUninstallBody,
-    /DeleteRegValue\s+HKCU\s+"Software\\Microsoft\\Windows\\CurrentVersion\\Run"\s+"NaphIsle"/,
-    "NSIS_HOOK_POSTUNINSTALL must remove HKCU Run\\NaphIsle autostart entry"
+    /DeleteRegValue\s+HKCU\s+"Software\\Microsoft\\Windows\\CurrentVersion\\Run"\s+"Bezell"/,
+    "NSIS_HOOK_POSTUNINSTALL must remove HKCU Run\\Bezell autostart entry"
   );
   assert.match(
     postUninstallBody,
@@ -139,13 +139,13 @@ test("NSIS installer hooks define safe pre-install/pre-uninstall close and post-
     "NSIS_HOOK_POSTUNINSTALL must gate user-data deletion on ${If} $DeleteAppDataCheckboxState = 1"
   );
   for (const expectedDelete of [
-    'Delete "$LOCALAPPDATA\\NaphIsle\\naphisle.db"',
-    'Delete "$LOCALAPPDATA\\NaphIsle\\naphisle.db-wal"',
-    'Delete "$LOCALAPPDATA\\NaphIsle\\naphisle.db-shm"',
-    'Delete "$LOCALAPPDATA\\NaphIsle\\settings.json"',
-    'Delete "$LOCALAPPDATA\\NaphIsle\\settings.json.tmp"',
-    'RMDir /r "$LOCALAPPDATA\\NaphIsle\\clipboard-images"',
-    'RMDir "$LOCALAPPDATA\\NaphIsle"',
+    'Delete "$LOCALAPPDATA\\Bezell\\bezell.db"',
+    'Delete "$LOCALAPPDATA\\Bezell\\bezell.db-wal"',
+    'Delete "$LOCALAPPDATA\\Bezell\\bezell.db-shm"',
+    'Delete "$LOCALAPPDATA\\Bezell\\settings.json"',
+    'Delete "$LOCALAPPDATA\\Bezell\\settings.json.tmp"',
+    'RMDir /r "$LOCALAPPDATA\\Bezell\\clipboard-images"',
+    'RMDir "$LOCALAPPDATA\\Bezell"',
   ]) {
     assert.ok(
       postUninstallBody.includes(expectedDelete),
@@ -154,8 +154,8 @@ test("NSIS installer hooks define safe pre-install/pre-uninstall close and post-
   }
   assert.doesNotMatch(
     postUninstallBody,
-    /RMDir\s+\/r\s+"\$LOCALAPPDATA\\NaphIsle"\s*$/m,
-    "NSIS_HOOK_POSTUNINSTALL must not recursively delete the entire $LOCALAPPDATA\\NaphIsle directory"
+    /RMDir\s+\/r\s+"\$LOCALAPPDATA\\Bezell"\s*$/m,
+    "NSIS_HOOK_POSTUNINSTALL must not recursively delete the entire $LOCALAPPDATA\\Bezell directory"
   );
   assert.doesNotMatch(
     content,
@@ -169,9 +169,9 @@ test("tauri.conf.json defines complete Tauri v2 Windows installer metadata and p
   const conf = JSON.parse(fs.readFileSync(confPath, "utf8"));
 
   // Core identity & CSP preserved
-  assert.equal(conf.productName, "NaphIsle");
+  assert.equal(conf.productName, "Bezell");
   assert.equal(conf.version, "1.0.0");
-  assert.equal(conf.identifier, "dev.naphisle.desktop");
+  assert.equal(conf.identifier, "dev.bezell.desktop");
   assert.equal(
     conf.app?.security?.csp,
     "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http://127.0.0.1:*; media-src 'self' data: blob:"

@@ -461,23 +461,23 @@ test("computeWidgetSlideDirection and directional variants honor rail direction,
 test("formatFirstLaunchWelcomeMessage reflects configured hotkey or hover-only fallback", () => {
   assert.equal(
     formatFirstLaunchWelcomeMessage(),
-    "NaphIsle is ready · Alt+Shift+N or hover"
+    "Bezell is ready · Alt+Shift+N or hover"
   );
   assert.equal(
     formatFirstLaunchWelcomeMessage({ enabled: true, shortcut: "Alt+Shift+N" }),
-    "NaphIsle is ready · Alt+Shift+N or hover"
+    "Bezell is ready · Alt+Shift+N or hover"
   );
   assert.equal(
     formatFirstLaunchWelcomeMessage({ enabled: true, shortcut: "  Ctrl+Shift+Space  " }),
-    "NaphIsle is ready · Ctrl+Shift+Space or hover"
+    "Bezell is ready · Ctrl+Shift+Space or hover"
   );
   assert.equal(
     formatFirstLaunchWelcomeMessage({ enabled: false, shortcut: "Alt+Shift+N" }),
-    "NaphIsle is ready · Hover to open"
+    "Bezell is ready · Hover to open"
   );
   assert.equal(
     formatFirstLaunchWelcomeMessage({ enabled: true, shortcut: "   " }),
-    "NaphIsle is ready · Hover to open"
+    "Bezell is ready · Hover to open"
   );
 });
 

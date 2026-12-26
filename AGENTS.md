@@ -1,4 +1,4 @@
-# NaphIsle
+# Bezell
 
 Free, source-available Windows Dynamic Island desktop utility (Tauri v2 + Rust Win32/WinRT/WASAPI/SQLite + React/TypeScript) and companion marketing website with interactive simulator (Next.js 15 + Tailwind CSS v4).
 

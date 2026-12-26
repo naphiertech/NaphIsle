@@ -37,14 +37,14 @@ import {
   type IslandShape,
   type IslandSize,
   type MonitorInfo,
-  type NaphIsleSettings,
+  type BezellSettings,
   type SystemVitalsState,
   type UpdateCheckResult,
   type UpdateInstallProgress,
   type WeatherCityResult,
   type WeatherState,
   type WidgetId,
-} from "@naphisle/island-core";
+} from "@bezell/island-core";
 import {
   RAIL_CAPSULE_SPRING,
   SETTINGS_SECTION_VARIANTS,
@@ -56,10 +56,10 @@ import {
   formatWeatherTemp,
   resolveIdlePillSlots,
   type ResolvedIdleSlot,
-} from "@naphisle/island-ui";
+} from "@bezell/island-ui";
 import { TauriIslandAdapter } from "../tauri-adapter";
 
-const GITHUB_REPO_URL = "https://github.com/naphiertech/NaphIsle";
+const GITHUB_REPO_URL = "https://github.com/naphiertech/Bezell";
 const GITHUB_RELEASES_URL = `${GITHUB_REPO_URL}/releases`;
 
 function stripLeadingV(raw: string): string {
@@ -201,7 +201,7 @@ function IdlePillPreview({
   pinnedFilesCount,
   unreadInboxCount,
 }: {
-  settings: NaphIsleSettings;
+  settings: BezellSettings;
   weather: WeatherState;
   vitals: SystemVitalsState;
   pinnedFilesCount: number;
@@ -416,7 +416,7 @@ export function SettingsApp() {
     setSection(next);
     mainScrollRef.current?.scrollTo({ top: 0 });
   };
-  const [settings, setSettings] = useState<NaphIsleSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<BezellSettings>(DEFAULT_SETTINGS);
   const [monitors, setMonitors] = useState<MonitorInfo[]>([]);
   const [weather, setWeather] = useState<WeatherState>({
     status: "unconfigured",
@@ -595,7 +595,7 @@ export function SettingsApp() {
     }
   };
 
-  const patch = (partial: Partial<NaphIsleSettings>) => {
+  const patch = (partial: Partial<BezellSettings>) => {
     setSettings((prev) => ({
       ...prev,
       ...partial,
@@ -704,12 +704,12 @@ export function SettingsApp() {
       <aside className="flex w-56 shrink-0 flex-col border-r border-white/10 bg-[#0a0a0c] p-4">
         <div className="mb-5 flex items-center gap-2.5 px-2">
           <img
-            src="/naphisle-logo.png"
-            alt="NaphIsle"
+            src="/bezell-logo.png"
+            alt="Bezell"
             className="h-6 w-6 rounded-md ring-1 ring-white/15"
           />
           <span className="text-[14px] font-semibold tracking-[-0.01em]">
-            NaphIsle Settings
+            Bezell Settings
           </span>
         </div>
 
@@ -747,7 +747,7 @@ export function SettingsApp() {
 
         <div className="mt-auto space-y-2 border-t border-white/8 pt-3 text-[11px] text-white/40">
           <div className="flex items-center justify-between">
-            <span>NaphIsle</span>
+            <span>Bezell</span>
             <button
               type="button"
               onClick={() =>
@@ -1064,7 +1064,7 @@ export function SettingsApp() {
             <div className="space-y-3.5 rounded-xl border border-white/10 bg-white/[0.03] p-4">
               <ToggleSwitch
                 label="Global toggle shortcut"
-                hint="Expand or collapse NaphIsle from any window, even while auto-hidden."
+                hint="Expand or collapse Bezell from any window, even while auto-hidden."
                 checked={settings.globalHotkey.enabled}
                 onChange={(v) =>
                   patch({
@@ -1153,7 +1153,7 @@ export function SettingsApp() {
             <div className="space-y-4">
               <ToggleSwitch
                 label="Hide over full-screen games & videos"
-                hint="Only hides on the monitor where NaphIsle is docked."
+                hint="Only hides on the monitor where Bezell is docked."
                 checked={settings.hideOnFullscreen}
                 onChange={(v) => patch({ hideOnFullscreen: v })}
               />
@@ -1205,7 +1205,7 @@ export function SettingsApp() {
                 onChange={(v) => patch({ showPrivacyDots: v })}
               />
               <ToggleSwitch
-                label="Start NaphIsle when signing in to Windows"
+                label="Start Bezell when signing in to Windows"
                 checked={settings.startWithWindows}
                 onChange={(v) => patch({ startWithWindows: v })}
               />
@@ -1753,7 +1753,7 @@ export function SettingsApp() {
               Coding Agents Bridge
             </h1>
             <p className="text-[13px] leading-relaxed text-white/60">
-              NaphIsle only displays coding tools that are actively running on
+              Bezell only displays coding tools that are actively running on
               your PC (such as Cursor, Windsurf, Antigravity, Codex, Copilot,
               Aider, or Claude Code) plus live hooks sent to{" "}
               <code className="rounded bg-white/10 px-1.5 py-0.5 text-white">
@@ -1802,7 +1802,7 @@ export function SettingsApp() {
                 All notes, clipboard items, notification history, pinned files,
                 and settings live exclusively in{" "}
                 <code className="rounded bg-white/10 px-1.5 py-0.5 text-white">
-                  %LOCALAPPDATA%\NaphIsle
+                  %LOCALAPPDATA%\Bezell
                 </code>
                 .
               </p>
@@ -1932,7 +1932,7 @@ export function SettingsApp() {
                 <div className="space-y-2.5 rounded-lg border border-white/15 bg-white/[0.05] p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-[12.5px] font-medium text-white">
-                      NaphIsle v{updateResult.latestVersion ?? "latest"} is
+                      Bezell v{updateResult.latestVersion ?? "latest"} is
                       available
                     </div>
                     <div className="flex items-center gap-2">

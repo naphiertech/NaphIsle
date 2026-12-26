@@ -14,10 +14,10 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@naphisle/island-core':
+      '@bezell/island-core':
         specifier: workspace:*
         version: link:../../packages/island-core
-      '@naphisle/island-ui':
+      '@bezell/island-ui':
         specifier: workspace:*
         version: link:../../packages/island-ui
       '@solar-icons/react':
@@ -66,10 +66,10 @@ importers:
 
   apps/web:
     dependencies:
-      '@naphisle/island-core':
+      '@bezell/island-core':
         specifier: workspace:*
         version: link:../../packages/island-core
-      '@naphisle/island-ui':
+      '@bezell/island-ui':
         specifier: workspace:*
         version: link:../../packages/island-ui
       '@solar-icons/react':
@@ -115,7 +115,7 @@ importers:
 
   packages/island-ui:
     dependencies:
-      '@naphisle/island-core':
+      '@bezell/island-core':
         specifier: workspace:*
         version: link:../island-core
       '@solar-icons/react':

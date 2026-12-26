@@ -17,7 +17,7 @@ import type {
   NoteItem,
   NoteUpsert,
   PreviewRequest,
-} from "@naphisle/island-core";
+} from "@bezell/island-core";
 
 export interface PreviewModalProps {
   request: PreviewRequest | null;

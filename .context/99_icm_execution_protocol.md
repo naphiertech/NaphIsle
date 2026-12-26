@@ -2,9 +2,9 @@
 
 ## 1. Shell & Environment Rules
 - **OS & Shell:** Windows with **PowerShell 5.1** (`;` command chaining + `$LASTEXITCODE` checks; never assume `&&`, `||`, or POSIX flags like `rm -rf`/`grep`).
-- **Running App Lock Guard:** Always stop any running desktop process before rebuilding `naphisle.exe`:
+- **Running App Lock Guard:** Always stop any running desktop process before rebuilding `bezell.exe`:
   ```powershell
-  Stop-Process -Name naphisle -Force -ErrorAction SilentlyContinue
+  Stop-Process -Name bezell -Force -ErrorAction SilentlyContinue
   ```
 - **Next.js Dev Server Collision:** Stop any active `next dev` process before running `pnpm build:web` so `.next/` is not locked.
 
@@ -17,7 +17,7 @@ Run the relevant gates before claiming work complete:
 | UI Pure Logic Tests | `node --test packages/island-ui/peek-policy.test.mjs` | All tests pass (peek policy, idle pill, motion, transform demotion) |
 | Rust Lint | `cargo clippy --quiet --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings` | 0 warnings |
 | Rust Tests | `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml` | All unit & integration tests pass |
-| Desktop Release Binary | `pnpm --filter @naphisle/desktop tauri build --no-bundle` | Clean `apps/desktop/src-tauri/target/release/naphisle.exe` |
+| Desktop Release Binary | `pnpm --filter @bezell/desktop tauri build --no-bundle` | Clean `apps/desktop/src-tauri/target/release/bezell.exe` |
 | Web Production Build | `pnpm build:web` | Clean Next.js production compile |
 
 ## 3. Surgical Diff & Quality Guardrails

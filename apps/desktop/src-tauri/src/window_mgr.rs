@@ -1,6 +1,6 @@
 use tauri::{AppHandle, Manager, WebviewWindow};
 
-use crate::models::{AutoHideMode, MonitorInfo, NaphIsleSettings};
+use crate::models::{AutoHideMode, MonitorInfo, BezellSettings};
 
 pub const CANVAS_LOGICAL_WIDTH: f64 = 640.0;
 pub const CANVAS_LOGICAL_HEIGHT: f64 = 340.0;
@@ -145,7 +145,7 @@ pub fn list_monitors() -> Vec<MonitorInfo> {
     enumerate_monitors().into_iter().map(|(m, _)| m).collect()
 }
 
-pub fn resolve_target_monitor(settings: &NaphIsleSettings) -> Option<MonitorRect> {
+pub fn resolve_target_monitor(settings: &BezellSettings) -> Option<MonitorRect> {
     let monitors = enumerate_monitors();
     settings
         .monitor_id
@@ -194,7 +194,7 @@ pub fn configure_island_native_window(_window: &WebviewWindow) {}
 
 /// Anchor the fixed-size transparent island canvas flush to the target monitor edge
 /// using the target monitor's actual DPI scale (not the stale previous monitor scale).
-pub fn anchor_island_canvas(window: &WebviewWindow, settings: &NaphIsleSettings) {
+pub fn anchor_island_canvas(window: &WebviewWindow, settings: &BezellSettings) {
     let Some(rect) = resolve_target_monitor(settings) else {
         return;
     };
@@ -295,7 +295,7 @@ pub fn anchor_island_canvas(window: &WebviewWindow, settings: &NaphIsleSettings)
 /// extends to the screen bezel so the cursor at the 2px reveal strip never flickers out.
 pub fn compute_active_pill_physical_rect(
     rect: MonitorRect,
-    settings: &NaphIsleSettings,
+    settings: &BezellSettings,
     bounds: ActiveIslandBounds,
     include_edge_bridge: bool,
 ) -> (i32, i32, i32, i32) {
@@ -788,7 +788,7 @@ pub fn resolve_media_window(
 
     for cand in candidates {
         let stem = process_exe_stem(&cand.process_path);
-        if stem == "naphisle" {
+        if stem == "bezell" {
             continue;
         }
         let title_lower = cand.title.to_lowercase();
@@ -1058,7 +1058,7 @@ mod tests {
             bottom: 1080,
             dpi_scale: 1.0,
         };
-        let s = NaphIsleSettings {
+        let s = BezellSettings {
             shape: "floating".into(),
             edge: "top".into(),
             ..Default::default()

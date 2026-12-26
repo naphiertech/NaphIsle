@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use crate::error::{AppResult, NaphIsleError};
+use crate::error::{AppResult, BezellError};
 
 pub fn format_run_command(exe: &Path) -> String {
     format!("\"{}\"", exe.display())
@@ -28,7 +28,7 @@ fn read_current_run_value() -> Option<String> {
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();
-    let value_name: Vec<u16> = OsStr::new("NaphIsle")
+    let value_name: Vec<u16> = OsStr::new("Bezell")
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();
@@ -125,7 +125,7 @@ pub fn set_start_with_windows(enabled: bool) -> AppResult<()> {
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();
-    let value_name: Vec<u16> = OsStr::new("NaphIsle")
+    let value_name: Vec<u16> = OsStr::new("Bezell")
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();
@@ -141,7 +141,7 @@ pub fn set_start_with_windows(enabled: bool) -> AppResult<()> {
         )
     };
     if open_status.is_err() {
-        return Err(NaphIsleError::Platform(format!(
+        return Err(BezellError::Platform(format!(
             "failed to open HKCU Run key: {:?}",
             open_status
         )));
@@ -161,7 +161,7 @@ pub fn set_start_with_windows(enabled: bool) -> AppResult<()> {
             RegSetValueExW(hkey, PCWSTR(value_name.as_ptr()), 0, REG_SZ, Some(bytes))
         };
         if status.is_err() {
-            Err(NaphIsleError::Platform(format!(
+            Err(BezellError::Platform(format!(
                 "RegSetValueExW failed: {:?}",
                 status
             )))
@@ -188,11 +188,11 @@ mod tests {
 
     #[test]
     fn formats_quoted_command_and_detects_stale_autostart_paths() {
-        let exe = Path::new(r"C:\Users\Alice\AppData\Local\Programs\NaphIsle\naphisle.exe");
+        let exe = Path::new(r"C:\Users\Alice\AppData\Local\Programs\Bezell\bezell.exe");
         let expected = format_run_command(exe);
         assert_eq!(
             expected,
-            r#""C:\Users\Alice\AppData\Local\Programs\NaphIsle\naphisle.exe""#
+            r#""C:\Users\Alice\AppData\Local\Programs\Bezell\bezell.exe""#
         );
 
         assert!(
@@ -200,12 +200,12 @@ mod tests {
             "missing registry entry must trigger repair"
         );
         assert!(
-            needs_path_repair(Some(r#""C:\OldFolder\naphisle.exe""#), exe),
+            needs_path_repair(Some(r#""C:\OldFolder\bezell.exe""#), exe),
             "stale exe path must trigger repair"
         );
         assert!(
             !needs_path_repair(
-                Some(r#""c:\users\alice\appdata\local\programs\naphisle\NaphIsle.exe""#),
+                Some(r#""c:\users\alice\appdata\local\programs\bezell\Bezell.exe""#),
                 exe
             ),
             "case-insensitive matching path needs no redundant write"
