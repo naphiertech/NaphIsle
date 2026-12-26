@@ -20,3 +20,9 @@ export const LINKEDIN_URL =
 export const CREATOR_WEBSITE_URL = "https://www.naphierawalie.tech/";
 
 export const LEGAL_LAST_UPDATED = "December 25, 2026";
+
+// Flip to "1.0.0" (or set NEXT_PUBLIC_RELEASE_VERSION=1.0.0) after publishing the Draft GitHub Release to atomically activate live downloads on /download and /whats-new.
+export const PUBLISHED_RELEASE_VERSION: string | null =
+  process.env.NEXT_PUBLIC_RELEASE_VERSION?.trim() || null;
+export const PUBLISHED_RELEASE_DATE =
+  process.env.NEXT_PUBLIC_RELEASE_DATE?.trim() || LEGAL_LAST_UPDATED;
