@@ -143,13 +143,34 @@ impl LocalStore {
             .map_err(|_| NaphIsleError::Platform("database mutex poisoned".into()))
     }
 
+    fn has_existing_user_data(&self) -> bool {
+        let Ok(conn) = self.lock_conn() else {
+            return false;
+        };
+        conn.query_row(
+            "SELECT
+                EXISTS(SELECT 1 FROM notes)
+                OR EXISTS(SELECT 1 FROM notifications)
+                OR EXISTS(SELECT 1 FROM pinned_files)
+                OR EXISTS(SELECT 1 FROM clipboard_items)",
+            [],
+            |row| row.get::<_, i64>(0),
+        )
+        .map(|exists| exists != 0)
+        .unwrap_or(false)
+    }
+
     pub fn load_settings(&self) -> AppResult<NaphIsleSettings> {
         let path = self.data_dir.join("settings.json");
         if !path.exists() {
-            return Ok(NaphIsleSettings::default());
+            return Ok(NaphIsleSettings {
+                has_completed_first_launch: self.has_existing_user_data(),
+                ..NaphIsleSettings::default()
+            });
         }
         let raw = fs::read_to_string(path)?;
-        let mut parsed: NaphIsleSettings = serde_json::from_str(&raw).unwrap_or_default();
+        let mut parsed: NaphIsleSettings =
+            serde_json::from_str(&raw).unwrap_or_else(|_| NaphIsleSettings::for_reset());
         parsed.normalize_widget_lists();
         parsed.sanitize();
         Ok(parsed)
@@ -1081,6 +1102,84 @@ mod tests {
         let recovered = store.load_settings().expect("recover");
         assert_eq!(recovered.shape, "notch");
         assert!(!recovered.enabled_widgets.is_empty());
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn first_launch_flag_fresh_install_vs_legacy_upgrade_and_roundtrip() {
+        let dir =
+            std::env::temp_dir().join(format!("naphisle-first-launch-test-{}", Uuid::new_v4()));
+        let store = LocalStore::open(dir.clone()).expect("open temp store");
+
+        // (a) Brand-new install: no settings.json and no user data -> false
+        let fresh = store.load_settings().expect("load fresh");
+        assert!(
+            !fresh.has_completed_first_launch,
+            "fresh install with no settings.json or user data must trigger first-launch peek"
+        );
+
+        // (a2) No settings.json, but existing user data (e.g., notes) -> true
+        store
+            .upsert_note(NoteUpsert {
+                id: None,
+                title: "Existing note".into(),
+                body: "Already using NaphIsle".into(),
+                pinned: None,
+            })
+            .expect("insert existing note");
+        let existing_db = store.load_settings().expect("load with existing notes");
+        assert!(
+            existing_db.has_completed_first_launch,
+            "existing user data without settings.json must not trigger first-launch peek"
+        );
+
+        // (b) Existing settings.json missing hasCompletedFirstLaunch key -> true
+        fs::write(
+            dir.join("settings.json"),
+            r#"{"shape":"floating","edge":"top"}"#,
+        )
+        .expect("write legacy settings");
+        let upgraded = store.load_settings().expect("load legacy settings");
+        assert!(
+            upgraded.has_completed_first_launch,
+            "legacy settings.json missing hasCompletedFirstLaunch must upgrade as true"
+        );
+
+        // (c) Explicit false and true values round-trip verbatim
+        let explicit_false = NaphIsleSettings {
+            has_completed_first_launch: false,
+            ..Default::default()
+        };
+        store
+            .save_settings(&explicit_false)
+            .expect("save explicit false");
+        let reloaded_false = store.load_settings().expect("reload explicit false");
+        assert!(!reloaded_false.has_completed_first_launch);
+
+        // (d) apply_patch preserves false on unrelated patch and toggles to true cleanly
+        let still_false = reloaded_false
+            .apply_patch(&serde_json::json!({ "shape": "floating" }))
+            .expect("unrelated patch");
+        assert!(!still_false.has_completed_first_launch);
+
+        let patched_true = still_false
+            .apply_patch(&serde_json::json!({ "hasCompletedFirstLaunch": true }))
+            .expect("patch first launch true");
+        assert!(patched_true.has_completed_first_launch);
+
+        store
+            .save_settings(&patched_true)
+            .expect("save explicit true");
+        let reloaded_true = store.load_settings().expect("reload explicit true");
+        assert!(reloaded_true.has_completed_first_launch);
+
+        // (e) Reset settings keeps has_completed_first_launch = true
+        let reset = NaphIsleSettings::for_reset();
+        assert!(
+            reset.has_completed_first_launch,
+            "resetting settings must never re-trigger first-launch peek"
+        );
 
         let _ = fs::remove_dir_all(&dir);
     }

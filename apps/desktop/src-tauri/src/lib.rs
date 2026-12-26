@@ -212,7 +212,7 @@ fn update_settings(
 #[tauri::command]
 fn reset_settings(app: AppHandle, state: State<'_, AppState>) -> AppResult<NaphIsleSettings> {
     let prev = state.read_settings();
-    let defaults = NaphIsleSettings::default();
+    let defaults = NaphIsleSettings::for_reset();
     if defaults.start_with_windows != prev.start_with_windows {
         let _ = autostart::set_start_with_windows(defaults.start_with_windows);
     }

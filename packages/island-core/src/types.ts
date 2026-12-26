@@ -113,6 +113,7 @@ export interface NaphIsleSettings {
   weather: WeatherSettings;
   idlePill: IdlePillSettings;
   globalHotkey: GlobalHotkeySettings;
+  hasCompletedFirstLaunch: boolean;
 }
 
 export interface LyricLine {

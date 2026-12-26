@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import {
   classifyLiveHudPriority,
   evaluateActiveEventPeek,
+  formatFirstLaunchWelcomeMessage,
   resolvePeekClickWidget,
   shouldAllowEventPeek,
+  shouldTriggerFirstLaunchPeek,
 } from "./src/peek-policy.ts";
 import {
   WIDGET_DIRECTIONAL_VARIANTS,
@@ -454,4 +456,63 @@ test("computeWidgetSlideDirection and directional variants honor rail direction,
   assert.equal(downPtr.y, 18);
   assert.equal(upPtr.y, -18);
   assert.equal(downKey.y, 8);
+});
+
+test("formatFirstLaunchWelcomeMessage reflects configured hotkey or hover-only fallback", () => {
+  assert.equal(
+    formatFirstLaunchWelcomeMessage(),
+    "NaphIsle is ready · Alt+Shift+N or hover"
+  );
+  assert.equal(
+    formatFirstLaunchWelcomeMessage({ enabled: true, shortcut: "Alt+Shift+N" }),
+    "NaphIsle is ready · Alt+Shift+N or hover"
+  );
+  assert.equal(
+    formatFirstLaunchWelcomeMessage({ enabled: true, shortcut: "  Ctrl+Shift+Space  " }),
+    "NaphIsle is ready · Ctrl+Shift+Space or hover"
+  );
+  assert.equal(
+    formatFirstLaunchWelcomeMessage({ enabled: false, shortcut: "Alt+Shift+N" }),
+    "NaphIsle is ready · Hover to open"
+  );
+  assert.equal(
+    formatFirstLaunchWelcomeMessage({ enabled: true, shortcut: "   " }),
+    "NaphIsle is ready · Hover to open"
+  );
+});
+
+test("shouldTriggerFirstLaunchPeek triggers only on first-launch desktop mode", () => {
+  assert.equal(shouldTriggerFirstLaunchPeek("desktop", false), true);
+  assert.equal(shouldTriggerFirstLaunchPeek("desktop", true), false);
+  assert.equal(shouldTriggerFirstLaunchPeek("mock", false), false);
+  assert.equal(shouldTriggerFirstLaunchPeek("mock", true), false);
+});
+
+test("evaluateActiveEventPeek surfaces welcome peek over maximized windows but respects fullscreen", () => {
+  assert.equal(
+    evaluateActiveEventPeek({
+      expanded: false,
+      hideState: { mode: "maximized", focusAssistQuiet: true },
+      settings: baseSettings,
+      bannerActive: false,
+      eyedropperActive: false,
+      liveHud: null,
+      mediaPeekActive: false,
+      welcomePeekActive: true,
+    }),
+    true
+  );
+  assert.equal(
+    evaluateActiveEventPeek({
+      expanded: false,
+      hideState: { mode: "fullscreen", focusAssistQuiet: false },
+      settings: baseSettings,
+      bannerActive: false,
+      eyedropperActive: false,
+      liveHud: null,
+      mediaPeekActive: false,
+      welcomePeekActive: true,
+    }),
+    false
+  );
 });
