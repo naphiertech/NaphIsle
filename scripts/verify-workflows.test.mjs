@@ -265,6 +265,7 @@ test(".github/workflows/release.yml uses two-job matrix + draft release architec
   assert.match(content, /SHA256SUMS\.txt/);
 
   // Refuses to overwrite or demote an already-published live release back to Draft
+  assert.match(content, /GH_REPO:\s*\$\{\{\s*github\.repository\s*\}\}/);
   assert.match(content, /gh release view \$tag --json isDraft/);
   assert.match(content, /if\s*\(-not\s+\$existing\.isDraft\)/);
   assert.match(content, /gh release create\b.*--draft/);
