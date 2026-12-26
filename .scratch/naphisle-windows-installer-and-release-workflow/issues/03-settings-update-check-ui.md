@@ -5,7 +5,6 @@ Blocked by: none
 
 ## Spec Reference
 - `.scratch/naphisle-windows-installer-and-release-workflow/spec.md` (Section 3: On-Demand Update Check — Zero Idle Network; User Story 8)
-- Exploration notes: `C:\Users\NaphierNODE\.gemini\antigravity\brain\422cef02-7982-40ff-9292-d4fad9fb681a\scratch\installer-exploration.md`
 
 ## Scope
 Note: The Rust `updater.rs` semver comparator, `check_for_updates` Tauri command, tray menu `"Check for Updates..."` action, and `/privacy` Section 2 disclosure are ALREADY implemented in `main`. This ticket completes the remaining Settings UI, adapter contract, and verification coverage:

@@ -5,7 +5,6 @@ Blocked by: none
 
 ## Spec Reference
 - `.scratch/naphisle-windows-installer-and-release-workflow/spec.md` (Section 1: Desktop Bundle Metadata & Branded Installer Assets; User Stories 1–6)
-- Exploration notes: `C:\Users\NaphierNODE\.gemini\antigravity\brain\422cef02-7982-40ff-9292-d4fad9fb681a\scratch\installer-exploration.md`
 
 ## Scope
 1. Generate clean monochrome 24-bit BMP installer artwork matching NaphIsle's minimal obsidian-and-paper display/notch visual identity:

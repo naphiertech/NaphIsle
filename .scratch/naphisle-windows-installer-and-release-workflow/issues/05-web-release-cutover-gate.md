@@ -5,7 +5,6 @@ Blocked by: none
 
 ## Spec Reference
 - `.scratch/naphisle-windows-installer-and-release-workflow/spec.md` (Section 5: Website v1.0.0 Cutover — Post-Release Publishing; User Stories 9 & 11)
-- Exploration notes: `C:\Users\NaphierNODE\.gemini\antigravity\brain\422cef02-7982-40ff-9292-d4fad9fb681a\scratch\installer-exploration.md`
 
 ## Scope
 Per Spec Section 5 and project policy (never show broken `v1.0.0` download links or premature version badges before the Draft GitHub Release is actually published):

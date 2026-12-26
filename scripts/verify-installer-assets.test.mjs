@@ -66,31 +66,58 @@ for (const spec of EXPECTED_BMPS) {
   });
 }
 
-test("NSIS installer hooks define safe pre-install close and post-uninstall cleanup", () => {
+test("NSIS installer hooks define safe pre-install/pre-uninstall close and post-uninstall cleanup", () => {
   const hooksPath = path.join(tauriDir, "nsis", "hooks.nsh");
   assert.ok(fs.existsSync(hooksPath), `Missing NSIS hooks file: ${hooksPath}`);
 
   const content = fs.readFileSync(hooksPath, "utf8");
 
-  // Pre-install hook closes running naphisle.exe cleanly (graceful then force fallback)
+  // Shared helper macro closes running naphisle.exe cleanly (graceful, brief wait, then force fallback)
+  const stopHelperMatch = content.match(
+    /!macro\s+NaphIsleStopRunningApp\b([\s\S]*?)!macroend/
+  );
+  assert.ok(stopHelperMatch, "Missing !macro NaphIsleStopRunningApp");
+  const stopHelperBody = stopHelperMatch[1];
+  assert.match(
+    stopHelperBody,
+    /taskkill\s+\/IM\s+naphisle\.exe\s+\/T/i,
+    "NaphIsleStopRunningApp must gracefully terminate naphisle.exe"
+  );
+  assert.match(
+    stopHelperBody,
+    /\bSleep\s+350\b/,
+    "NaphIsleStopRunningApp must pause briefly between graceful and forced termination"
+  );
+  assert.match(
+    stopHelperBody,
+    /taskkill\s+\/F\s+\/IM\s+naphisle\.exe\s+\/T/i,
+    "NaphIsleStopRunningApp must include a forced taskkill /F fallback for naphisle.exe"
+  );
+
+  // Both pre-install and pre-uninstall invoke the shared stop macro before CheckIfAppIsRunning
   const preInstallMatch = content.match(
     /!macro\s+NSIS_HOOK_PREINSTALL\b([\s\S]*?)!macroend/
   );
   assert.ok(preInstallMatch, "Missing !macro NSIS_HOOK_PREINSTALL");
-  const preInstallBody = preInstallMatch[1];
   assert.match(
-    preInstallBody,
-    /taskkill[^\r\n]*\/IM\s+naphisle\.exe/i,
-    "NSIS_HOOK_PREINSTALL must gracefully terminate naphisle.exe"
+    preInstallMatch[1],
+    /!insertmacro\s+NaphIsleStopRunningApp\b/,
+    "NSIS_HOOK_PREINSTALL must call !insertmacro NaphIsleStopRunningApp"
   );
+
+  const preUninstallMatch = content.match(
+    /!macro\s+NSIS_HOOK_PREUNINSTALL\b([\s\S]*?)!macroend/
+  );
+  assert.ok(preUninstallMatch, "Missing !macro NSIS_HOOK_PREUNINSTALL");
   assert.match(
-    preInstallBody,
-    /taskkill[^\r\n]*\/F[^\r\n]*\/IM\s+naphisle\.exe/i,
-    "NSIS_HOOK_PREINSTALL must include a forced taskkill /F fallback for naphisle.exe"
+    preUninstallMatch[1],
+    /!insertmacro\s+NaphIsleStopRunningApp\b/,
+    "NSIS_HOOK_PREUNINSTALL must call !insertmacro NaphIsleStopRunningApp"
   );
 
   // Post-uninstall hook guards against upgrades, removes autostart registry value,
-  // and guards default-No %LOCALAPPDATA%\NaphIsle prompt with IfSilent
+  // honors Tauri's default-unchecked DeleteAppDataCheckboxState, deletes only known
+  // NaphIsle data files, and never blocks on a duplicate MessageBox
   const postUninstallMatch = content.match(
     /!macro\s+NSIS_HOOK_POSTUNINSTALL\b([\s\S]*?)!macroend/
   );
@@ -108,18 +135,32 @@ test("NSIS installer hooks define safe pre-install close and post-uninstall clea
   );
   assert.match(
     postUninstallBody,
-    /\bIfSilent\b/,
-    "NSIS_HOOK_POSTUNINSTALL must guard the data-deletion prompt with IfSilent"
+    /\$\{If\}\s+\$DeleteAppDataCheckboxState\s*=\s*1/,
+    "NSIS_HOOK_POSTUNINSTALL must gate user-data deletion on ${If} $DeleteAppDataCheckboxState = 1"
   );
-  assert.match(
+  for (const expectedDelete of [
+    'Delete "$LOCALAPPDATA\\NaphIsle\\naphisle.db"',
+    'Delete "$LOCALAPPDATA\\NaphIsle\\naphisle.db-wal"',
+    'Delete "$LOCALAPPDATA\\NaphIsle\\naphisle.db-shm"',
+    'Delete "$LOCALAPPDATA\\NaphIsle\\settings.json"',
+    'Delete "$LOCALAPPDATA\\NaphIsle\\settings.json.tmp"',
+    'RMDir /r "$LOCALAPPDATA\\NaphIsle\\clipboard-images"',
+    'RMDir "$LOCALAPPDATA\\NaphIsle"',
+  ]) {
+    assert.ok(
+      postUninstallBody.includes(expectedDelete),
+      `NSIS_HOOK_POSTUNINSTALL must contain: ${expectedDelete}`
+    );
+  }
+  assert.doesNotMatch(
     postUninstallBody,
-    /MessageBox\s+MB_YESNO\|MB_ICONQUESTION\|MB_DEFBUTTON2/,
-    "NSIS_HOOK_POSTUNINSTALL must prompt with a default-No confirmation dialog"
+    /RMDir\s+\/r\s+"\$LOCALAPPDATA\\NaphIsle"\s*$/m,
+    "NSIS_HOOK_POSTUNINSTALL must not recursively delete the entire $LOCALAPPDATA\\NaphIsle directory"
   );
-  assert.match(
-    postUninstallBody,
-    /RMDir\s+\/r\s+"\$LOCALAPPDATA\\NaphIsle"/,
-    "NSIS_HOOK_POSTUNINSTALL must delete $LOCALAPPDATA\\NaphIsle only after confirmation"
+  assert.doesNotMatch(
+    content,
+    /\bMessageBox\b/i,
+    "NSIS hooks must not spawn a blocking MessageBox (use Tauri's built-in Delete app data checkbox)"
   );
 });
 

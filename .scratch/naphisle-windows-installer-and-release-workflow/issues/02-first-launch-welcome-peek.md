@@ -5,7 +5,6 @@ Blocked by: none
 
 ## Spec Reference
 - `.scratch/naphisle-windows-installer-and-release-workflow/spec.md` (Section 2: First-Launch Calm Welcome Peek; User Story 7; Testing Decisions)
-- Exploration notes: `C:\Users\NaphierNODE\.gemini\antigravity\brain\422cef02-7982-40ff-9292-d4fad9fb681a\scratch\installer-exploration.md`
 
 ## Scope
 1. Rust settings & upgrade safety (`apps/desktop/src-tauri/src/models.rs`, `apps/desktop/src-tauri/src/storage.rs`):

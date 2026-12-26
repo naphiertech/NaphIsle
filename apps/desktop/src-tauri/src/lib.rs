@@ -255,13 +255,11 @@ async fn check_for_updates() -> updater::UpdateCheckResult {
     let current = env!("CARGO_PKG_VERSION").to_string();
     tokio::task::spawn_blocking(move || updater::check_for_updates_blocking(&current))
         .await
-        .unwrap_or_else(|_| updater::UpdateCheckResult {
-            status: "error".into(),
-            current_version: env!("CARGO_PKG_VERSION").into(),
-            latest_version: None,
-            release_url: Some(updater::DEFAULT_RELEASES_URL.into()),
-            release_notes: None,
-            error: Some("Update check task interrupted.".into()),
+        .unwrap_or_else(|_| {
+            updater::UpdateCheckResult::error(
+                env!("CARGO_PKG_VERSION"),
+                "Update check task interrupted.",
+            )
         })
 }
 

@@ -30,7 +30,8 @@
 | `preview.html` | `src/preview/main.tsx` | Pop-out Lightbox / Clipboard Text / Note editor window |
 | `zen-overlay.html` | `src/zen/main.tsx` | Fullscreen click-through screen dim & tint overlay for Zen Mode |
 
-## 4. Branding & Licensing Boundary
-- **License:** Root `LICENSE` (**NaphIsle Source-Available Personal Use License**), referenced by `apps/desktop/src-tauri/Cargo.toml` (`license-file = "../../../LICENSE"`).
-- **Copy Invariant:** Label the app and site **Free & Source-Available** (never `MIT` or `Open Source`). Do not add premature `v1.x` version badges to UI copy until the first official Windows installer release is cut.
-- **Icon Assets:** Minimal monochrome display-and-island logo lives at `apps/web/public/images/naphisle-logo.png`, `apps/desktop/public/naphisle-logo.png`, web favicons (`apps/web/src/app/{favicon.ico,icon.png,apple-icon.png}`), and 4x-supersampled desktop icons (`apps/desktop/src-tauri/icons/{32x32.png,128x128.png,icon.ico}`).
+## 4. Branding, Installer Assets & Release Cutover Boundary
+- **License:** Root `LICENSE` (**NaphIsle Source-Available Personal Use License**), referenced by `apps/desktop/src-tauri/Cargo.toml` (`license-file = "../../../LICENSE"`) and `tauri.conf.json` (`bundle.licenseFile`).
+- **Copy Invariant:** Label the app and site **Free & Source-Available** (never `MIT` or `Open Source`). Do not show premature `v1.x` download links or badges on the website until `PUBLISHED_RELEASE_VERSION` in `apps/web/src/lib/site.ts` is flipped post-release.
+- **Icon & Installer Assets:** Logo lives at `apps/web/public/images/naphisle-logo.png`, `apps/desktop/public/naphisle-logo.png`, web favicons (`apps/web/src/app/{favicon.ico,icon.png,apple-icon.png}`), 4x-supersampled desktop icons (`apps/desktop/src-tauri/icons/{32x32.png,128x128.png,icon.ico}`), monochrome 24-bit installer BMPs (`nsis-sidebar.bmp`, `nsis-header.bmp`, `wix-dialog.bmp`, `wix-banner.bmp`), and NSIS lifecycle hooks (`apps/desktop/src-tauri/nsis/hooks.nsh`).
+- **CI, Release & Scripts:** Root `pnpm test:node` runs all 6 Node test suites (used by both `.github/workflows/ci.yml` and `.github/workflows/release.yml`). `scripts/` houses `verify-release-version.mjs`, `sign-windows-artifact.ps1` (wired into Tauri `bundle.windows.signCommand` only when signing secrets exist), and verification tests.

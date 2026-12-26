@@ -151,7 +151,7 @@ export default function PrivacyPage() {
         <p className="text-[15px] leading-relaxed text-ink-2">
           NaphIsle runs with zero background telemetry or license checks. The
           only outbound network calls NaphIsle makes are explicit, optional,
-          keyless lookups for two opt-in features:
+          keyless lookups for three opt-in features:
         </p>
         <div className="space-y-3">
           <div className="rounded-2xl border border-rule bg-white p-5">
@@ -186,10 +186,10 @@ export default function PrivacyPage() {
             </h3>
             <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">
               Only when you explicitly click <em>Check for Updates</em> in the
-              system tray, NaphIsle performs a single read-only request to
-              GitHub&apos;s public Releases API to compare the latest version
-              tag. No automatic background update checks run on startup or
-              timers.
+              system tray or <em>Settings → Privacy &amp; Data</em>, NaphIsle
+              performs a single read-only request to GitHub&apos;s public
+              Releases API to compare the latest version tag. No automatic
+              background update checks run on startup or timers.
             </p>
           </div>
 

@@ -484,8 +484,9 @@ test("formatFirstLaunchWelcomeMessage reflects configured hotkey or hover-only f
 test("shouldTriggerFirstLaunchPeek triggers only on first-launch desktop mode", () => {
   assert.equal(shouldTriggerFirstLaunchPeek("desktop", false), true);
   assert.equal(shouldTriggerFirstLaunchPeek("desktop", true), false);
-  assert.equal(shouldTriggerFirstLaunchPeek("mock", false), false);
-  assert.equal(shouldTriggerFirstLaunchPeek("mock", true), false);
+  assert.equal(shouldTriggerFirstLaunchPeek("simulator", false), false);
+  assert.equal(shouldTriggerFirstLaunchPeek("simulator", true), false);
+  assert.equal(shouldTriggerFirstLaunchPeek("unknown", false), false);
 });
 
 test("evaluateActiveEventPeek surfaces welcome peek over maximized windows but respects fullscreen", () => {

@@ -1,11 +1,20 @@
+!macro NaphIsleStopRunningApp
+  ; Gracefully close any running NaphIsle instance before replacing or removing
+  ; binaries so upgrades and uninstalls never hit file-in-use locks.
+  ; Ignore non-zero exit when NaphIsle is not currently running.
+  nsExec::Exec 'cmd /C taskkill /IM naphisle.exe /T >NUL 2>&1'
+  Pop $0
+  Sleep 350
+  nsExec::Exec 'cmd /C taskkill /F /IM naphisle.exe /T >NUL 2>&1'
+  Pop $0
+!macroend
+
 !macro NSIS_HOOK_PREINSTALL
-  ; Gracefully close any running NaphIsle instance before replacing binaries
-  ; so upgrades never hit file-in-use locks. Ignore non-zero exit when not running.
-  nsExec::Exec '"$SYSDIR\taskkill.exe" /IM naphisle.exe /T'
-  Pop $0
-  Sleep 500
-  nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM naphisle.exe /T'
-  Pop $0
+  !insertmacro NaphIsleStopRunningApp
+!macroend
+
+!macro NSIS_HOOK_PREUNINSTALL
+  !insertmacro NaphIsleStopRunningApp
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
@@ -14,13 +23,18 @@
     ; Always remove the per-user "Start with Windows" autostart registry value.
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "NaphIsle"
 
-    ; Preserve local user data on silent (/S) uninstalls or when no data folder exists.
-    IfSilent naphisle_postuninstall_skip_data
-    IfFileExists "$LOCALAPPDATA\NaphIsle\*.*" 0 naphisle_postuninstall_skip_data
-      MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 \
-        "Do you also want to delete your local NaphIsle data (notes, clipboard history, and settings) in %LOCALAPPDATA%\NaphIsle?$\r$\n$\r$\nSelect No to keep your personal data." \
-        IDNO naphisle_postuninstall_skip_data
-      RMDir /r "$LOCALAPPDATA\NaphIsle"
-    naphisle_postuninstall_skip_data:
+    ; Honor Tauri's built-in default-unchecked "Delete app data" checkbox
+    ; (or explicit /DELETEAPPDATA). Silent (/S) and passive (/P) uninstalls
+    ; preserve user data by default and never block on modal prompts.
+    ${If} $DeleteAppDataCheckboxState = 1
+      Delete "$LOCALAPPDATA\NaphIsle\naphisle.db"
+      Delete "$LOCALAPPDATA\NaphIsle\naphisle.db-wal"
+      Delete "$LOCALAPPDATA\NaphIsle\naphisle.db-shm"
+      Delete "$LOCALAPPDATA\NaphIsle\settings.json"
+      Delete "$LOCALAPPDATA\NaphIsle\settings.json.tmp"
+      Delete "$LOCALAPPDATA\NaphIsle\bridge-port.txt"
+      RMDir /r "$LOCALAPPDATA\NaphIsle\clipboard-images"
+      RMDir "$LOCALAPPDATA\NaphIsle"
+    ${EndIf}
   ${EndIf}
 !macroend

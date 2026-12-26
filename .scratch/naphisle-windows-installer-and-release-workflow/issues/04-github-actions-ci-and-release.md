@@ -5,7 +5,6 @@ Blocked by: 01, 05
 
 ## Spec Reference
 - `.scratch/naphisle-windows-installer-and-release-workflow/spec.md` (Section 4: GitHub Actions CI & Release Workflows; User Story 10; Testing Decisions)
-- Exploration notes: `C:\Users\NaphierNODE\.gemini\antigravity\brain\422cef02-7982-40ff-9292-d4fad9fb681a\scratch\installer-exploration.md`
 
 ## Scope
 1. Testable version consistency guard (`scripts/verify-release-version.mjs` + `scripts/verify-release-version.test.mjs`):

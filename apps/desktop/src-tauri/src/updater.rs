@@ -17,6 +17,19 @@ pub struct UpdateCheckResult {
     pub error: Option<String>,
 }
 
+impl UpdateCheckResult {
+    pub fn error(current_version: impl Into<String>, message: impl Into<String>) -> Self {
+        Self {
+            status: "error".into(),
+            current_version: current_version.into(),
+            latest_version: None,
+            release_url: Some(DEFAULT_RELEASES_URL.into()),
+            release_notes: None,
+            error: Some(message.into()),
+        }
+    }
+}
+
 const MAX_RELEASE_NOTES_LINES: usize = 3;
 const MAX_RELEASE_NOTES_CHARS: usize = 240;
 
@@ -87,26 +100,18 @@ pub fn parse_github_release_response(current: &str, body: &str) -> UpdateCheckRe
     let parsed: GitHubLatestRelease = match serde_json::from_str(body) {
         Ok(val) => val,
         Err(_) => {
-            return UpdateCheckResult {
-                status: "error".into(),
-                current_version: current_clean,
-                latest_version: None,
-                release_url: Some(DEFAULT_RELEASES_URL.into()),
-                release_notes: None,
-                error: Some("Unable to read release metadata from GitHub.".into()),
-            };
+            return UpdateCheckResult::error(
+                current_clean,
+                "Unable to read release metadata from GitHub.",
+            );
         }
     };
 
     let Some(tag_raw) = parsed.tag_name.filter(|t| !t.trim().is_empty()) else {
-        return UpdateCheckResult {
-            status: "error".into(),
-            current_version: current_clean,
-            latest_version: None,
-            release_url: Some(DEFAULT_RELEASES_URL.into()),
-            release_notes: None,
-            error: Some("GitHub release response did not include a version tag.".into()),
-        };
+        return UpdateCheckResult::error(
+            current_clean,
+            "GitHub release response did not include a version tag.",
+        );
     };
 
     let safe_url = parsed
@@ -134,12 +139,9 @@ pub fn parse_github_release_response(current: &str, body: &str) -> UpdateCheckRe
             error: None,
         },
         None => UpdateCheckResult {
-            status: "error".into(),
-            current_version: current_clean,
             latest_version: Some(latest_clean),
             release_url: Some(safe_url),
-            release_notes: None,
-            error: Some("Received an unrecognized version tag.".into()),
+            ..UpdateCheckResult::error(current_clean, "Received an unrecognized version tag.")
         },
     }
 }
@@ -149,14 +151,10 @@ pub fn parse_github_release_response(current: &str, body: &str) -> UpdateCheckRe
 pub fn check_for_updates_blocking(current: &str) -> UpdateCheckResult {
     let current_clean = normalize_version_label(current);
     let Some((status, body)) = winhttp_get_https(RELEASES_API_HOST, RELEASES_API_PATH) else {
-        return UpdateCheckResult {
-            status: "error".into(),
-            current_version: current_clean,
-            latest_version: None,
-            release_url: Some(DEFAULT_RELEASES_URL.into()),
-            release_notes: None,
-            error: Some("Could not reach GitHub — check your internet connection.".into()),
-        };
+        return UpdateCheckResult::error(
+            current_clean,
+            "Could not reach GitHub — check your internet connection.",
+        );
     };
     if status == 404 {
         return UpdateCheckResult {
@@ -169,14 +167,10 @@ pub fn check_for_updates_blocking(current: &str) -> UpdateCheckResult {
         };
     }
     if !(200..300).contains(&status) {
-        return UpdateCheckResult {
-            status: "error".into(),
-            current_version: current_clean,
-            latest_version: None,
-            release_url: Some(DEFAULT_RELEASES_URL.into()),
-            release_notes: None,
-            error: Some(format!("GitHub returned HTTP {status} — try again later.")),
-        };
+        return UpdateCheckResult::error(
+            current_clean,
+            format!("GitHub returned HTTP {status} — try again later."),
+        );
     }
     parse_github_release_response(&current_clean, &body)
 }

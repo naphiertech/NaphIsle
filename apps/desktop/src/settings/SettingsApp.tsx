@@ -58,6 +58,13 @@ import {
 } from "@naphisle/island-ui";
 import { TauriIslandAdapter } from "../tauri-adapter";
 
+const GITHUB_REPO_URL = "https://github.com/naphiertech/NaphIsle";
+const GITHUB_RELEASES_URL = `${GITHUB_REPO_URL}/releases`;
+
+function stripLeadingV(raw: string): string {
+  return raw.trim().replace(/^v/i, "");
+}
+
 type SettingsSection =
   | "appearance"
   | "behavior"
@@ -484,7 +491,7 @@ export function SettingsApp() {
     adapter
       .getAppVersion?.()
       .then((v) => {
-        const clean = v.trim().replace(/^v/i, "");
+        const clean = stripLeadingV(v);
         if (clean) setAppVersion(clean);
       })
       .catch(() => {});
@@ -514,7 +521,7 @@ export function SettingsApp() {
       const res = await adapter.checkForUpdates();
       setUpdateResult(res);
       if (res.currentVersion) {
-        const clean = res.currentVersion.trim().replace(/^v/i, "");
+        const clean = stripLeadingV(res.currentVersion);
         if (clean) setAppVersion(clean);
       }
     } catch {
@@ -522,7 +529,7 @@ export function SettingsApp() {
         status: "error",
         currentVersion: appVersion ?? "",
         latestVersion: null,
-        releaseUrl: "https://github.com/naphiertech/NaphIsle/releases",
+        releaseUrl: GITHUB_RELEASES_URL,
         releaseNotes: null,
         error: "Could not complete update check. Try again in a moment.",
       });
@@ -683,15 +690,11 @@ export function SettingsApp() {
 
         <div className="mt-auto space-y-2 border-t border-white/8 pt-3 text-[11px] text-white/40">
           <div className="flex items-center justify-between">
-            <span>
-              NaphIsle{appVersion ? ` v${appVersion}` : ""}
-            </span>
+            <span>NaphIsle</span>
             <button
               type="button"
               onClick={() =>
-                invoke("open_external_url", {
-                  url: "https://github.com/naphiertech/NaphIsle",
-                }).catch(() => {})
+                adapter.openExternalUrl?.(GITHUB_REPO_URL).catch(() => {})
               }
               className="inline-flex items-center gap-1 text-white/55 hover:text-white"
             >
@@ -1879,8 +1882,7 @@ export function SettingsApp() {
                       type="button"
                       onClick={() => {
                         const targetUrl =
-                          updateResult.releaseUrl ||
-                          "https://github.com/naphiertech/NaphIsle/releases";
+                          updateResult.releaseUrl || GITHUB_RELEASES_URL;
                         adapter.openExternalUrl?.(targetUrl).catch(() => {});
                       }}
                       className="ni-press inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#0a0a0a]"
