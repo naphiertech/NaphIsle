@@ -38,6 +38,8 @@ const MORE_WIDGETS: WidgetId[] = ALL_WIDGET_IDS.filter(
   (id) => !FEATURED_WIDGETS.includes(id)
 );
 
+const MOBILE_WIDGET_ORDER: WidgetId[] = [...FEATURED_WIDGETS, ...MORE_WIDGETS];
+
 const LIVE_HUD_SAMPLES = [
   {
     label: "Bluetooth",
@@ -213,9 +215,11 @@ export function LaptopSimulator() {
   };
 
   const nextHud = LIVE_HUD_SAMPLES[hudDemoIndex % LIVE_HUD_SAMPLES.length]!;
+  const isDemoModified =
+    expanded || isPlayingDemo || shape !== "notch" || hudDemoIndex > 0;
 
   return (
-    <div className="mx-auto mt-11 grid max-w-[1160px] grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_248px] lg:items-center">
+    <div className="mx-auto mt-7 grid max-w-[1160px] grid-cols-1 items-start gap-4 sm:mt-9 sm:gap-6 lg:mt-11 lg:grid-cols-[minmax(0,1fr)_248px] lg:items-center lg:gap-8">
       {/* Laptop Frame */}
       <div className="flex min-w-0 flex-col items-center">
         <div
@@ -230,7 +234,7 @@ export function LaptopSimulator() {
             className={
               isFullscreenOverlay
                 ? "relative flex h-full w-full flex-col justify-between bg-[#e9eaee]"
-                : "relative flex min-h-[268px] w-full flex-col justify-between overflow-hidden rounded-t-[20px] border-[10px] border-obsidian bg-[#e9eaee] shadow-[var(--shadow-elevated)] sm:aspect-[16/10] sm:min-h-0"
+                : "relative flex min-h-[244px] w-full flex-col justify-between overflow-hidden rounded-t-[16px] border-[7px] border-obsidian bg-[#e9eaee] shadow-[var(--shadow-elevated)] sm:aspect-[16/10] sm:min-h-0 sm:rounded-t-[20px] sm:border-[10px]"
             }
             onClick={(e) => {
               if (e.target === e.currentTarget && expanded) {
@@ -241,13 +245,13 @@ export function LaptopSimulator() {
             {/* Top-edge Live Liquid Island (optically scaled on narrow phones when expanded so metrics never truncate or collide with the taskbar) */}
             <div
               className={`relative z-20 flex w-full justify-center ${
-                shape === "floating" ? "pt-3" : "-mt-[1px] pt-0"
+                shape === "floating" ? "pt-2.5 sm:pt-3" : "-mt-[1px] pt-0"
               }`}
             >
               <div
                 className={`flex justify-center ${
                   expanded && !isFullscreenOverlay
-                    ? "origin-top scale-[0.68] sm:scale-100"
+                    ? "origin-top scale-[0.72] sm:scale-100"
                     : "origin-top scale-100"
                 }`}
               >
@@ -284,7 +288,10 @@ export function LaptopSimulator() {
               >
                 <ArrowUp className="h-4 w-4 text-muted sm:h-5 sm:w-5" />
                 <p className="whitespace-nowrap text-[12.5px] font-medium text-ink-2 sm:text-[13.5px]">
-                  This is Bezell · click it
+                  <span className="sm:hidden">This is Bezell · tap it</span>
+                  <span className="hidden sm:inline">
+                    This is Bezell · click it
+                  </span>
                 </p>
                 {!isFullscreenOverlay && (
                   <button
@@ -300,7 +307,7 @@ export function LaptopSimulator() {
             )}
 
             {/* Simulated Windows 11 Taskbar — tactile Mica-light dock with interactive pinned apps & system tray */}
-            <div className="relative z-10 flex h-11 w-full shrink-0 items-center justify-between border-t border-black/[0.08] bg-[#f6f7f9]/92 px-3 backdrop-blur-md">
+            <div className="relative z-10 flex h-9 w-full shrink-0 items-center justify-between border-t border-black/[0.08] bg-[#f6f7f9]/92 px-2.5 backdrop-blur-md sm:h-11 sm:px-3">
               {/* Left: Weather widget pill */}
               <button
                 type="button"
@@ -455,8 +462,103 @@ export function LaptopSimulator() {
         </div>
       </div>
 
-      {/* Curated Simulator Controls (low cognitive load: 4 featured widgets + expandable drawer + tactile demo pills) */}
-      <aside className="flex w-full min-w-0 flex-col items-center gap-5 px-1 text-left lg:w-auto lg:items-start lg:px-0">
+      {/* Mobile / Tablet (<1024px): Compact 2-row control dock (horizontal widget strip + 1-row quick actions) */}
+      <div className="flex w-full min-w-0 flex-col gap-2.5 text-left lg:hidden">
+        <div className="flex items-center justify-between px-0.5">
+          <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">
+            Try {ALL_WIDGET_IDS.length} Widgets
+          </span>
+          {isDemoModified ? (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="text-[12px] font-medium text-ink underline decoration-black/25 underline-offset-4"
+            >
+              Reset demo
+            </button>
+          ) : (
+            <span className="text-[11.5px] text-muted">Swipe →</span>
+          )}
+        </div>
+
+        {/* Single-row horizontal scrollable widget chips */}
+        <div
+          role="group"
+          aria-label="Choose a widget to preview"
+          className="ni-hscroll-strip ni-hscroll-fade -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5"
+        >
+          {MOBILE_WIDGET_ORDER.map((wid) => {
+            const active = expanded && activeWidget === wid;
+            const meta = WIDGET_META[wid];
+            return (
+              <button
+                key={wid}
+                type="button"
+                aria-pressed={active}
+                onClick={(e) => {
+                  handleSelectWidget(wid);
+                  e.currentTarget.scrollIntoView({
+                    block: "nearest",
+                    inline: "nearest",
+                  });
+                }}
+                className={`ni-press inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12.5px] whitespace-nowrap transition-colors ${
+                  active
+                    ? "border-obsidian bg-obsidian font-semibold text-white"
+                    : "border-rule bg-white text-ink-2 hover:border-[#c4c7d0] hover:text-ink"
+                }`}
+              >
+                <span>{meta.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Single-row quick live-event actions */}
+        <div className="grid grid-cols-4 gap-1.5">
+          <button
+            type="button"
+            onClick={handleTriggerLiveHud}
+            title={`Trigger Live HUD: ${nextHud.label}`}
+            className="ni-press flex min-h-[36px] items-center justify-center gap-1 rounded-xl border border-rule bg-white px-2 text-[12px] font-medium text-ink transition-colors hover:border-[#c4c7d0]"
+          >
+            <span className="truncate">HUD</span>
+            <span className="font-mono text-[10.5px] text-muted tabular-nums">
+              {(hudDemoIndex % LIVE_HUD_SAMPLES.length) + 1}/
+              {LIVE_HUD_SAMPLES.length}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={handleSendNotification}
+            className="ni-press flex min-h-[36px] items-center justify-center rounded-xl border border-rule bg-white px-2 text-[12px] font-medium text-ink-2 transition-colors hover:border-[#c4c7d0] hover:text-ink"
+          >
+            Notify
+          </button>
+          <button
+            type="button"
+            onClick={handlePlayMusic}
+            aria-pressed={isPlayingDemo}
+            className={`ni-press flex min-h-[36px] items-center justify-center rounded-xl border px-2 text-[12px] font-medium transition-colors ${
+              isPlayingDemo
+                ? "border-obsidian bg-obsidian text-white"
+                : "border-rule bg-white text-ink-2 hover:border-[#c4c7d0] hover:text-ink"
+            }`}
+          >
+            {isPlayingDemo ? "Pause" : "Music"}
+          </button>
+          <button
+            type="button"
+            onClick={handleToggleShape}
+            className="ni-press flex min-h-[36px] items-center justify-center rounded-xl border border-rule bg-white px-2 text-[12px] font-medium text-ink-2 transition-colors hover:border-[#c4c7d0] hover:text-ink"
+          >
+            {shape === "notch" ? "Notch" : "Floating"}
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop (>=1024px): Unchanged Curated Simulator Controls */}
+      <aside className="hidden w-full min-w-0 flex-col items-center gap-5 px-1 text-left lg:flex lg:w-auto lg:items-start lg:px-0">
         <div className="w-full">
           <div className="mb-2.5 text-center text-[12px] font-semibold tracking-wide text-muted uppercase lg:text-left">
             Featured Widgets

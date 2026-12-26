@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -9,6 +9,8 @@ import {
   useScroll,
 } from "framer-motion";
 import {
+  AltArrowLeftIcon as ChevronLeft,
+  AltArrowRightIcon as ChevronRight,
   PauseIcon as Pause,
   PlayIcon as Play,
   StarsIcon as Sparkles,
@@ -27,7 +29,7 @@ function ScenePauseButton({
       type="button"
       aria-label={paused ? "Play the scene" : "Pause the scene"}
       onClick={onToggle}
-      className="ni-press absolute right-4 bottom-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-rule bg-white/94 text-ink shadow-[var(--shadow-xs)] backdrop-blur transition-[transform,background-color] duration-150 ease-out hover:bg-white active:scale-[0.95]"
+      className="ni-press absolute right-3 bottom-3 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-rule bg-white/94 text-ink shadow-[var(--shadow-xs)] backdrop-blur transition-[transform,background-color] duration-150 ease-out hover:bg-white active:scale-[0.95] lg:right-4 lg:bottom-4 lg:h-9 lg:w-9"
     >
       {paused ? (
         <Play className="ml-0.5 h-3.5 w-3.5" />
@@ -57,8 +59,8 @@ function SceneOnlyWidgetsYouUse() {
   ];
 
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-center p-6 sm:p-10">
-      <div className="w-full max-w-[320px] space-y-2 rounded-[20px] border border-white/10 bg-obsidian p-4 text-white shadow-[var(--shadow-elevated)]">
+    <div className="relative flex h-full w-full flex-col items-center justify-center px-4 pt-3 pb-10 sm:p-6 lg:p-10">
+      <div className="w-full max-w-[292px] space-y-1.5 rounded-[18px] border border-white/10 bg-obsidian p-3 text-white shadow-[var(--shadow-elevated)] sm:max-w-[320px] sm:space-y-2 sm:rounded-[20px] sm:p-4">
         <div className="mb-1 flex items-center justify-between px-1 text-[11px] font-medium text-white/55">
           <span>Active Island Widgets</span>
           <span className="font-mono tabular-nums">
@@ -68,7 +70,7 @@ function SceneOnlyWidgetsYouUse() {
         {widgets.map((w) => (
           <div
             key={w.name}
-            className="flex items-center justify-between rounded-lg bg-white/[0.06] px-3 py-2 text-[13px]"
+            className="flex items-center justify-between rounded-lg bg-white/[0.06] px-3 py-1.5 text-[12.5px] sm:py-2 sm:text-[13px]"
           >
             <span
               className={w.enabled ? "font-medium text-white" : "text-white/45"}
@@ -110,7 +112,7 @@ function SceneStaysOutOfTheWay() {
   }, [paused]);
 
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-between px-6 pb-16 sm:px-10 sm:pb-12">
+    <div className="relative flex h-full w-full flex-col items-center justify-between px-5 pb-6 sm:px-8 sm:pb-10 lg:px-10 lg:pb-12">
       <motion.div
         animate={{
           y: fullscreen ? -30 : 0,
@@ -130,12 +132,12 @@ function SceneStaysOutOfTheWay() {
           color: fullscreen ? "#f5f5f5" : "#111216",
         }}
         transition={LIQUID_ISLAND_SPRING}
-        className="flex h-40 w-full max-w-[330px] flex-col items-center justify-center rounded-2xl border border-rule p-5 text-center shadow-[var(--shadow-card)] sm:h-44 sm:max-w-[360px]"
+        className="flex h-32 w-full max-w-[310px] flex-col items-center justify-center rounded-2xl border border-rule p-4 text-center shadow-[var(--shadow-card)] sm:h-40 sm:max-w-[340px] sm:p-5 lg:h-44 lg:max-w-[360px]"
       >
-        <span className="text-[14px] font-semibold tracking-[-0.015em]">
+        <span className="text-[13.5px] font-semibold tracking-[-0.015em] sm:text-[14px]">
           {fullscreen ? "Full-screen app active" : "Desktop browser & tabs"}
         </span>
-        <span className="mt-1.5 max-w-[260px] text-[12.5px] leading-relaxed opacity-75">
+        <span className="mt-1 max-w-[260px] text-[12px] leading-relaxed opacity-75 sm:mt-1.5 sm:text-[12.5px]">
           {fullscreen
             ? "Island retracts cleanly into the top bezel until you dwell at center edge."
             : "100% click-through everywhere outside the visible pill at 60–120fps."}
@@ -166,7 +168,7 @@ function SceneMakesItselfAtHome() {
   const current = presets[mode]!;
 
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-start px-6 sm:px-10">
+    <div className="relative flex h-full w-full flex-col items-center justify-start px-5 sm:px-8 lg:px-10">
       <motion.div
         animate={{
           y: current.y,
@@ -174,7 +176,7 @@ function SceneMakesItselfAtHome() {
           borderRadius: current.radius,
         }}
         transition={LIQUID_ISLAND_SPRING}
-        className="flex h-11 w-60 items-center justify-center text-[13px] font-medium text-white shadow-[var(--shadow-elevated)]"
+        className="flex h-11 w-56 items-center justify-center text-[13px] font-medium text-white shadow-[var(--shadow-elevated)] sm:w-60"
       >
         <AnimatePresence mode="wait">
           <motion.span
@@ -189,7 +191,7 @@ function SceneMakesItselfAtHome() {
         </AnimatePresence>
       </motion.div>
 
-      <div className="mt-auto mb-14 flex flex-col items-center gap-3">
+      <div className="mt-auto mb-5 flex flex-col items-center gap-2 sm:mb-10 sm:gap-3 lg:mb-14">
         <div className="flex items-center gap-1.5">
           {presets.map((p, idx) => (
             <button
@@ -209,7 +211,7 @@ function SceneMakesItselfAtHome() {
             </button>
           ))}
         </div>
-        <span className="text-[12.5px] text-muted">
+        <span className="text-[12px] text-muted sm:text-[12.5px]">
           Top, bottom, left, or right edge · any display
         </span>
       </div>
@@ -239,11 +241,11 @@ function SceneLiveHuds() {
   const cur = huds[step]!;
 
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-center gap-5 p-6 sm:p-10">
+    <div className="relative flex h-full w-full flex-col items-center justify-center gap-4 p-4 sm:gap-5 sm:p-6 lg:p-10">
       <motion.div
         layout
         transition={LIQUID_ISLAND_SPRING}
-        className="flex h-12 w-72 items-center justify-between rounded-full bg-obsidian px-5 text-white shadow-[var(--shadow-elevated)]"
+        className="flex h-12 w-64 items-center justify-between rounded-full bg-obsidian px-5 text-white shadow-[var(--shadow-elevated)] sm:w-72"
       >
         <AnimatePresence mode="wait">
           <motion.div
@@ -295,24 +297,28 @@ function SceneLiveHuds() {
 const SCENES = [
   {
     number: "01",
+    shortLabel: "Widgets",
     title: "Only the widgets you use",
     body: "Enable, disable, and reorder any of the 12 widgets in Settings so the island stays focused on the tools you actually reach for.",
     Scene: SceneOnlyWidgetsYouUse,
   },
   {
     number: "02",
+    shortLabel: "Auto-hide",
     title: "Stays out of the way",
     body: "A fixed transparent canvas keeps browser tabs clickable at 60–120fps and retracts cleanly whenever full-screen apps run.",
     Scene: SceneStaysOutOfTheWay,
   },
   {
     number: "03",
+    shortLabel: "Docking",
     title: "Makes itself at home",
     body: "Dock as a bezel-sealed notch or floating pill on any screen edge and any monitor, tinted to match your wallpaper and desktop setup.",
     Scene: SceneMakesItselfAtHome,
   },
   {
     number: "04",
+    shortLabel: "HUDs",
     title: "Live Windows hardware HUDs",
     body: "Transient closed-pill alerts for Bluetooth headphones, AC charging, display brightness, Caps Lock, and screen eyedropper color picks.",
     Scene: SceneLiveHuds,
@@ -320,8 +326,12 @@ const SCENES = [
 ];
 
 export function FeatureScenes() {
+  const tabsId = useId();
   const runwayRef = useRef<HTMLDivElement | null>(null);
+  const mobileTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const touchStartXRef = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [mobileIndex, setMobileIndex] = useState(0);
   const [progress, setProgress] = useState(0);
 
   const { scrollYProgress } = useScroll({
@@ -353,25 +363,56 @@ export function FeatureScenes() {
     });
   };
 
+  const selectMobileScene = (nextIdx: number, focusTab = false) => {
+    const wrapped = ((nextIdx % SCENES.length) + SCENES.length) % SCENES.length;
+    setMobileIndex(wrapped);
+    const btn = mobileTabRefs.current[wrapped];
+    if (btn) {
+      btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (focusTab) btn.focus();
+    }
+  };
+
+  const handleMobileTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number
+  ) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      selectMobileScene(idx + 1, true);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      selectMobileScene(idx - 1, true);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      selectMobileScene(0, true);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      selectMobileScene(SCENES.length - 1, true);
+    }
+  };
+
   const ActiveScene = SCENES[activeIndex]!.Scene;
+  const activeMobileScene = SCENES[mobileIndex]!;
+  const ActiveMobileSceneComponent = activeMobileScene.Scene;
 
   return (
     <section id="features" className="border-t border-rule bg-paper">
       {/* Editorial Section Header (balanced 2-line wrap, zero orphan word) */}
-      <div className="mx-auto max-w-[1320px] px-4 pt-20 pb-10 text-center sm:px-8 sm:pt-24 sm:pb-12 lg:px-11">
+      <div className="mx-auto max-w-[1320px] px-4 pt-12 pb-6 text-center sm:px-8 sm:pt-16 sm:pb-8 lg:px-11 lg:pt-24 lg:pb-12">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-white px-3.5 py-1 text-[12px] font-medium text-ink-2 shadow-[var(--shadow-xs)]">
           <Sparkles className="h-3.5 w-3.5 text-ink" />
           <span>Widgets</span>
         </span>
 
-        <h2 className="mx-auto mt-5 max-w-[680px] text-balance text-[34px] leading-[1.08] font-bold tracking-[-0.04em] text-ink sm:text-[46px]">
+        <h2 className="mx-auto mt-4 max-w-[680px] text-balance text-[28px] leading-[1.1] font-bold tracking-[-0.04em] text-ink sm:mt-5 sm:text-[38px] lg:text-[46px] lg:leading-[1.08]">
           Smart tools, right where{" "}
           <span className="font-semibold text-muted italic">
             you need them
           </span>
         </h2>
 
-        <p className="mx-auto mt-3.5 max-w-[520px] text-[15.5px] leading-relaxed text-ink-2 sm:text-[17px]">
+        <p className="mx-auto mt-2.5 max-w-[520px] text-[14.5px] leading-relaxed text-ink-2 sm:mt-3.5 sm:text-[16px] lg:text-[17px]">
           Four quiet Windows behaviors built into the island so your workflow
           stays calm and unobstructed.
         </p>
@@ -471,26 +512,129 @@ export function FeatureScenes() {
         </div>
       </div>
 
-      {/* Tablet / Mobile: Clean Stacked Cards (zero trapped touch scrolling) */}
-      <div className="mx-auto grid max-w-[1320px] gap-8 px-4 pb-20 sm:px-8 md:grid-cols-2 lg:hidden">
-        {SCENES.map(({ number, title, body, Scene }) => (
-          <div key={title} className="flex flex-col gap-4">
-            <div className="h-[300px] overflow-hidden rounded-[20px] border border-rule bg-paper-2 shadow-[var(--shadow-card)]">
-              <Scene />
-            </div>
-            <div className="px-1">
-              <span className="font-mono text-[11.5px] font-semibold text-muted">
-                {number}
-              </span>
-              <h3 className="mt-0.5 text-[18px] font-bold tracking-[-0.02em] text-ink">
-                {title}
-              </h3>
-              <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">
-                {body}
-              </p>
-            </div>
+      {/* Tablet / Mobile (<1024px): Single Interactive Studio Stage + 01-04 Segmented Tabs */}
+      <div className="mx-auto max-w-[680px] px-4 pb-12 sm:px-8 sm:pb-16 lg:hidden">
+        {/* 4-column equal segmented chapter tablist (all 4 chapters visible at once, zero clipping) */}
+        <div
+          role="tablist"
+          aria-label="Bezell core behaviors"
+          className="mb-3 grid grid-cols-4 gap-1 rounded-[18px] border border-rule bg-paper-2 p-1"
+        >
+          {SCENES.map((scene, idx) => {
+            const isSelected = idx === mobileIndex;
+            return (
+              <button
+                key={scene.number}
+                ref={(el) => {
+                  mobileTabRefs.current[idx] = el;
+                }}
+                id={`${tabsId}-tab-${scene.number}`}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                tabIndex={isSelected ? 0 : -1}
+                onClick={() => selectMobileScene(idx)}
+                onKeyDown={(e) => handleMobileTabKeyDown(e, idx)}
+                className={`ni-press relative flex min-h-[44px] flex-col items-center justify-center rounded-[13px] px-1 py-1.5 text-center transition-colors ${
+                  isSelected
+                    ? "bg-obsidian font-semibold text-white shadow-[var(--shadow-xs)]"
+                    : "bg-transparent font-medium text-ink-2 hover:bg-white/70 hover:text-ink"
+                }`}
+              >
+                <span
+                  className={`font-mono text-[10px] leading-none tabular-nums ${
+                    isSelected ? "text-white/75" : "text-muted"
+                  }`}
+                >
+                  {scene.number}
+                </span>
+                <span className="mt-1 text-[11.5px] leading-none sm:text-[12.5px]">
+                  {scene.shortLabel}
+                </span>
+                {isSelected && (
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 h-[2px] w-4 rounded-full bg-white/80"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Unified studio card (swipeable stage + concise caption + prev/next controls) */}
+        <div
+          role="tabpanel"
+          aria-labelledby={`${tabsId}-tab-${activeMobileScene.number}`}
+          className="overflow-hidden rounded-[22px] border border-rule bg-white shadow-[var(--shadow-card)]"
+        >
+          <div
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const startX = touchStartXRef.current;
+              touchStartXRef.current = null;
+              if (startX === null) return;
+              const endX = e.changedTouches[0]?.clientX;
+              if (typeof endX !== "number") return;
+              const delta = endX - startX;
+              if (Math.abs(delta) >= 44) {
+                selectMobileScene(mobileIndex + (delta < 0 ? 1 : -1));
+              }
+            }}
+            className="relative h-[256px] w-full overflow-hidden bg-gradient-to-br from-paper-2 via-[#f7f8fa] to-[#eef0f4] sm:h-[280px]"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={activeMobileScene.number}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full w-full"
+              >
+                <ActiveMobileSceneComponent />
+              </motion.div>
+            </AnimatePresence>
           </div>
-        ))}
+
+          <div className="border-t border-rule bg-white px-4 py-4 sm:px-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <span className="font-mono text-[11px] font-semibold text-muted tabular-nums">
+                  {activeMobileScene.number} / 0{SCENES.length}
+                </span>
+                <h3 className="mt-0.5 text-[17px] font-bold tracking-[-0.02em] text-ink">
+                  {activeMobileScene.title}
+                </h3>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label="Previous chapter"
+                  onClick={() => selectMobileScene(mobileIndex - 1)}
+                  className="ni-press inline-flex h-9 w-9 items-center justify-center rounded-full border border-rule bg-paper text-ink hover:border-[#c4c7d0] hover:bg-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next chapter"
+                  onClick={() => selectMobileScene(mobileIndex + 1)}
+                  className="ni-press inline-flex h-9 w-9 items-center justify-center rounded-full border border-rule bg-paper text-ink hover:border-[#c4c7d0] hover:bg-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <p className="mt-1.5 text-[13.5px] leading-[1.58] text-ink-2 sm:text-[14px]">
+              {activeMobileScene.body}
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

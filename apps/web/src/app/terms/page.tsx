@@ -24,9 +24,9 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-[840px] px-4 py-16 sm:px-8">
+    <div className="mx-auto max-w-[840px] px-4 py-10 sm:px-8 sm:py-12 lg:py-16">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[13.5px] font-medium text-muted">
+        <p className="text-[13px] font-medium text-muted sm:text-[13.5px]">
           Terms &amp; License
         </p>
         <p className="font-mono text-[12px] text-muted">
@@ -34,10 +34,10 @@ export default function TermsPage() {
         </p>
       </div>
 
-      <h1 className="mt-2 text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[52px]">
+      <h1 className="mt-2 text-[32px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[44px] lg:text-[52px]">
         Terms &amp; conditions.
       </h1>
-      <p className="mt-4 text-[17px] leading-relaxed text-ink-2">
+      <p className="mt-3 text-[15px] leading-relaxed text-ink-2 sm:mt-4 sm:text-[17px]">
         Bezell — including the Windows desktop application, source code,
         companion website, interactive simulator, documentation, and visual
         assets — is published under the{" "}
@@ -48,8 +48,8 @@ export default function TermsPage() {
       </p>
 
       {/* Plain-English Permitted vs Prohibited cards */}
-      <div className="mt-10 grid gap-5 sm:grid-cols-2">
-        <div className="rounded-2xl border border-rule bg-white p-6 shadow-[var(--shadow-xs)]">
+      <div className="mt-7 grid gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5">
+        <div className="rounded-2xl border border-rule bg-white p-5 shadow-[var(--shadow-xs)] sm:p-6">
           <div className="flex items-center gap-2 text-[15px] font-bold text-ink">
             <CheckCircleIcon className="h-5 w-5 text-[#1a7f37]" />
             <span>What you can do</span>
@@ -71,7 +71,7 @@ export default function TermsPage() {
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-rule bg-white p-6 shadow-[var(--shadow-xs)]">
+        <div className="rounded-2xl border border-rule bg-white p-5 shadow-[var(--shadow-xs)] sm:p-6">
           <div className="flex items-center gap-2 text-[15px] font-bold text-ink">
             <CloseCircleIcon className="h-5 w-5 text-[#c9342d]" />
             <span>What is prohibited</span>
@@ -98,8 +98,8 @@ export default function TermsPage() {
       </div>
 
       {/* Detailed Terms Sections */}
-      <section className="mt-12 space-y-4">
-        <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">
+      <section className="mt-9 space-y-3.5 sm:mt-12 sm:space-y-4">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[22px]">
           1. Software license scope
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">
@@ -120,8 +120,8 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <section className="mt-10 space-y-4 border-t border-rule pt-8">
-        <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">
+      <section className="mt-8 space-y-3.5 border-t border-rule pt-7 sm:mt-10 sm:space-y-4 sm:pt-8">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[22px]">
           2. Trademarks &amp; third-party notices
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">
@@ -138,8 +138,8 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <section className="mt-10 space-y-4 border-t border-rule pt-8">
-        <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">
+      <section className="mt-8 space-y-3.5 border-t border-rule pt-7 sm:mt-10 sm:space-y-4 sm:pt-8">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[22px]">
           3. Website use, feedback &amp; contributions
         </h2>
         <ul className="list-disc space-y-2.5 pl-5 text-[15px] leading-relaxed text-ink-2">
@@ -169,8 +169,8 @@ export default function TermsPage() {
         </ul>
       </section>
 
-      <section className="mt-10 space-y-4 border-t border-rule pt-8">
-        <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">
+      <section className="mt-8 space-y-3.5 border-t border-rule pt-7 sm:mt-10 sm:space-y-4 sm:pt-8">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[22px]">
           4. Disclaimer of warranty &amp; limitation of liability
         </h2>
         <p className="rounded-2xl border border-rule bg-paper-2 p-5 text-[14px] leading-relaxed text-ink-2">
@@ -185,8 +185,8 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <section className="mt-10 space-y-4 border-t border-rule pt-8">
-        <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">
+      <section className="mt-8 space-y-3.5 border-t border-rule pt-7 sm:mt-10 sm:space-y-4 sm:pt-8">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[22px]">
           5. Updates &amp; permission requests
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">

@@ -53,18 +53,20 @@ export default function PrivacyPage() {
   const siteHost = SITE_URL.replace(/^https?:\/\//, "");
 
   return (
-    <div className="mx-auto max-w-[840px] px-4 py-16 sm:px-8">
+    <div className="mx-auto max-w-[840px] px-4 py-10 sm:px-8 sm:py-12 lg:py-16">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[13.5px] font-medium text-muted">Privacy Policy</p>
+        <p className="text-[13px] font-medium text-muted sm:text-[13.5px]">
+          Privacy Policy
+        </p>
         <p className="font-mono text-[12px] text-muted">
           Last updated: {LEGAL_LAST_UPDATED}
         </p>
       </div>
 
-      <h1 className="mt-2 text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[52px]">
+      <h1 className="mt-2 text-[32px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[44px] lg:text-[52px]">
         Your PC stays yours.
       </h1>
-      <p className="mt-4 text-[17px] leading-relaxed text-ink-2">
+      <p className="mt-3 text-[15px] leading-relaxed text-ink-2 sm:mt-4 sm:text-[17px]">
         Bezell is built local-first in Rust with no accounts, no analytics,
         and no cloud database. Every claim below can be verified directly in the{" "}
         <a
@@ -79,7 +81,7 @@ export default function PrivacyPage() {
       </p>
 
       {/* At-a-glance summary strip */}
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
+      <div className="mt-7 grid gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-4">
         {[
           {
             title: "Zero accounts",
@@ -96,12 +98,12 @@ export default function PrivacyPage() {
         ].map((card) => (
           <div
             key={card.title}
-            className="rounded-2xl border border-rule bg-white p-5 shadow-[var(--shadow-xs)]"
+            className="rounded-2xl border border-rule bg-white p-4 shadow-[var(--shadow-xs)] sm:p-5"
           >
             <h2 className="text-[15px] font-bold tracking-[-0.015em] text-ink">
               {card.title}
             </h2>
-            <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">
+            <p className="mt-1.5 break-words text-[13.5px] leading-relaxed text-ink-2">
               {card.body}
             </p>
           </div>
@@ -109,14 +111,14 @@ export default function PrivacyPage() {
       </div>
 
       {/* 1. Local storage */}
-      <section className="mt-12 space-y-4">
-        <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">
+      <section className="mt-9 space-y-3.5 sm:mt-12 sm:space-y-4">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[22px]">
           1. Desktop app — what stays 100% local
         </h2>
-        <p className="text-[15px] leading-relaxed text-ink-2">
+        <p className="text-[14.5px] leading-relaxed text-ink-2 sm:text-[15px]">
           All personal data generated or displayed by Bezell is saved solely
           inside your Windows user profile folder at{" "}
-          <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[13px] text-ink">
+          <code className="break-all rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[12.5px] text-ink sm:text-[13px]">
             %LOCALAPPDATA%\Bezell
           </code>{" "}
           (specifically{" "}
@@ -144,8 +146,8 @@ export default function PrivacyPage() {
       </section>
 
       {/* 2. Optional keyless network requests */}
-      <section className="mt-12 space-y-4 border-t border-rule pt-10">
-        <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">
+      <section className="mt-9 space-y-3.5 border-t border-rule pt-8 sm:mt-12 sm:space-y-4 sm:pt-10">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[22px]">
           2. Desktop app — optional keyless network requests
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">
@@ -211,8 +213,8 @@ export default function PrivacyPage() {
       </section>
 
       {/* 3. Windows permissions & OS signals */}
-      <section className="mt-12 space-y-4 border-t border-rule pt-10">
-        <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">
+      <section className="mt-9 space-y-3.5 border-t border-rule pt-8 sm:mt-12 sm:space-y-4 sm:pt-10">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[22px]">
           3. Windows permissions &amp; OS signals
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">
@@ -241,8 +243,8 @@ export default function PrivacyPage() {
       </section>
 
       {/* 4. Website privacy */}
-      <section className="mt-12 space-y-4 border-t border-rule pt-10">
-        <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">
+      <section className="mt-9 space-y-3.5 border-t border-rule pt-8 sm:mt-12 sm:space-y-4 sm:pt-10">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[22px]">
           4. Website privacy ({siteHost})
         </h2>
         <ul className="list-disc space-y-2.5 pl-5 text-[15px] leading-relaxed text-ink-2">
@@ -284,8 +286,8 @@ export default function PrivacyPage() {
       </section>
 
       {/* 5. Deletion & contact */}
-      <section className="mt-12 space-y-4 border-t border-rule pt-10">
-        <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">
+      <section className="mt-9 space-y-3.5 border-t border-rule pt-8 sm:mt-12 sm:space-y-4 sm:pt-10">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[22px]">
           5. Data deletion &amp; contact
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-2">

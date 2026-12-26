@@ -83,12 +83,14 @@ export default async function WhatsNewPage() {
   const hasPublished = liveReleases.length > 0 || fallbackRelease.published;
 
   return (
-    <div className="mx-auto max-w-[880px] px-4 py-16 sm:px-8">
-      <p className="text-[13.5px] font-medium text-muted">Changelog</p>
-      <h1 className="mt-2 text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[52px]">
+    <div className="mx-auto max-w-[880px] px-4 py-10 sm:px-8 sm:py-12 lg:py-16">
+      <p className="text-[13px] font-medium text-muted sm:text-[13.5px]">
+        Changelog
+      </p>
+      <h1 className="mt-2 text-[32px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[44px] lg:text-[52px]">
         What&apos;s new.
       </h1>
-      <p className="mt-4 text-[17px] text-ink-2">
+      <p className="mt-3 text-[15px] leading-relaxed text-ink-2 sm:mt-4 sm:text-[17px]">
         {hasPublished
           ? "Official Windows release history for Bezell, synced automatically from GitHub — "
           : "Release history for Bezell on Windows. Official versioned builds will start with the first Windows installer release — "}
@@ -108,11 +110,11 @@ export default async function WhatsNewPage() {
         .
       </p>
 
-      <div className="mt-12 space-y-8">
+      <div className="mt-8 space-y-5 sm:mt-12 sm:space-y-8">
         {entries.map((entry, idx) => (
           <article
             key={entry.badge}
-            className="rounded-[20px] border border-rule bg-white p-7 shadow-[var(--shadow-card)]"
+            className="rounded-[20px] border border-rule bg-white p-5 shadow-[var(--shadow-card)] sm:p-7"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="rounded-full bg-obsidian px-3 py-0.5 font-mono text-[12.5px] font-semibold text-white">
@@ -120,10 +122,10 @@ export default async function WhatsNewPage() {
               </span>
               <span className="text-[13px] text-muted">{entry.date}</span>
             </div>
-            <h2 className="mt-4 text-[22px] font-bold tracking-[-0.025em] text-ink">
+            <h2 className="mt-3.5 text-[19px] font-bold tracking-[-0.025em] text-ink sm:mt-4 sm:text-[22px]">
               {entry.headline}
             </h2>
-            <ul className="mt-4 space-y-3 text-[15px] leading-relaxed text-ink-2">
+            <ul className="mt-3.5 space-y-2.5 text-[14px] leading-relaxed text-ink-2 sm:mt-4 sm:space-y-3 sm:text-[15px]">
               {entry.highlights.map((item) => (
                 <li key={item} className="flex gap-2.5">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />

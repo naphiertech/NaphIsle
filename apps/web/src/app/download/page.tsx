@@ -60,20 +60,22 @@ export default async function DownloadPage() {
   const release = await resolveLatestRelease();
 
   return (
-    <div className="mx-auto max-w-[880px] px-4 py-16 sm:px-8">
-      <p className="text-[13.5px] font-medium text-muted">Download</p>
-      <h1 className="mt-2 text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[52px]">
+    <div className="mx-auto max-w-[880px] px-4 py-10 sm:px-8 sm:py-12 lg:py-16">
+      <p className="text-[13px] font-medium text-muted sm:text-[13.5px]">
+        Download
+      </p>
+      <h1 className="mt-2 text-[32px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[44px] lg:text-[52px]">
         Download Bezell for Windows.
       </h1>
-      <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-2">
+      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-2 sm:mt-4 sm:text-[17px]">
         100% free for personal use, source-available, and built in Rust with
         Tauri v2. All 12 widgets and Windows Live HUDs are included with zero
         accounts, zero paywalls, and local-only SQLite storage.
       </p>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2">
+      <div className="mt-7 grid gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5">
         {release.published ? (
-          <div className="flex flex-col justify-between rounded-[20px] border border-rule bg-white p-6 shadow-[var(--shadow-card)]">
+          <div className="flex min-w-0 flex-col justify-between rounded-[20px] border border-rule bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full bg-paper-2 px-3 py-1 text-[12px] font-medium text-ink-2">
                 <WindowsIcon className="h-3.5 w-3.5" />
@@ -128,7 +130,7 @@ export default async function DownloadPage() {
             </div>
           </div>
         ) : (
-          <div className="flex flex-col justify-between rounded-[20px] border border-rule bg-white p-6 shadow-[var(--shadow-card)]">
+          <div className="flex min-w-0 flex-col justify-between rounded-[20px] border border-rule bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full bg-paper-2 px-3 py-1 text-[12px] font-medium text-ink-2">
                 <WindowsIcon className="h-3.5 w-3.5" />
@@ -164,7 +166,7 @@ export default async function DownloadPage() {
           </div>
         )}
 
-        <div className="flex flex-col justify-between rounded-[20px] border border-rule bg-white p-6 shadow-[var(--shadow-card)]">
+        <div className="flex min-w-0 flex-col justify-between rounded-[20px] border border-rule bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-paper-2 px-3 py-1 text-[12px] font-medium text-ink-2">
               <Terminal className="h-3.5 w-3.5" />
@@ -179,7 +181,7 @@ export default async function DownloadPage() {
             </p>
           </div>
           <div className="mt-6">
-            <code className="block rounded-xl bg-[#0a0a0a] px-4 py-3 text-[12.5px] text-[#f5f5f5]">
+            <code className="block overflow-x-auto rounded-xl bg-[#0a0a0a] px-4 py-3 text-[12.5px] whitespace-nowrap text-[#f5f5f5]">
               pnpm --filter @bezell/desktop tauri build
             </code>
           </div>
@@ -190,7 +192,7 @@ export default async function DownloadPage() {
         <section
           id="verify-download"
           aria-labelledby="verify-download-heading"
-          className="mt-6 rounded-[20px] border border-rule bg-white p-6 shadow-[var(--shadow-card)]"
+          className="mt-5 rounded-[20px] border border-rule bg-white p-5 shadow-[var(--shadow-card)] sm:mt-6 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 text-[15.5px] font-semibold text-ink">
@@ -227,7 +229,7 @@ export default async function DownloadPage() {
 
       <section
         id="requirements"
-        className="mt-14 border-t border-[#e2e2e2] pt-10"
+        className="mt-10 border-t border-[#e2e2e2] pt-8 sm:mt-14 sm:pt-10"
       >
         <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[#111111]">
           System requirements
@@ -252,7 +254,7 @@ export default async function DownloadPage() {
 
       <section
         id="build-from-source"
-        className="mt-12 scroll-mt-24 rounded-2xl border border-rule bg-paper-2 p-6"
+        className="mt-8 scroll-mt-24 rounded-2xl border border-rule bg-paper-2 p-5 sm:mt-12 sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[17px] font-semibold text-ink">

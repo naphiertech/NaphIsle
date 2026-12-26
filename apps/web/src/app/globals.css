@@ -51,3 +51,67 @@ summary:focus-visible {
     scroll-behavior: auto;
   }
 }
+
+/* Registered custom properties for progressive-enhancement horizontal scroll edge fades */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.ni-hscroll-strip {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+}
+
+.ni-hscroll-strip::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ni-hscroll-strip {
+    scroll-behavior: smooth;
+  }
+}
+
+@supports (animation-timeline: scroll(self inline)) {
+  .ni-hscroll-fade {
+    --fade-size: 1.5rem;
+    --fade-dir: right;
+    --fade-start-pos: 0;
+    --fade-end-pos: 100%;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: ni-reveal-fade-start linear both, ni-hide-fade-end linear both;
+    animation-duration: auto, auto;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range: 0px var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+}
+
+@keyframes ni-reveal-fade-start {
+  from {
+    --fade-start: 0px;
+  }
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes ni-hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+  to {
+    --fade-end: 0px;
+  }
+}

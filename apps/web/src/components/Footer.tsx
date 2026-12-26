@@ -60,10 +60,10 @@ const CREATOR_LINKS = [
 export function Footer() {
   return (
     <footer className="border-t border-rule bg-white text-ink">
-      <div className="mx-auto max-w-[1320px] px-4 pt-16 pb-12 sm:px-8 lg:px-11">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+      <div className="mx-auto max-w-[1320px] px-4 pt-10 pb-8 sm:px-8 sm:pt-12 sm:pb-10 lg:px-11 lg:pt-16 lg:pb-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-12 lg:gap-8">
           {/* Brand column */}
-          <div className="lg:col-span-4">
+          <div className="col-span-2 lg:col-span-4">
             <Link
               href="/"
               className="inline-flex items-center gap-2.5 rounded-lg text-[18px] font-bold tracking-[-0.025em] text-ink"
@@ -71,7 +71,7 @@ export function Footer() {
               <BrandMark size={26} />
               <span>Bezell</span>
             </Link>
-            <p className="mt-4 max-w-[300px] text-[13.5px] leading-[1.65] text-muted">
+            <p className="mt-2.5 max-w-[360px] text-[13px] leading-[1.6] text-muted lg:mt-4 lg:max-w-[300px] lg:text-[13.5px] lg:leading-[1.65]">
               A calm, always-within-reach liquid island at the edge of your
               Windows screen. Built in Rust with Tauri v2 — free for personal
               use, local-first, and source-available.
@@ -79,9 +79,11 @@ export function Footer() {
           </div>
 
           {/* Product column */}
-          <div className="lg:col-span-2">
-            <h2 className="text-[13.5px] font-semibold text-ink">Product</h2>
-            <ul className="mt-4 space-y-2.5 text-[13.5px] text-muted">
+          <div className="col-span-1 lg:col-span-2">
+            <h2 className="text-[13px] font-semibold text-ink lg:text-[13.5px]">
+              Product
+            </h2>
+            <ul className="mt-3 space-y-2 text-[13px] text-muted lg:mt-4 lg:space-y-2.5 lg:text-[13.5px]">
               <li>
                 <Link
                   href="/#features"
@@ -118,9 +120,11 @@ export function Footer() {
           </div>
 
           {/* Resources column */}
-          <div className="lg:col-span-2">
-            <h2 className="text-[13.5px] font-semibold text-ink">Resources</h2>
-            <ul className="mt-4 space-y-2.5 text-[13.5px] text-muted">
+          <div className="col-span-1 lg:col-span-2">
+            <h2 className="text-[13px] font-semibold text-ink lg:text-[13.5px]">
+              Resources
+            </h2>
+            <ul className="mt-3 space-y-2 text-[13px] text-muted lg:mt-4 lg:space-y-2.5 lg:text-[13.5px]">
               <li>
                 <Link
                   href="/support#faq"
@@ -165,35 +169,39 @@ export function Footer() {
           </div>
 
           {/* Creator Links column (single clean location — zero duplication) */}
-          <div className="lg:col-span-4">
-            <h2 className="text-[13.5px] font-semibold text-ink">Connect</h2>
-            <p className="mt-3 text-[13.5px] leading-[1.6] text-muted">
+          <div className="col-span-2 lg:col-span-4">
+            <h2 className="text-[13px] font-semibold text-ink lg:text-[13.5px]">
+              Connect
+            </h2>
+            <p className="mt-2 hidden text-[13.5px] leading-[1.6] text-muted lg:mt-3 lg:block">
               Built by Naphier Awalie. Follow releases, browse the source code,
               or reach out directly.
             </p>
 
-            <div className="mt-4 flex flex-col gap-2">
+            <div className="mt-3 grid grid-cols-3 gap-2 lg:mt-4 lg:flex lg:flex-col lg:gap-2">
               {CREATOR_LINKS.map(({ label, handle, href, Icon }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex min-h-[40px] items-center justify-between rounded-full border border-rule bg-paper px-3.5 py-2 text-[13px] transition-[transform,background-color,border-color,box-shadow] duration-150 ease-out hover:-translate-y-[1px] hover:border-[#c8cbd3] hover:bg-white hover:shadow-[var(--shadow-xs)] active:scale-[0.98]"
+                  className="group flex min-h-[38px] items-center justify-center rounded-full border border-rule bg-paper px-2.5 py-2 text-[12.5px] transition-[transform,background-color,border-color,box-shadow] duration-150 ease-out hover:-translate-y-[1px] hover:border-[#c8cbd3] hover:bg-white hover:shadow-[var(--shadow-xs)] active:scale-[0.98] lg:min-h-[40px] lg:justify-between lg:px-3.5 lg:text-[13px]"
                 >
-                  <span className="flex items-center gap-2.5 font-medium text-ink">
-                    <Icon className="h-4 w-4 text-ink-2 transition-colors group-hover:text-ink" />
+                  <span className="flex items-center gap-1.5 font-medium text-ink lg:gap-2.5">
+                    <Icon className="h-4 w-4 shrink-0 text-ink-2 transition-colors group-hover:text-ink" />
                     <span>{label}</span>
-                    <span className="font-normal text-muted">{handle}</span>
+                    <span className="hidden font-normal text-muted lg:inline">
+                      {handle}
+                    </span>
                   </span>
-                  <SquareArrowRightUpIcon className="h-3.5 w-3.5 text-muted transition-colors group-hover:text-ink" />
+                  <SquareArrowRightUpIcon className="hidden h-3.5 w-3.5 text-muted transition-colors group-hover:text-ink lg:block" />
                 </a>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col justify-between gap-2 border-t border-rule pt-6 text-[12.5px] text-muted sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col justify-between gap-1.5 border-t border-rule pt-5 text-[12px] text-muted sm:flex-row sm:items-center lg:mt-12 lg:gap-2 lg:pt-6 lg:text-[12.5px]">
           <span>
             © 2026 Bezell · All Rights Reserved ·{" "}
             <Link

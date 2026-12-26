@@ -490,28 +490,30 @@ export function SupportClient() {
   const expectedWordCount = countWords(drafts.bug.expected);
 
   return (
-    <div className="mx-auto max-w-[920px] px-4 py-16 sm:px-8">
-      <p className="text-[13.5px] font-medium text-muted">Support</p>
-      <h1 className="mt-2 text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[52px]">
+    <div className="mx-auto max-w-[920px] px-4 py-10 sm:px-8 sm:py-12 lg:py-16">
+      <p className="text-[13px] font-medium text-muted sm:text-[13.5px]">
+        Support
+      </p>
+      <h1 className="mt-2 text-[32px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[44px] lg:text-[52px]">
         Questions &amp; feedback.
       </h1>
-      <p className="mt-4 max-w-[640px] text-[16.5px] leading-relaxed text-ink-2">
+      <p className="mt-3 max-w-[640px] text-[15px] leading-relaxed text-ink-2 sm:mt-4 sm:text-[16.5px]">
         Answers about Bezell&apos;s widgets, privacy, and license — or prepare
         a validated bug report, feature request, idea, or question directly for
         GitHub Issues.
       </p>
 
       {/* FAQ Accordion */}
-      <section id="faq" className="mt-12 scroll-mt-24">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <h2 className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+      <section id="faq" className="mt-8 scroll-mt-24 sm:mt-12">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[20px]">
             Frequently asked questions
           </h2>
 
           <div
             role="tablist"
             aria-label="Filter FAQ by topic"
-            className="flex flex-wrap gap-1.5"
+            className="ni-hscroll-strip ni-hscroll-fade -mx-1 flex flex-nowrap gap-1.5 overflow-x-auto px-1 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
           >
             {FAQ_CATEGORIES.map((tab) => {
               const active = faqCategory === tab;
@@ -535,7 +537,7 @@ export function SupportClient() {
                       setOpenQuestion(firstMatch.q);
                     }
                   }}
-                  className={`ni-press rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+                  className={`ni-press shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
                     active
                       ? "bg-obsidian text-white"
                       : "bg-paper-2 text-ink-2 hover:bg-paper-3 hover:text-ink"
@@ -548,7 +550,7 @@ export function SupportClient() {
           </div>
         </div>
 
-        <div className="mt-5 divide-y divide-rule border-t border-b border-rule">
+        <div className="mt-4 divide-y divide-rule border-t border-b border-rule sm:mt-5">
           {filteredFaqs.map((item, idx) => {
             const isOpen = openQuestion === item.q;
             const panelId = `${formId}-faq-panel-${idx}`;
@@ -559,13 +561,13 @@ export function SupportClient() {
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setOpenQuestion(isOpen ? null : item.q)}
-                  className="flex w-full items-center justify-between gap-4 py-4 text-left"
+                  className="flex w-full items-center justify-between gap-3 py-3.5 text-left sm:gap-4 sm:py-4"
                 >
-                  <span className="flex items-baseline gap-4">
+                  <span className="flex items-baseline gap-3 sm:gap-4">
                     <span className="font-mono text-[12px] text-muted tabular-nums">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
-                    <span className="text-[15.5px] font-semibold text-ink">
+                    <span className="text-[14.5px] font-semibold text-ink sm:text-[15.5px]">
                       {item.q}
                     </span>
                   </span>
@@ -580,7 +582,7 @@ export function SupportClient() {
                   className="ni-acc-panel"
                 >
                   <div className="ni-acc-panel-inner">
-                    <p className="pb-5 pl-9 text-[14.5px] leading-relaxed text-ink-2">
+                    <p className="pb-4 pl-6 text-[14px] leading-relaxed text-ink-2 sm:pb-5 sm:pl-9 sm:text-[14.5px]">
                       {item.a}
                     </p>
                   </div>
@@ -592,13 +594,13 @@ export function SupportClient() {
       </section>
 
       {/* Category-Aware Feedback Form */}
-      <section id="feedback" className="mt-16 scroll-mt-24">
+      <section id="feedback" className="mt-11 scroll-mt-24 sm:mt-16">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+            <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink sm:text-[20px]">
               Send feedback
             </h2>
-            <p className="mt-1.5 text-[14.5px] text-muted">
+            <p className="mt-1.5 text-[14px] text-muted sm:text-[14.5px]">
               Choose a category below — each tab adapts its fields and formats a
               clean report for GitHub Issues with zero third-party tracking.
             </p>
@@ -614,13 +616,13 @@ export function SupportClient() {
           </a>
         </div>
 
-        <div className="mt-6 rounded-[22px] border border-rule bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
+        <div className="mt-5 rounded-[22px] border border-rule bg-white p-4 shadow-[var(--shadow-card)] sm:mt-6 sm:p-7">
           {/* Category Switcher with Gliding Active Capsule */}
           <LayoutGroup id="support-feedback-tabs">
             <div
               role="tablist"
               aria-label="Feedback category"
-              className="flex flex-wrap gap-2 border-b border-rule pb-5"
+              className="ni-hscroll-strip ni-hscroll-fade -mx-1 flex flex-nowrap gap-2 overflow-x-auto border-b border-rule px-1 pb-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-5"
             >
               {FEEDBACK_CATEGORIES.map((cat) => {
                 const isActive = category === cat.id;
@@ -633,7 +635,7 @@ export function SupportClient() {
                     aria-selected={isActive}
                     aria-controls={`${formId}-panel-${cat.id}`}
                     onClick={() => handleTabSwitch(cat.id)}
-                    className={`relative rounded-full px-4 py-2 text-[13px] font-medium transition-colors ${
+                    className={`relative shrink-0 rounded-full px-3.5 py-2 text-[12.5px] font-medium whitespace-nowrap transition-colors sm:px-4 sm:text-[13px] ${
                       isActive
                         ? "text-white"
                         : "bg-paper-2 text-ink-2 hover:bg-paper-3 hover:text-ink"
@@ -1128,11 +1130,11 @@ export function SupportClient() {
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="ni-press inline-flex h-11 items-center gap-2 rounded-full bg-obsidian px-6 text-[14px] font-semibold text-white hover:bg-[#22242b] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="ni-press inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-obsidian px-6 text-[14px] font-semibold text-white hover:bg-[#22242b] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                     >
                       <span>
                         {submitting ? "Submitting..." : activeMeta.submitLabel}
