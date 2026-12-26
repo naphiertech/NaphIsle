@@ -6,10 +6,12 @@ import {
   type FeedbackDraftMap,
 } from "@/lib/feedback-validation";
 import { createSlidingWindowRateLimiter } from "@/lib/feedback-rate-limit";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import {
   GITHUB_ISSUES_NEW_URL,
   GITHUB_OWNER,
   GITHUB_REPO,
+  SITE_URL,
 } from "@/lib/site";
 
 export const runtime = "nodejs";
@@ -144,8 +146,38 @@ export async function POST(req: NextRequest) {
     GITHUB_ISSUES_NEW_URL,
   );
 
-  // Rate limit per client IP (max 3 submissions per 15 minutes)
+  // Verify Cloudflare Turnstile token when TURNSTILE_SECRET_KEY is configured
   const ip = getClientIp(req);
+  const turnstileToken = readString(body, "turnstileToken", 2048);
+  const expectedHostnames: string[] = [];
+  try {
+    expectedHostnames.push(new URL(SITE_URL).hostname);
+  } catch {
+    // Ignore malformed SITE_URL
+  }
+  const reqHost = req.headers.get("host")?.split(":")[0]?.trim();
+  if (reqHost) expectedHostnames.push(reqHost);
+
+  const turnstileResult = await verifyTurnstileToken({
+    secretKey: process.env.TURNSTILE_SECRET_KEY,
+    token: turnstileToken,
+    remoteIp: ip,
+    expectedHostnames:
+      process.env.NODE_ENV === "production" ? expectedHostnames : undefined,
+  });
+
+  if (!turnstileResult.ok) {
+    return NextResponse.json(
+      {
+        error: turnstileResult.message,
+        fallbackIssueUrl: payload.githubIssueUrl,
+        turnstileReset: true,
+      },
+      { status: 400 },
+    );
+  }
+
+  // Rate limit per client IP (max 3 submissions per 15 minutes)
   const limit = rateLimiter.check(ip);
   if (!limit.allowed) {
     return NextResponse.json(

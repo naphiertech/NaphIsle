@@ -31,6 +31,11 @@ import {
   type FormattedFeedbackPayload,
 } from "@/lib/feedback-validation";
 import { GITHUB_ISSUES_NEW_URL, GITHUB_ISSUES_URL } from "@/lib/site";
+import { TurnstileWidget } from "./TurnstileWidget";
+
+const TURNSTILE_SITE_KEY = (
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""
+).trim();
 
 type FaqCategory =
   | "All"
@@ -220,6 +225,8 @@ export function SupportClient() {
     fallbackIssueUrl?: string;
   } | null>(null);
   const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [copied, setCopied] = useState(false);
   const firstErrorRef = useRef<HTMLDivElement | null>(null);
 
@@ -322,6 +329,10 @@ export function SupportClient() {
     setSubmittedResult(null);
     setSubmitError(null);
     setCopied(false);
+    if (TURNSTILE_SITE_KEY) {
+      setTurnstileToken("");
+      setTurnstileResetKey((k) => k + 1);
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -352,6 +363,15 @@ export function SupportClient() {
     }
 
     const payload = buildFeedbackPayload(category, drafts, GITHUB_ISSUES_NEW_URL);
+
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setSubmitError({
+        message: "Please complete the Cloudflare verification check before submitting.",
+        fallbackIssueUrl: payload.githubIssueUrl,
+      });
+      return;
+    }
+
     setSubmitting(true);
     setCopied(false);
 
@@ -363,6 +383,7 @@ export function SupportClient() {
           category,
           drafts,
           website: honeypot,
+          turnstileToken,
         }),
       });
 
@@ -373,7 +394,13 @@ export function SupportClient() {
         notice?: string;
         error?: string;
         fallbackIssueUrl?: string;
+        turnstileReset?: boolean;
       } | null;
+
+      if (TURNSTILE_SITE_KEY && (data?.turnstileReset || res.ok)) {
+        setTurnstileToken("");
+        setTurnstileResetKey((k) => k + 1);
+      }
 
       if (res.status === 429 || res.status === 400) {
         setSubmitError({
@@ -453,6 +480,10 @@ export function SupportClient() {
     setSubmittedResult(null);
     setSubmitError(null);
     setCopied(false);
+    if (TURNSTILE_SITE_KEY) {
+      setTurnstileToken("");
+      setTurnstileResetKey((k) => k + 1);
+    }
   }
 
   const messageWordCount = countWords(activeDraft.message);
@@ -627,16 +658,14 @@ export function SupportClient() {
           </LayoutGroup>
 
           {/* Animated In-Place Form or Confirmation Panel */}
-          <AnimatePresence mode="wait" initial={false}>
-            {submittedResult ? (
-              <motion.div
-                key={`submitted-${category}`}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-6 space-y-5"
-              >
+          {submittedResult ? (
+            <motion.div
+              key={`submitted-${category}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-6 space-y-5"
+            >
                 <div className="flex items-start gap-3 rounded-2xl border border-[#1a7f37]/25 bg-[#1a7f37]/5 p-4 text-[14px] text-ink">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1a7f37]" />
                   <div>
@@ -716,19 +745,23 @@ export function SupportClient() {
                 </div>
               </motion.div>
             ) : (
-              <motion.form
-                key={`form-${category}`}
+              <form
                 id={`${formId}-panel-${category}`}
                 role="tabpanel"
                 aria-labelledby={`${formId}-tab-${category}`}
                 noValidate
                 onSubmit={handleSubmit}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 className="mt-6 space-y-5"
               >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`fields-${category}`}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="space-y-5"
+                  >
                 {/* Hidden honeypot field for automated spam bots */}
                 <div
                   aria-hidden="true"
@@ -1040,6 +1073,36 @@ export function SupportClient() {
                     )}
                   </div>
                 )}
+                  </motion.div>
+                </AnimatePresence>
+
+                {TURNSTILE_SITE_KEY && (
+                  <div className="pt-1">
+                    <TurnstileWidget
+                      siteKey={TURNSTILE_SITE_KEY}
+                      resetKey={turnstileResetKey}
+                      onVerify={(token) => {
+                        setTurnstileToken(token);
+                        setSubmitError((prev) =>
+                          prev?.message.includes("Cloudflare") ? null : prev,
+                        );
+                      }}
+                      onExpire={() => setTurnstileToken("")}
+                      onError={() => {
+                        setTurnstileToken("");
+                        setSubmitError({
+                          message:
+                            "Could not load the Cloudflare verification check. You can reload or open your report directly on GitHub.",
+                          fallbackIssueUrl: buildFeedbackPayload(
+                            category,
+                            drafts,
+                            GITHUB_ISSUES_NEW_URL,
+                          ).githubIssueUrl,
+                        });
+                      }}
+                    />
+                  </div>
+                )}
 
                 {submitError && (
                   <div
@@ -1098,9 +1161,8 @@ export function SupportClient() {
                     required.
                   </p>
                 </div>
-              </motion.form>
+              </form>
             )}
-          </AnimatePresence>
         </div>
       </section>
     </div>

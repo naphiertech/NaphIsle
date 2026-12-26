@@ -268,9 +268,12 @@ export default function PrivacyPage() {
             <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[13px] text-ink">
               naphiertech/Bezell
             </code>{" "}
-            (governed by GitHub&apos;s Privacy Statement). Your IP address is
-            used transiently in memory only for spam rate-limiting (3
-            submissions per 15 minutes) and is never stored in a database.
+            (governed by GitHub&apos;s Privacy Statement). To block automated
+            spam without invasive puzzles, the Support page loads Cloudflare
+            Turnstile strictly on the feedback form (never site-wide). Your IP
+            address is used transiently in memory for spam rate-limiting (3
+            submissions per 15 minutes) and Cloudflare Turnstile verification,
+            and is never stored in a database.
           </li>
           <li>
             Standard web-server access logs (such as IP address and requested
