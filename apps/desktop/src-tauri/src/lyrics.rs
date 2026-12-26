@@ -943,6 +943,9 @@ pub fn fetch_lyrics_for_track(
 
 // ── WinHTTP HTTPS Client (GET + POST JSON, 2 MB cap, 8s receive timeout) ────
 
+pub(crate) const APP_USER_AGENT: &str =
+    concat!("NaphIsle/", env!("CARGO_PKG_VERSION"), " (https://naphisle.dev)");
+
 pub(crate) fn winhttp_get_https(host: &str, path: &str) -> Option<(u32, String)> {
     winhttp_request_https("GET", host, path, None, None)
 }
@@ -985,7 +988,7 @@ fn winhttp_request_https(
     }
 
     unsafe {
-        let ua = wide("NaphIsle/1.0 (https://naphisle.dev)");
+        let ua = wide(APP_USER_AGENT);
         let session = WinHttpOpen(
             PCWSTR(ua.as_ptr()),
             WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
