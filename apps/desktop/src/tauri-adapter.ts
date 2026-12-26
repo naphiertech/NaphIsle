@@ -22,6 +22,7 @@ import type {
   PrivacyDotsState,
   QuickControlsState,
   SystemVitalsState,
+  UpdateCheckResult,
   VolumeHudEvent,
   WeatherCityResult,
   WeatherState,
@@ -44,6 +45,18 @@ export class TauriIslandAdapter implements IslandBackendAdapter {
 
   getHotkeyStatus(): Promise<HotkeyStatus> {
     return invoke<HotkeyStatus>("get_hotkey_status");
+  }
+
+  getAppVersion(): Promise<string> {
+    return invoke<string>("get_app_version");
+  }
+
+  checkForUpdates(): Promise<UpdateCheckResult> {
+    return invoke<UpdateCheckResult>("check_for_updates");
+  }
+
+  openExternalUrl(url: string): Promise<void> {
+    return invoke("open_external_url", { url });
   }
 
   listMonitors(): Promise<MonitorInfo[]> {

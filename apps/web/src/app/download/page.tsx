@@ -3,10 +3,16 @@ import Link from "next/link";
 import {
   DownloadMinimalisticIcon as Download,
   CodeSquareIcon as Terminal,
+  ShieldCheckIcon,
   SquareArrowRightUpIcon,
 } from "@solar-icons/react/bold-duotone";
 import { WindowsIcon } from "@/components/BrandMark";
-import { GITHUB_RELEASES_URL, GITHUB_REPO_URL } from "@/lib/site";
+import { getReleaseAssets } from "@/lib/release";
+import {
+  GITHUB_RELEASES_URL,
+  GITHUB_REPO_URL,
+  PUBLISHED_RELEASE_VERSION,
+} from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Download",
@@ -18,6 +24,8 @@ export const metadata: Metadata = {
 };
 
 export default function DownloadPage() {
+  const release = getReleaseAssets(PUBLISHED_RELEASE_VERSION, GITHUB_REPO_URL);
+
   return (
     <div className="mx-auto max-w-[880px] px-4 py-16 sm:px-8">
       <p className="text-[13.5px] font-medium text-muted">Download</p>
@@ -31,40 +39,87 @@ export default function DownloadPage() {
       </p>
 
       <div className="mt-10 grid gap-5 sm:grid-cols-2">
-        <div className="flex flex-col justify-between rounded-[20px] border border-rule bg-white p-6 shadow-[var(--shadow-card)]">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-paper-2 px-3 py-1 text-[12px] font-medium text-ink-2">
-              <WindowsIcon className="h-3.5 w-3.5" />
-              Windows x64 (Standard PC)
+        {release.published ? (
+          <div className="flex flex-col justify-between rounded-[20px] border border-rule bg-white p-6 shadow-[var(--shadow-card)]">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-paper-2 px-3 py-1 text-[12px] font-medium text-ink-2">
+                <WindowsIcon className="h-3.5 w-3.5" />
+                Windows x64 · {release.tag}
+              </div>
+              <h2 className="mt-4 text-[20px] font-bold tracking-[-0.02em] text-ink">
+                Windows Installer
+              </h2>
+              <p className="mt-2 text-[14px] leading-relaxed text-muted">
+                Zero-UAC per-user NSIS setup executable with automatic WebView2
+                handling for Windows 10 &amp; 11 x64 (and ARM64 via Prism).
+              </p>
             </div>
-            <h2 className="mt-4 text-[20px] font-bold tracking-[-0.02em] text-ink">
-              Windows Installer — Coming Soon
-            </h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-muted">
-              Native Rust + WebView2 Windows executable and NSIS/MSI installer
-              for Intel and AMD Windows 10/11 desktops and laptops. Build
-              locally right now while the first signed release is prepared.
-            </p>
+            <div className="mt-6 flex flex-col gap-2.5">
+              <a
+                href={release.exeUrl}
+                className="ni-press inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-obsidian px-5 text-[14px] font-semibold text-white hover:bg-[#22242b]"
+              >
+                <Download className="h-4 w-4" />
+                Download NaphIsle {release.tag} (.exe)
+              </a>
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-0.5 text-[12.5px] font-medium text-muted">
+                <a
+                  href={release.msiUrl}
+                  className="transition-colors hover:text-ink"
+                >
+                  MSI Installer (.msi)
+                </a>
+                <span aria-hidden="true" className="text-rule">
+                  ·
+                </span>
+                <a
+                  href={release.checksumsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 transition-colors hover:text-ink"
+                >
+                  <span>{release.checksumsFilename}</span>
+                  <SquareArrowRightUpIcon className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
           </div>
-          <div className="mt-6 flex flex-col gap-2">
-            <a
-              href="#build-from-source"
-              className="ni-press inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-obsidian px-5 text-[14px] font-semibold text-white hover:bg-[#22242b]"
-            >
-              <Download className="h-4 w-4" />
-              Build NaphIsle (.exe)
-            </a>
-            <a
-              href={GITHUB_RELEASES_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1 pt-1 text-[12.5px] font-medium text-muted transition-colors hover:text-ink"
-            >
-              <span>Follow GitHub Releases</span>
-              <SquareArrowRightUpIcon className="h-3.5 w-3.5" />
-            </a>
+        ) : (
+          <div className="flex flex-col justify-between rounded-[20px] border border-rule bg-white p-6 shadow-[var(--shadow-card)]">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-paper-2 px-3 py-1 text-[12px] font-medium text-ink-2">
+                <WindowsIcon className="h-3.5 w-3.5" />
+                Windows x64 (Standard PC)
+              </div>
+              <h2 className="mt-4 text-[20px] font-bold tracking-[-0.02em] text-ink">
+                Windows Installer — Coming Soon
+              </h2>
+              <p className="mt-2 text-[14px] leading-relaxed text-muted">
+                Native Rust + WebView2 Windows executable and NSIS/MSI installer
+                for Intel and AMD Windows 10/11 desktops and laptops. Build
+                locally right now while the first signed release is prepared.
+              </p>
+            </div>
+            <div className="mt-6 flex flex-col gap-2">
+              <a
+                href="#build-from-source"
+                className="ni-press inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-obsidian px-5 text-[14px] font-semibold text-white hover:bg-[#22242b]"
+              >
+                <Download className="h-4 w-4" />
+                Build NaphIsle (.exe)
+              </a>
+              <a
+                href={GITHUB_RELEASES_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1 pt-1 text-[12.5px] font-medium text-muted transition-colors hover:text-ink"
+              >
+                <span>Follow GitHub Releases</span>
+                <SquareArrowRightUpIcon className="h-3.5 w-3.5" />
+              </a>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="flex flex-col justify-between rounded-[20px] border border-rule bg-white p-6 shadow-[var(--shadow-card)]">
           <div>
@@ -87,6 +142,56 @@ export default function DownloadPage() {
           </div>
         </div>
       </div>
+
+      {release.published && (
+        <section
+          id="verify-download"
+          className="mt-6 rounded-[20px] border border-rule bg-paper-2 p-5 sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldCheckIcon className="h-4 w-4 shrink-0 text-ink" />
+              <h2 className="text-[15.5px] font-semibold tracking-[-0.015em] text-ink">
+                Verify download &amp; Windows SmartScreen
+              </h2>
+            </div>
+            <a
+              href={release.releaseUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[12.5px] font-medium text-muted transition-colors hover:text-ink"
+            >
+              <span>Release {release.tag} on GitHub</span>
+              <SquareArrowRightUpIcon className="h-3.5 w-3.5" />
+            </a>
+          </div>
+          <p className="mt-2.5 text-[13.5px] leading-relaxed text-ink-2">
+            NaphIsle is a free, source-available community release without a
+            paid Authenticode signing certificate yet, so Windows SmartScreen
+            may show{" "}
+            <span className="font-medium text-ink">
+              &ldquo;Windows protected your PC&rdquo;
+            </span>{" "}
+            on first run. Verify the SHA-256 hash against{" "}
+            <a
+              href={release.checksumsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-ink underline decoration-black/25 underline-offset-4 hover:decoration-black"
+            >
+              {release.checksumsFilename}
+            </a>{" "}
+            in PowerShell, then choose{" "}
+            <span className="font-medium text-ink">
+              More info &rarr; Run anyway
+            </span>
+            .
+          </p>
+          <pre className="mt-3 overflow-x-auto rounded-xl bg-obsidian px-4 py-3 font-mono text-[12.5px] text-[#f5f5f5]">
+            {release.verifyCommand}
+          </pre>
+        </section>
+      )}
 
       <section
         id="requirements"
